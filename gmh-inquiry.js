@@ -1,6 +1,7 @@
 // The project inquiry form on gothammediahouse.com (a static GitHub Pages site) posts here, to
-// POST /api/gmh-inquiry, so it can reuse this Worker's Resend settings (RESEND_API_KEY, CONTACT_FROM).
-// Inquiries go to GMH_INQUIRY_TO if set, otherwise info@gothammediahouse.com.
+// POST /api/gmh-inquiry, so it can reuse this Worker's Resend key (RESEND_API_KEY).
+// Inquiries go to GMH_INQUIRY_TO if set, otherwise info@gothammediahouse.com. They're sent from GMH_FROM if set,
+// otherwise hello@gothammediahouse.com (verified in Resend), not the Showcaller address in CONTACT_FROM.
 import { json } from './contact.js';
 
 const ORIGINS = ['https://gothammediahouse.com', 'https://www.gothammediahouse.com'];
@@ -40,8 +41,8 @@ async function send(request, env) {
   if (!f.message) return json({ error: 'Add a line about the project.' }, 400);
   if (!env.RESEND_API_KEY) return json({ error: 'The form isn’t set up yet.' }, 503);
 
-  // Send from the address already verified in Resend, under the Gotham Media House name.
-  const fromAddr = (env.CONTACT_FROM || 'hello@showcallerstudio.com').match(/<([^>]+)>/)?.[1] || env.CONTACT_FROM || 'hello@showcallerstudio.com';
+  // Send from Gotham Media House's own address (verified in Resend), under the Gotham Media House name.
+  const fromAddr = String(env.GMH_FROM || '').match(/<([^>]+)>/)?.[1] || clean(env.GMH_FROM, 200) || 'hello@gothammediahouse.com';
   const to = (env.GMH_INQUIRY_TO || 'info@gothammediahouse.com').split(',').map((s) => s.trim()).filter(Boolean);
   const rows = [['Name', f.name], ['Email', f.email], ['Phone', f.phone], ['Company', f.company], ['Project', f.type], ['When', f.when], ['Budget', f.budget]].filter(([, v]) => v);
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + `\n\n${f.message}\n`;
