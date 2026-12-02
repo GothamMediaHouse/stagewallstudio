@@ -15,7 +15,7 @@ const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').m
 // Cached for 10 minutes. GitHub allows only 60 requests an hour without a token, shared with everything else on
 // Cloudflare's addresses, so it often says no. public/hub/releases.json, the same list written by "Publish to the
 // Hub.command" each time it publishes, always counts too. GITHUB_TOKEN, if set, makes GitHub say yes.
-async function releases(env) {
+export async function releases(env) {
   const cache = caches.default, key = new Request('https://showcallerstudio.com/__hub-releases');
   const hit = await cache.match(key);
   if (hit) return hit.json();
