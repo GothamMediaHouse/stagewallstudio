@@ -6,18 +6,35 @@
 //   MULTIVIEW_MAC_INTEL_URL    download link for Intel Macs
 //   MULTIVIEW_WIN_URL          (optional) download link for Windows
 //   MULTIVIEW_NOTES            (optional) one line on what's new, shown in the app
-// Until MULTIVIEW_MAC_ARM_URL is set, the form takes emails for a waiting list instead.
+// Without those variables, the downloads and version come from Multiview's newest GitHub release (the one
+// "Publish to the Hub.command" makes, read by hub.js), as /download/multiview/<platform> links. Only when there
+// is neither does the form take emails for a waiting list instead.
 // It also uses RESEND_API_KEY, CONTACT_TO and CONTACT_FROM from contact.js.
 import { json } from './contact.js';
+import { releases } from './hub.js';
 
 const PAGE = 'https://showcallerstudio.com/multiview/';
 export const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const httpsOnly = (u) => (/^https:\/\/\S+$/.test(String(u || '')) ? String(u) : '');
 
-function links(env) {
-  const l = { macArm: httpsOnly(env.MULTIVIEW_MAC_ARM_URL), macIntel: httpsOnly(env.MULTIVIEW_MAC_INTEL_URL), win: httpsOnly(env.MULTIVIEW_WIN_URL) };
-  return l.macArm ? l : null;
+const SITE = 'https://showcallerstudio.com';
+const VERSION = /^\d+\.\d+\.\d+$/;
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
+// The download links and version: the Cloudflare variables when they're set, otherwise the newest published release
+async function current(env) {
+  const set = { macArm: httpsOnly(env.MULTIVIEW_MAC_ARM_URL), macIntel: httpsOnly(env.MULTIVIEW_MAC_INTEL_URL), win: httpsOnly(env.MULTIVIEW_WIN_URL) };
+  let v = clean(env.MULTIVIEW_VERSION, 20);
+  if (!VERSION.test(v)) v = '';
+  let rel = null;
+  try { rel = (await releases(env)).multiview || null; } catch { rel = null; }
+  const b = rel?.builds || {};
+  if (rel && VERSION.test(rel.version || '') && (!v || newer(rel.version, v))) v = rel.version;
+  if (set.macArm) return { links: set, version: v };
+  if (!b['mac-arm64'] && !b['win-x64']) return { links: null, version: v };
+  const at = (p) => (b[p] ? `${SITE}/download/multiview/${p}` : '');
+  return { links: { macArm: at('mac-arm64'), macIntel: at('mac-x64'), win: at('win-x64') }, version: v };
 }
 
 export async function send(env, body) {
@@ -39,7 +56,7 @@ export async function multiviewDownload(request, env) {
   const email = clean(d.email, 200), name = clean(d.name, 120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'That email doesn’t look right.' }, 400);
   if (!env.RESEND_API_KEY || !env.CONTACT_TO) return json({ error: 'Downloads aren’t set up yet.' }, 503);
-  const l = links(env), v = clean(env.MULTIVIEW_VERSION, 20);
+  const { links: l, version: v } = await current(env);
 
   // tell Gotham Media House who asked
   await send(env, {
@@ -65,9 +82,9 @@ export async function multiviewDownload(request, env) {
 
 // GET /api/multiview/latest: what the app checks to offer an update. downloads tells the page whether
 // to say "coming soon" or offer the download.
-export function multiviewLatest(request, env) {
-  const v = clean(env.MULTIVIEW_VERSION, 20);
-  return new Response(JSON.stringify({ version: /^\d+\.\d+\.\d+$/.test(v) ? v : null, notes: clean(env.MULTIVIEW_NOTES, 300), page: PAGE, downloads: !!links(env) }), {
+export async function multiviewLatest(request, env) {
+  const { links: l, version: v } = await current(env);
+  return new Response(JSON.stringify({ version: v || null, notes: clean(env.MULTIVIEW_NOTES, 300), page: PAGE, downloads: !!l }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
   });
 }
