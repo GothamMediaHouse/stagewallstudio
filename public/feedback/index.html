@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feedback · Showcaller Studio</title>
+<meta name="description" content="Tell us what’s working, what isn’t and what you’d like next in the Showcaller apps.">
+<link rel="canonical" href="https://showcallerstudio.com/feedback/">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Feedback: one form, sent by /api/feedback (feedback.js) through Resend. Same look as the licenses page,
+   with the home page's form fields. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0e; --panel: #14151a; --line: #24252c; --line2: #393a44;
+  --fg: #f1f1f4; --soft: #c5c6cf; --muted: #9495a0;
+  --accent: #ffb224; --on-accent: #0b0c0e; --accent-ground: #1b170e;
+  --display: "Sora", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gut: clamp(20px, 4vw, 40px);
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding-inline: var(--gut); }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { padding-block: 12px; max-width: 1200px; display: flex; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: 11px; font: 600 21px var(--display); letter-spacing: -.01em; color: var(--fg); text-decoration: none; }
+.brand .lock { display: grid; gap: 4px; line-height: 1; }
+.brand .studio { font: 600 9.5px/1 var(--body); letter-spacing: .42em; text-transform: uppercase; color: var(--accent); padding-left: 1px; }
+header .back { margin-left: auto; color: var(--soft); text-decoration: none; font-size: 15px; font-weight: 500; }
+header .back:hover { color: var(--fg); }
+main .wrap { padding-block: clamp(48px, 8vw, 96px); display: flex; flex-direction: column; gap: 22px; }
+.eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(34px, 5vw, 52px)/1.05 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--soft); font-size: 19px; line-height: 1.5; }
+.small { font-size: 14px; color: var(--muted); }
+[hidden] { display: none !important; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; font: 600 16px var(--body); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.btn:hover { background: #ffc24f; border-color: #ffc24f; }
+.btn[disabled] { opacity: .6; cursor: wait; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin-top: 8px; }
+.form label, .form fieldset { display: grid; gap: 6px; font-size: 14px; color: var(--soft); min-width: 0; }
+.form .full { grid-column: 1 / -1; }
+.form fieldset { border: 0; padding: 0; margin: 0; }
+.form legend { padding: 0; margin-bottom: 8px; }
+.form input, .form textarea, .form select { font: 400 16px/1.4 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line2); padding: 12px 14px; width: 100%; min-width: 0; border-radius: 0; box-sizing: border-box; }
+.form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.form textarea { min-height: 160px; resize: vertical; }
+.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex !important; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-block; padding: 9px 14px; border: 1px solid var(--line2); color: var(--soft); font-size: 15px; }
+.chip:hover span { border-color: var(--fg); color: var(--fg); }
+.chip input:checked + span { border-color: var(--accent); background: var(--accent-ground); color: var(--fg); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+#formMsg { font-size: 15px; color: var(--soft); }
+#formMsg.bad { color: #ff7a6b; }
+.sent { border: 1px solid var(--accent); background: var(--accent-ground); padding: 22px; display: grid; gap: 6px; }
+.sent a { font-size: 15px; }
+@media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); max-width: 1200px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/" aria-label="Showcaller Studio home">
+    <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg>
+    <span class="lock">Showcaller<span class="studio">Studio</span></span>
+  </a>
+  <a class="back" href="/">All the apps</a>
+</div></header>
+<main><div class="wrap">
+  <div class="eyebrow">Feedback</div>
+  <h1>How’s it going?</h1>
+  <p class="lede">Found a bug, want a feature, or something just works the way you hoped? Tell us. Every message is read by the people who build the apps.</p>
+
+  <form class="form" id="fbForm" novalidate>
+    <fieldset class="full">
+      <legend>What’s it about?</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="kind" value="Something’s broken" checked><span>Something’s broken</span></label>
+        <label class="chip"><input type="radio" name="kind" value="An idea"><span>An idea</span></label>
+        <label class="chip"><input type="radio" name="kind" value="Something I like"><span>Something I like</span></label>
+        <label class="chip"><input type="radio" name="kind" value="A question"><span>A question</span></label>
+        <label class="chip"><input type="radio" name="kind" value="Something else"><span>Something else</span></label>
+      </div>
+    </fieldset>
+    <label>Which app?<select name="app" id="fbApp">
+        <option value="">Choose an app (optional)</option>
+        <option value="Showcaller Screens" data-id="studio">Showcaller Screens</option>
+        <option value="Showcaller Multiview" data-id="multiview">Showcaller Multiview</option>
+        <option value="Showcaller Switcher" data-id="switcher">Showcaller Switcher</option>
+        <option value="Showcaller Replay" data-id="replay">Showcaller Replay</option>
+        <option value="Showcaller ISO" data-id="iso">Showcaller ISO</option>
+        <option value="Showcaller Playback" data-id="playback">Showcaller Playback</option>
+        <option value="Showcaller Graphics" data-id="graphics">Showcaller Graphics</option>
+        <option value="Showcaller Stream" data-id="stream">Showcaller Stream</option>
+        <option value="Showcaller Timer" data-id="timer">Showcaller Timer</option>
+        <option value="Showcaller Paint" data-id="paint">Showcaller Paint</option>
+        <option value="Showcaller Test Kit" data-id="testkit">Showcaller Test Kit</option>
+        <option value="Showcaller Meters" data-id="meters">Showcaller Meters</option>
+        <option value="Showcaller Webcam" data-id="ndiwebcam">Showcaller Webcam</option>
+        <option value="Showcaller Link" data-id="link">Showcaller Link</option>
+        <option value="Showcaller Helios (intercom)" data-id="intercom">Showcaller Helios (intercom)</option>
+        <option value="Showcaller Hub" data-id="hub">Showcaller Hub</option>
+        <option value="The website" data-id="website">The website</option>
+      </select></label>
+    <label>Version (optional)<input name="version" id="fbVersion" maxlength="40" placeholder="For example 2.11.1" autocomplete="off"></label>
+    <label class="full">Tell us more<textarea name="message" required maxlength="8000" id="fbMessage" placeholder="What happened, what you expected, or what you’d like. If something broke, what were you doing just before?"></textarea></label>
+    <label>Your name (optional)<input name="name" autocomplete="name" maxlength="120"></label>
+    <label>Email, if you’d like a reply<input name="email" type="email" autocomplete="email" maxlength="200"></label>
+    <input type="hidden" name="os" id="fbOs">
+    <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="row"><button type="submit" class="btn" id="formBtn">Send feedback</button><span id="formMsg" role="status" aria-live="polite"></span></div>
+  </form>
+  <div class="sent" id="formSent" hidden><b>Thanks, we’ve got it.</b><span class="small" id="sentNote">If you left an email, we’ll reply there.</span><a href="#" id="again">Send something else</a></div>
+</div></main>
+<footer style="border-top:1px solid var(--line)"><div class="wrap"><span>© 2026 Gotham Media House. All rights reserved.</span><span style="margin-left:auto"><a href="/licenses/">Licenses</a> · <a href="/">Showcaller Studio</a></span><span class="tm" style="flex-basis:100%;margin-left:0;font-size:12px">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren’t affiliated with, or endorsed by, them.</span></div></footer>
+<script>
+  // Feedback form: posted to /api/feedback (feedback.js, sent with Resend).
+  // The apps can open this page filled in: /feedback/?app=multiview&version=2.11.1&os=mac (app is a Hub app id or name)
+  (function () {
+    var form = document.getElementById('fbForm'), started = Date.now();
+    var q = new URLSearchParams(location.search), sel = document.getElementById('fbApp');
+    var a = (q.get('app') || '').toLowerCase();
+    if (a) for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      if (o.dataset.id === a || o.value.toLowerCase() === a || o.value.toLowerCase() === 'showcaller ' + a) { sel.selectedIndex = i; break; }
+    }
+    if (q.get('version')) document.getElementById('fbVersion').value = q.get('version').slice(0, 40);
+    document.getElementById('fbOs').value = (q.get('os') || '').slice(0, 60);
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('formMsg'), btn = document.getElementById('formBtn');
+      var d = Object.fromEntries(new FormData(form));
+      msg.className = '';
+      if (!d.message.trim()) { msg.className = 'bad'; msg.textContent = 'Tell us what\u2019s on your mind.'; document.getElementById('fbMessage').focus(); return; }
+      if (d.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) { msg.className = 'bad'; msg.textContent = 'That email doesn\u2019t look right.'; return; }
+      d.ms = Date.now() - started;
+      btn.disabled = true; msg.textContent = 'Sending\u2026';
+      try {
+        var r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw new Error(j.error || 'It didn\u2019t send.');
+        document.getElementById('sentNote').textContent = d.email.trim() ? 'We\u2019ll reply to ' + d.email.trim() + ', usually within a couple of working days.' : 'You didn\u2019t leave an email, so we can\u2019t reply, but we\u2019ll read every word.';
+        form.hidden = true; document.getElementById('formSent').hidden = false; msg.textContent = '';
+      } catch (err) {
+        msg.className = 'bad'; msg.textContent = (err.message || 'It didn\u2019t send.') + ' Please try again in a minute.';
+      } finally { btn.disabled = false; }
+    };
+    document.getElementById('again').onclick = function (e) {
+      e.preventDefault(); document.getElementById('fbMessage').value = ''; started = Date.now();
+      document.getElementById('formSent').hidden = true; form.hidden = false; document.getElementById('fbMessage').focus();
+    };
+  })();
+</script>
+</body>
+</html>
