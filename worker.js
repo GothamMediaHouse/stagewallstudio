@@ -1,4 +1,4 @@
-// Showcaller Studio website: static files from public/, plus the demo request form, the online store,
+// Showcaller Studio website: static files from public/, plus the demo request form, the feedback form (feedback.js), the online store,
 // the gothammediahouse.com project inquiry form, the free Multiview app's download form and version check,
 // the free tools page's waiting lists, every app's version check and one-click update (updates.js), and
 // Showcaller Hub's app list with full downloads from GitHub releases (hub.js), and Showcaller Intercom's join-from-anywhere
@@ -6,6 +6,7 @@
 // relay, so a studio can let clients in without opening a port on its router (link-relay.js), and Showcaller Sessions'
 // remote recording rooms, with each guest's recording uploaded to cloud storage for the studio Mac (sessions.js).
 import { contact, json } from './contact.js';
+import { feedback } from './feedback.js';
 import { checkout, webhook, orderStatus, storeOpen } from './store.js';
 import { gmhInquiry } from './gmh-inquiry.js';
 import { multiviewDownload, multiviewLatest } from './multiview.js';
@@ -24,6 +25,7 @@ export { SessionRoom } from './sessions.js';
 
 const ROUTES = {
   '/api/contact': ['POST', contact],
+  '/api/feedback': ['POST', feedback],
   '/api/checkout': ['POST', checkout],
   '/api/stripe-webhook': ['POST', webhook],
   '/api/order': ['GET', orderStatus],
