@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refund policy · Showcaller Studio</title>
+<meta name="description" content="How refunds work for Showcaller apps: try every paid app free for 14 days first, all sales are final, and we fix or refund real technical problems.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Refund policy: linked from the footer and from Stripe checkout. Same look as the Licenses page. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0e; --panel: #14151a; --line: #24252c; --line2: #393a44;
+  --fg: #f1f1f4; --soft: #c5c6cf; --muted: #9495a0;
+  --accent: #ffb224; --on-accent: #0b0c0e; --accent-ground: #1b170e;
+  --display: "Sora", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gut: clamp(20px, 4vw, 40px);
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding-inline: var(--gut); }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { padding-block: 12px; max-width: 1200px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; font: 600 21px var(--display); letter-spacing: -.01em; color: var(--fg); text-decoration: none; }
+.brand .lock { display: grid; gap: 4px; line-height: 1; }
+.brand .studio { font: 600 9.5px/1 var(--body); letter-spacing: .42em; text-transform: uppercase; color: var(--accent); padding-left: 1px; }
+main .wrap { padding-block: clamp(48px, 8vw, 96px); display: flex; flex-direction: column; gap: 22px; }
+.eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(34px, 5vw, 52px)/1.05 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--soft); font-size: 19px; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; font-size: 15.5px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); padding-block: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+.key { border: 1px solid var(--accent); background: var(--accent-ground); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.key code { font: 13.5px/1.55 var(--mono); word-break: break-all; color: var(--fg); user-select: all; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; font: 600 15px var(--body); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); align-self: flex-start; text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line2); }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--soft); }
+.small { font-size: 14px; color: var(--muted); }
+.spin { width: 22px; height: 22px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+[hidden] { display: none !important; }
+h2 { font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin: 18px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; }
+.scroll { overflow-x: auto; }
+code { font: 13px var(--mono); }
+ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--soft); }
+footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); max-width: 1200px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/" aria-label="Showcaller Studio home">
+    <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg>
+    <span class="lock">Showcaller<span class="studio">Studio</span></span>
+  </a>
+</div></header>
+<main><div class="wrap">
+  <div class="eyebrow">Refund policy</div>
+  <h1>Try it first, then buy</h1>
+  <p class="lede">Every paid Showcaller app has a 14-day free trial with all its features, so you can run it on your own gear and your own shows before you pay anything. Because of that, we don’t offer a money-back guarantee.</p>
+
+  <dl class="facts">
+    <dt>Free trial</dt><dd>14 days, every paid app</dd>
+    <dt>After purchase</dt><dd>All sales are final</dd>
+    <dt>Something broken?</dt><dd>Tell us, and we’ll fix it or refund you</dd>
+  </dl>
+
+  <h2>All sales are final</h2>
+  <p style="color:var(--soft);font-size:15.5px">Once you’ve bought a license key, a subscription period or a show pass, we don’t refund it because you changed your mind, no longer need it, or bought more than you used. Show passes and other licenses for a set number of days can’t be refunded once they start. You can cancel a subscription at any time, and it stays active until the end of the period you’ve paid for.</p>
+
+  <h2>If something doesn’t work</h2>
+  <p style="color:var(--soft);font-size:15.5px">If an app doesn’t work as described on your system, contact us first. We’ll help you get it running, and if we can’t fix a real technical problem, we’ll refund you. We decide these case by case, and we’ll answer quickly.</p>
+  <ul>
+    <li>Email <a href="mailto:hello@showcallerstudio.com">hello@showcallerstudio.com</a>, or use the <a href="/#contact">contact form</a>.</li>
+    <li>Tell us your order email or license key, the app and version, your computer (Mac or Windows), and what goes wrong.</li>
+    <li>Refunds go back to the card you paid with, and the license key stops working.</li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p style="color:var(--soft);font-size:15.5px">Nothing here limits any rights you have under the consumer law where you live.</p>
+  <p class="small">Showcaller apps are sold by Gotham Media House. Last updated 6 December 2026.</p>
+</div></main>
+<footer style="border-top:1px solid var(--line)"><div class="wrap"><span>© 2026 Gotham Media House. All rights reserved.</span><span style="margin-left:auto"><a href="/feedback/">Feedback</a> · <a href="/">Showcaller Studio</a></span><span class="tm" style="flex-basis:100%;margin-left:0;font-size:12px">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren’t affiliated with, or endorsed by, them.</span></div></footer>
+</body>
+</html>
