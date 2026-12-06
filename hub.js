@@ -5,6 +5,7 @@
 // Asset names: Showcaller-<Name>-<version>-mac-arm64.zip, …-mac-x64.zip, …-win-x64.exe
 import { json } from './contact.js';
 import { clean, send } from './multiview.js';
+import { countDownload } from './stats.js';
 
 const REPO = 'GothamMediaHouse/stagewallstudio';
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -91,10 +92,11 @@ export async function hubCatalog(request, env) {
 }
 
 // /download/hub/mac-arm64 → the newest Hub for Apple silicon Macs (for the website's Download buttons)
-export async function download(request, env) {
+export async function download(request, env, ctx) {
   const m = new URL(request.url).pathname.match(/^\/download\/([a-z][a-z-]*)\/(mac-arm64|mac-x64|win-x64)\/?$/);
   const b = m && (await releases(env))[m[1]]?.builds?.[m[2]];
   if (!b) return new Response('That download isn’t available yet.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  countDownload(request, env, ctx, m[1], m[2]); // the stats page's website counts (stats.js)
   return Response.redirect(b.url, 302);
 }
 

@@ -8,6 +8,7 @@
 // Kept in one Durable Object (HubInstalls), one entry per computer.
 import { DurableObject } from 'cloudflare:workers';
 import { json } from './contact.js';
+import { hitStore } from './stats.js';
 
 // The Admin app's public key (the one that signs license keys; the same as in sc-license.js)
 const ADMIN_KEY = 'MCowBQYDK2VwAyEAvpyichJqpB8vsa2+8x/TeadG602NYx/7RV4XjNVv5hA=';
@@ -71,6 +72,9 @@ export class HubInstalls extends DurableObject {
       const all = await this.ctx.storage.list({ prefix: 'i:' });
       return Response.json({ installs: [...all.values()].sort((a, b) => (a.last < b.last ? 1 : -1)) });
     }
+    // The website's download counts (stats.js), kept here too so no new storage is needed
+    const hit = await hitStore(this.ctx.storage, request, url.pathname);
+    if (hit) return hit;
     return new Response('Not found', { status: 404 });
   }
 }

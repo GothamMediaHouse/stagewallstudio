@@ -4,7 +4,8 @@
 // Showcaller Hub's app list with full downloads from GitHub releases (hub.js), and Showcaller Intercom's join-from-anywhere
 // rooms (intercom.js), and which apps each Hub has installed, for the Admin app (installs.js), and the Showcaller Link
 // relay, so a studio can let clients in without opening a port on its router (link-relay.js), and Showcaller Sessions'
-// remote recording rooms, with each guest's recording uploaded to cloud storage for the studio Mac (sessions.js).
+// remote recording rooms, with each guest's recording uploaded to cloud storage for the studio Mac (sessions.js), and the
+// private download numbers page (stats.js, public/stats/).
 import { contact, json } from './contact.js';
 import { checkout, webhook, orderStatus, storeOpen } from './store.js';
 import { gmhInquiry } from './gmh-inquiry.js';
@@ -16,6 +17,7 @@ import { intercom, intercomPage } from './intercom.js';
 import { hubReport, hubInstalls } from './installs.js';
 import { linkRelay } from './link-relay.js';
 import { sessions, sessionsPage, sessionsCleanup } from './sessions.js';
+import { stats } from './stats.js';
 
 export { IntercomRoom } from './intercom.js';
 export { HubInstalls } from './installs.js';
@@ -37,11 +39,12 @@ const ROUTES = {
   '/api/hub-download': ['POST', hubDownload],
   '/api/hub/report': ['POST', hubReport],
   '/api/hub/installs': ['GET', hubInstalls],
+  '/api/stats': ['GET', stats], // download numbers for public/stats/ (stats.js)
 };
 for (const app of Object.keys(APPS)) ROUTES[`/api/${app}/latest`] ||= ['GET', latestWithUpdate(app)];
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/gmh-inquiry') return gmhInquiry(request, env); // handles its own CORS and methods
     // Showcaller Intercom: crew joining from anywhere (intercom.js)
@@ -53,7 +56,7 @@ export default {
     if (url.pathname === '/sessions' && request.method === 'GET') return Response.redirect(new URL('/sessions/account/', url), 302);
     if (url.pathname.startsWith('/sessions/') && !url.pathname.startsWith('/sessions/guest/')) return sessions(request, env);
     if (/^\/s\/[a-z0-9]{8,24}(\/edit\/t\d{2,4}|\/watch)?\/?$/.test(url.pathname) && request.method === 'GET') return sessionsPage(request, env);
-    if (url.pathname.startsWith('/download/') && (request.method === 'GET' || request.method === 'HEAD')) return download(request, env);
+    if (url.pathname.startsWith('/download/') && (request.method === 'GET' || request.method === 'HEAD')) return download(request, env, ctx);
     const route = ROUTES[url.pathname];
     if (route) {
       if (request.method !== route[0]) return json({ error: `Use ${route[0]}` }, 405);

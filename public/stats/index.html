@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Download stats · Showcaller Studio</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+  :root { --bg:#0b0c0e; --panel:#14151a; --raised:#1d1e24; --line:#24252c; --fg:#f1f1f4; --soft:#c5c6cf; --muted:#9495a0; --accent:#ffb224; --on-accent:#0b0c0e;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--body); }
+  main { max-width:980px; margin:0 auto; padding:32px clamp(16px,4vw,40px) 64px; }
+  h1 { font-size:24px; margin:0 0 4px } h2 { font-size:16px; margin:32px 0 10px }
+  p.note { color:var(--muted); margin:0 0 20px; font-size:13px }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px }
+  .tile b { display:block; font-size:28px; font-variant-numeric:tabular-nums } .tile span { color:var(--muted); font-size:13px }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden }
+  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap }
+  th:first-child, td:first-child { text-align:left } th { color:var(--muted); font-weight:500; font-size:13px; background:var(--raised) }
+  tr:last-child td { border-bottom:0 } tr.app { cursor:pointer } tr.app:hover td { background:var(--raised) }
+  tr.ver td { color:var(--soft); font-size:13px; background:#101116 } tr.ver td:first-child { padding-left:28px }
+  .zero { color:var(--muted) }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:90px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px }
+  .bars div { flex:1; background:var(--accent); border-radius:2px 2px 0 0; min-height:1px }
+  .bars div.none { background:var(--line) }
+  .axis { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:4px }
+  form { display:flex; gap:8px; max-width:420px; margin-top:20px }
+  input { flex:1; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit }
+  button { background:var(--accent); color:var(--on-accent); border:0; border-radius:8px; padding:10px 16px; font:600 14px var(--body); cursor:pointer }
+  button.quiet { background:none; color:var(--muted); padding:0; font-weight:400; text-decoration:underline }
+  .err { color:#ff7a7a; margin-top:12px } [hidden] { display:none!important }
+  .wrap { overflow-x:auto }
+</style>
+</head>
+<body>
+<main>
+  <h1>Download stats</h1>
+  <p class="note">Private to Gotham Media House. <button class="quiet" id="forget" hidden>Forget the key on this browser</button></p>
+
+  <section id="login">
+    <p>Enter the stats key (the STATS_KEY secret set in Cloudflare). It's kept in this browser only.</p>
+    <form id="form"><input id="key" type="password" autocomplete="current-password" placeholder="Stats key" required><button>Open</button></form>
+  </section>
+  <p class="err" id="err" hidden></p>
+
+  <section id="out" hidden>
+    <div class="tiles">
+      <div class="tile"><b id="t7">0</b><span>Website download clicks, last 7 days</span></div>
+      <div class="tile"><b id="t30">0</b><span>Website download clicks, last 30 days</span></div>
+      <div class="tile"><b id="tall">0</b><span>Website download clicks since counting began</span></div>
+      <div class="tile"><b id="tgh">0</b><span>GitHub downloads, all versions</span></div>
+    </div>
+
+    <h2>Website download clicks, last 30 days</h2>
+    <div class="bars" id="bars"></div>
+    <div class="axis"><span id="a0"></span><span id="a1"></span></div>
+
+    <h2>By app</h2>
+    <p class="note">Website clicks are people pressing a download button on showcallerstudio.com (bots left out), counted since this page was added.
+      GitHub downloads count every download of each file, including installs and updates through the Hub and your own tests. Click an app to see each version.</p>
+    <div class="wrap"><table>
+      <thead><tr><th>App</th><th>Website clicks</th><th>GitHub total</th><th>Mac</th><th>Windows</th><th>Newest version</th><th>Its downloads</th></tr></thead>
+      <tbody id="apps"></tbody>
+    </table></div>
+    <p class="note" id="at"></p>
+  </section>
+</main>
+<script>
+const NAMES = { hub:'Hub', studio:'Screens', multiview:'Multiview', switcher:'Switcher', timer:'Timer', testkit:'Test Kit', meters:'Meters', replay:'Replay', iso:'ISO',
+  playback:'Playback', graphics:'Graphics', stream:'Stream', paint:'Paint', link:'Link', ndiwebcam:'Webcam', sessions:'Sessions', intercom:'Helios Remote',
+  'intercom-frame':'Helios Frame', 'intercom-panel':'Helios Panel', 'intercom-comms':'Helios Comms', 'helios-hub':'Helios Hub', helio:'Helio firmware' };
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n || 0).toLocaleString();
+const sum = (o) => Object.values(o || {}).reduce((a, b) => a + (typeof b === 'number' ? b : sum(b)), 0);
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const cell = (n) => `<td class="${n ? '' : 'zero'}">${n == null ? '–' : fmt(n)}</td>`;
+
+async function load() {
+  const key = localStorage.getItem('statsKey');
+  if (!key) return;
+  $('err').hidden = true;
+  const r = await fetch('/api/stats', { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' }).catch(() => null);
+  const d = r && (await r.json().catch(() => null));
+  if (!r || !r.ok) {
+    $('err').textContent = (d && d.error) || 'The stats couldn’t be loaded.'; $('err').hidden = false;
+    if (r && r.status === 403) { localStorage.removeItem('statsKey'); $('login').hidden = false; $('out').hidden = true; }
+    return;
+  }
+  $('login').hidden = true; $('out').hidden = false; $('forget').hidden = false;
+  show(d);
+}
+
+function show(d) {
+  const site = d.site || {}, today = new Date();
+  const day = (i) => new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10);
+  let t7 = 0, t30 = 0; const daily = [];
+  for (let i = 29; i >= 0; i--) { const n = sum(site[day(i)]); daily.push(n); t30 += n; if (i < 7) t7 += n; }
+  $('t7').textContent = fmt(t7); $('t30').textContent = fmt(t30); $('tall').textContent = fmt(sum(site));
+  const max = Math.max(1, ...daily);
+  $('bars').innerHTML = daily.map((n, i) => `<div class="${n ? '' : 'none'}" style="height:${Math.max(1, (n / max) * 100)}%" title="${day(29 - i)}: ${n}"></div>`).join('');
+  $('a0').textContent = day(29); $('a1').textContent = 'today';
+
+  const apps = {};
+  const get = (a) => (apps[a] ||= { site: 0, gh: 0, mac: 0, win: 0, versions: [] });
+  for (const byApp of Object.values(site)) for (const [a, p] of Object.entries(byApp)) get(a).site += sum(p);
+  const gh = d.github || [];
+  for (const r of gh) {
+    const a = get(r.app), mac = (r.files['mac-arm64'] || 0) + (r.files['mac-x64'] || 0), win = r.files['win-x64'] || 0, all = sum(r.files);
+    a.gh += all; a.mac += mac; a.win += win; a.versions.push({ ...r, mac, win, all });
+  }
+  for (const a of Object.values(apps)) a.versions.sort((x, y) => (newer(x.version, y.version) ? -1 : 1));
+  $('tgh').textContent = d.github ? fmt(Object.values(apps).reduce((s, a) => s + a.gh, 0)) : 'GitHub didn’t answer';
+  const rows = Object.entries(apps).sort((x, y) => (y[1].site - x[1].site) || (y[1].gh - x[1].gh));
+  $('apps').innerHTML = rows.map(([id, a]) => {
+    const v = a.versions[0];
+    return `<tr class="app" data-app="${esc(id)}"><td>${esc(NAMES[id] || id)}</td>${cell(a.site)}${cell(a.gh)}${cell(a.mac)}${cell(a.win)}<td>${v ? esc(v.version) : '–'}</td>${cell(v ? v.all : null)}</tr>` +
+      a.versions.map((v) => `<tr class="ver" data-of="${esc(id)}" hidden><td>${esc(v.version)} <span class="zero">${esc(v.date)}</span></td><td></td>${cell(v.all)}${cell(v.mac)}${cell(v.win)}<td></td><td></td></tr>`).join('');
+  }).join('');
+  $('at').textContent = `Updated ${new Date(d.at).toLocaleString()}.`;
+}
+
+$('apps').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr.app'); if (!tr) return;
+  for (const v of document.querySelectorAll(`tr.ver[data-of="${CSS.escape(tr.dataset.app)}"]`)) v.hidden = !v.hidden;
+});
+$('form').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem('statsKey', $('key').value.trim()); $('key').value = ''; load(); });
+$('forget').addEventListener('click', () => { localStorage.removeItem('statsKey'); location.reload(); });
+load();
+</script>
+</body>
+</html>
