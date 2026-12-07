@@ -104,9 +104,8 @@ export async function checkout(request, env) {
     } else {
       // A paid invoice (PDF receipt) for one-time purchases too, so every sale reaches the key-making code the same way
       p.customer_creation = 'always';
+      // (no invoice_data: Stripe Managed Payments refuses it; the key code reads the item and start day from the session)
       p['invoice_creation[enabled]'] = 'true';
-      for (const [k, v] of Object.entries(meta)) p[`invoice_creation[invoice_data][metadata][${k}]`] = v;
-      p[`invoice_creation[invoice_data][footer]`] = 'All sales are final: https://showcallerstudio.com/refund-policy/';
     }
     const s = await stripe(env, 'POST', '/checkout/sessions', p);
     return json({ url: s.url });
