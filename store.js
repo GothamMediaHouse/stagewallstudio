@@ -1,46 +1,56 @@
-// Online purchase through Stripe Checkout, used by worker.js:
-//   POST /api/checkout        makes a Checkout page for what the price calculator shows and returns its address
-//   POST /api/stripe-webhook  Stripe calls this when a payment goes through: a license key is made, emailed
-//                             to the buyer (copy to CONTACT_TO), and kept on the payment in Stripe
+// Online purchase through Stripe (Checkout, Billing and Invoicing), used by worker.js:
+//   POST /api/checkout        makes a Checkout page for one item of catalog.js and returns its address
+//   POST /api/stripe-webhook  Stripe's signed calls: every paid invoice that holds catalog items gets a license key,
+//                             emailed to the buyer (copy to CONTACT_TO) and kept on the invoice in Stripe. That covers
+//                             Checkout purchases, yearly renewals, and invoices made by hand in the Stripe Dashboard
+//                             (Invoicing: churches and schools that pay by invoice), so all three send keys the same way.
 //   GET  /api/order?s=…       the thank-you page asks for the key here
-//   GET  /api/store           whether buying online is set up (the Buy button stays hidden until it is)
+//   GET  /api/store           whether buying online is open (the Buy button stays hidden until it is)
 // Settings (Cloudflare → Workers & Pages → stagewallstudio → Settings → Variables and secrets):
-//   STRIPE_SECRET_KEY      (secret)  sk_live_… (or sk_test_… to try it out) from Stripe → Developers → API keys
+//   STRIPE_SECRET_KEY      (secret)  sk_live_… of the Showcaller Studio Stripe account (or sk_test_… to try it out)
 //   STRIPE_WEBHOOK_SECRET  (secret)  whsec_… from the webhook endpoint for /api/stripe-webhook
 //   LICENSE_SIGNING_KEY    (secret)  the line in web-store-key-for-cloudflare.txt in the private Admin folder
+//   STORE_OPEN             (text)    "yes" opens buying with a live key. Until then only a test key (sk_test_…) can check out.
+//   PORTAL_URL             (text)    optional: the Stripe customer portal login link, put in yearly buyers' emails
 //   RESEND_API_KEY, CONTACT_TO, CONTACT_FROM: the same ones the demo form uses
+// Webhook events to send (Stripe → Developers → Webhooks → the /api/stripe-webhook endpoint):
+//   invoice.paid, invoice.payment_failed, customer.subscription.created, customer.subscription.updated,
+//   customer.subscription.deleted, checkout.session.completed, charge.refunded, charge.dispute.created,
+//   radar.early_fraud_warning.created
 import { json } from './contact.js';
+import { CATALOG, lookupKey, itemFromLookup } from './catalog.js';
 
-// Prices in US dollars per computer. Keep in step with the calculator in public/index.html.
-const BASE = 590, ADD = 390, ALL = 990, RENT = { week: 79, month: 149 }, RENT_DAYS = { week: 7, month: 30 };
 const SITE = 'https://showcallerstudio.com';
 const DAY = 86400e3;
+const GRACE_DAYS = 14; // a yearly key runs this long past the paid year, so a late renewal never stops a show
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
+const addYear = (t) => { const d = new Date(t); d.setUTCFullYear(d.getUTCFullYear() + 1); return ymd(d); };
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const idOf = (x) => (x && typeof x === 'object' ? x.id : x) || null;
 
-// What's being bought, worked out here from the choices (never from a price the page sends)
+// Buying is open with a live key only once STORE_OPEN is "yes"; a test key always works, for trying it out
+export const storeLive = (env) => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.LICENSE_SIGNING_KEY)
+  && (env.STORE_OPEN === 'yes' || String(env.STRIPE_SECRET_KEY).startsWith('sk_test_'));
+
+// What's being bought, worked out here from the choices (never from a price the page sends).
+// { item, n, start } names a catalog item; the old Screens calculator's { term, led, proj } still works.
 export function order(d) {
-  const term = ['year', 'month', 'week'].includes(d.term) ? d.term : null;
-  const n = Math.round(Number(d.n));
-  if (!term || !(n >= 1 && n <= 20)) return { error: 'Pick yearly or a rental, and 1 to 20 computers.' };
-  const rent = term !== 'year';
-  const led = rent || !!d.led, proj = rent || !!d.proj;
-  const each = rent ? RENT[term] : led && proj ? ALL : BASE + (led ? ADD : 0) + (proj ? ADD : 0);
+  let item = typeof d.item === 'string' ? d.item : null;
+  if (!item && ['year', 'month', 'week'].includes(d.term)) {
+    item = d.term !== 'year' ? `screens-${d.term}` : d.led && d.proj ? 'screens-everything' : d.led ? 'screens-led' : d.proj ? 'screens-projection' : 'screens';
+  }
+  const c = item && Object.hasOwn(CATALOG, item) ? CATALOG[item] : null;
+  if (!c) return { error: 'Pick something to buy.' };
+  const n = Math.round(Number(d.n ?? 1));
+  if (!(n >= 1 && n <= 20)) return { error: 'Pick 1 to 20 computers.' };
   let start = null;
-  if (rent) {
+  if (c.kind === 'rental') {
     start = /^\d{4}-\d{2}-\d{2}$/.test(String(d.start || '')) ? d.start : ymd(Date.now());
     const s = Date.parse(start + 'T00:00:00Z'), today = Date.parse(ymd(Date.now()) + 'T00:00:00Z');
     if (!(s >= today - DAY && s <= today + 365 * DAY)) return { error: 'Pick a first show day within the next year.' };
   }
-  const name = rent ? `Showcaller Screens rental, one ${term}, everything included`
-    : led && proj ? 'Showcaller Screens Everything, one year' : `Showcaller Screens${led ? ' + LED' : ''}${proj ? ' + Projection' : ''}, one year`;
-  return { term, n, led, proj, each, start, name };
-}
-// The date the key ends: a year from today, or the rental's length from its first show day
-export function endDate(o, now = Date.now()) {
-  if (o.term === 'year') { const d = new Date(now); d.setUTCFullYear(d.getUTCFullYear() + 1); return ymd(d); }
-  return ymd(Date.parse(o.start + 'T00:00:00Z') + (RENT_DAYS[o.term] - 1) * DAY);
+  return { item, n, start, ...c };
 }
 
 export async function stripe(env, method, path, params) {
@@ -55,32 +65,49 @@ export async function stripe(env, method, path, params) {
   return j;
 }
 
+// The active Price for a catalog item (made by scripts/stripe-catalog.mjs)
+async function priceFor(env, item) {
+  const l = await stripe(env, 'GET', '/prices', { 'lookup_keys[]': lookupKey(item), active: 'true', limit: '1' });
+  if (!l.data?.[0]) throw new Error(`No active Stripe price with lookup key ${lookupKey(item)}: run scripts/stripe-catalog.mjs`);
+  return l.data[0];
+}
+
 export async function checkout(request, env) {
-  if (!env.STRIPE_SECRET_KEY || !env.LICENSE_SIGNING_KEY) return json({ error: 'Online purchase isn’t set up yet. Book a demo below and we’ll send a key.' }, 503);
+  if (!storeLive(env)) return json({ error: 'Online purchase isn’t open yet. Book a demo and we’ll send a key.' }, 503);
   let d; try { d = await request.json(); } catch { return json({ error: 'That request couldn’t be read.' }, 400); }
   const o = order(d);
   if (o.error) return json({ error: o.error }, 400);
-  const meta = { term: o.term, n: String(o.n), led: o.led ? '1' : '0', proj: o.proj ? '1' : '0', ...(o.start ? { start: o.start } : {}) };
-  const p = {
-    mode: 'payment',
-    'line_items[0][quantity]': String(o.n),
-    'line_items[0][price_data][currency]': 'usd',
-    'line_items[0][price_data][unit_amount]': String(o.each * 100),
-    'line_items[0][price_data][product_data][name]': o.name,
-    'line_items[0][price_data][product_data][description]': o.term === 'year' ? 'License key for one year, per set computer. Updates and support included.' : `License key for ${RENT_DAYS[o.term]} days from ${o.start}, per set computer.`,
-    'custom_fields[0][key]': 'licensee',
-    'custom_fields[0][label][type]': 'custom',
-    'custom_fields[0][label][custom]': 'Name on the license (studio or company)',
-    'custom_fields[0][type]': 'text',
-    'custom_fields[0][optional]': 'true',
-    'custom_fields[0][text][maximum_length]': '60',
-    billing_address_collection: 'auto',
-    allow_promotion_codes: 'true',
-    success_url: `${SITE}/thanks.html?s={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${SITE}/#pricing`,
-  };
-  for (const [k, v] of Object.entries(meta)) { p[`metadata[${k}]`] = v; p[`payment_intent_data[metadata][${k}]`] = v; }
+  const meta = { item: o.item, ...(o.start ? { start: o.start } : {}) };
+  const yearly = o.kind === 'yearly';
   try {
+    const price = await priceFor(env, o.item);
+    const p = {
+      mode: yearly ? 'subscription' : 'payment',
+      'line_items[0][price]': price.id,
+      'line_items[0][quantity]': String(o.n),
+      'custom_fields[0][key]': 'licensee',
+      'custom_fields[0][label][type]': 'custom',
+      'custom_fields[0][label][custom]': 'Name on the license (studio or company)',
+      'custom_fields[0][type]': 'text',
+      'custom_fields[0][optional]': 'true',
+      'custom_fields[0][text][maximum_length]': '60',
+      'automatic_tax[enabled]': 'true',      // Stripe Tax: collected only where the account has a tax registration
+      'tax_id_collection[enabled]': 'true',  // VAT/GST numbers for business buyers abroad (reverse charge)
+      billing_address_collection: 'auto',
+      allow_promotion_codes: 'true',         // launch and church/school discounts are promotion codes in Stripe
+      success_url: `${SITE}/thanks.html?s={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${SITE}/#pricing`,
+    };
+    for (const [k, v] of Object.entries(meta)) p[`metadata[${k}]`] = v;
+    if (yearly) {
+      for (const [k, v] of Object.entries(meta)) p[`subscription_data[metadata][${k}]`] = v;
+    } else {
+      // A paid invoice (PDF receipt) for one-time purchases too, so every sale reaches the key-making code the same way
+      p.customer_creation = 'always';
+      p['invoice_creation[enabled]'] = 'true';
+      for (const [k, v] of Object.entries(meta)) p[`invoice_creation[invoice_data][metadata][${k}]`] = v;
+      p[`invoice_creation[invoice_data][footer]`] = 'All sales are final: https://showcallerstudio.com/refund-policy/';
+    }
     const s = await stripe(env, 'POST', '/checkout/sessions', p);
     return json({ url: s.url });
   } catch (e) { console.log('checkout', e.message); return json({ error: 'The checkout page couldn’t be opened. Please try again in a minute.' }, 502); }
@@ -98,15 +125,18 @@ export async function stripeSignatureOk(raw, header, secret, now = Date.now()) {
   return sigs.some((s) => s.length === want.length && [...s].reduce((a, c, i) => a | (c.charCodeAt(0) ^ want.charCodeAt(i)), 0) === 0);
 }
 
-// ---------- license keys, in the same form the app and the Admin app use ----------
+// ---------- license keys, in the same form the apps (sc-license.js) and the Admin app use ----------
+// p: the apps it unlocks; c: the client, so a newer key (a renewal, or an added app) replaces the older one in the apps;
+// exp: the day it stops (none for a one-time license); upd: updates included until this day.
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export async function makeKey(env, { to, seats, exp, addons }) {
-  const der = Uint8Array.from(atob(String(env.LICENSE_SIGNING_KEY).trim()), (c) => c.charCodeAt(0));
+export async function makeKey(env, { to, c, seats, exp, upd, p, addons = [] }) {
+  const der = Uint8Array.from(atob(String(env.LICENSE_SIGNING_KEY).trim()), (ch) => ch.charCodeAt(0));
   let k;
   try { k = await crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, false, ['sign']); }
   catch { k = await crypto.subtle.importKey('pkcs8', der, { name: 'NODE-ED25519', namedCurve: 'NODE-ED25519' }, false, ['sign']); }
   const id = 'WEB-' + hex(crypto.getRandomValues(new Uint8Array(4))).toUpperCase();
-  const payload = { v: 1, id, to, seats, exp, ...(addons.length ? { f: addons } : {}), iat: ymd(Date.now()), src: 'web' };
+  const payload = { v: 1, id, to, ...(c ? { c } : {}), seats, ...(exp ? { exp } : {}), ...(upd ? { upd } : {}), ...(p?.length ? { p } : {}),
+    ...(addons.length ? { f: addons } : {}), iat: ymd(Date.now()), src: 'web' };
   const body = new TextEncoder().encode(JSON.stringify(payload));
   const sig = await crypto.subtle.sign(k.algorithm.name === 'Ed25519' ? 'Ed25519' : { name: 'NODE-ED25519' }, k, body);
   return { payload, key: `UPS2-${b64url(body)}.${b64url(sig)}` };
@@ -122,41 +152,109 @@ async function sendMail(env, msg) {
   if (!r.ok) console.log('resend', r.status, await r.text().catch(() => ''));
   return r.ok;
 }
+const team = (env) => String(env.CONTACT_TO || '').split(',').map((x) => x.trim()).filter(Boolean);
+const tellTeam = (env, subject, text) => (team(env).length ? sendMail(env, { to: team(env), subject, text }) : false);
 
-// A paid Checkout: make the key once (it's kept on the payment, so a repeated call sends nothing new)
-export async function fulfil(env, sessionId) {
-  const s = await stripe(env, 'GET', `/checkout/sessions/${encodeURIComponent(sessionId)}`, { 'expand[]': 'payment_intent' });
-  if (s.payment_status !== 'paid') return { pending: true };
-  const pi = s.payment_intent;
-  if (pi?.metadata?.license_key) return { done: false, key: pi.metadata.license_key };
-  const m = s.metadata || {};
-  const o = order({ term: m.term, n: m.n, led: m.led === '1', proj: m.proj === '1', start: m.start });
-  if (o.error) throw new Error(`Session ${s.id} has no order details`);
-  const buyer = s.customer_details || {};
-  const named = (s.custom_fields || []).find((f) => f.key === 'licensee')?.text?.value;
-  const to = clean(named || buyer.name || buyer.email || 'Showcaller Screens customer', 60);
-  const exp = endDate(o);
-  const addons = [...(o.led ? ['led'] : []), ...(o.proj ? ['projection'] : [])];
-  const { payload, key } = await makeKey(env, { to, seats: o.n, exp, addons });
-  // Kept on the payment: the thank-you page reads it there, the Admin app imports it, and it's never made twice
-  await stripe(env, 'POST', `/payment_intents/${pi.id}`, { 'metadata[license_key]': key, 'metadata[license_id]': payload.id, 'metadata[licensee]': to, 'metadata[exp]': exp });
+// ---------- invoices: the same shapes on old and new Stripe API versions ----------
+const invSubscription = (inv) => idOf(inv.subscription) || idOf(inv.parent?.subscription_details?.subscription);
+const invSubMeta = (inv) => inv.subscription_details?.metadata || inv.parent?.subscription_details?.metadata || {};
+const linePrice = (l) => l.price || l.pricing?.price_details?.price || null; // object (old versions) or id (2025-03-31 on)
+async function invPaymentIntent(env, inv) {
+  if (inv.payment_intent) return idOf(inv.payment_intent);
+  try {
+    const x = await stripe(env, 'GET', `/invoices/${inv.id}`, { 'expand[]': 'payments' });
+    return idOf(x.payments?.data?.find((p) => p.status === 'paid')?.payment?.payment_intent) || null;
+  } catch { return null; }
+}
+// The catalog items on an invoice, with how many computers and the period each line covers
+async function catalogLines(env, inv) {
+  let lines = inv.lines?.data || [];
+  if (inv.lines?.has_more) lines = (await stripe(env, 'GET', `/invoices/${inv.id}/lines`, { limit: '100' })).data;
+  const out = [];
+  for (const l of lines) {
+    let pr = linePrice(l);
+    if (!pr) continue;
+    if (typeof pr === 'string' || pr.lookup_key === undefined) pr = await stripe(env, 'GET', `/prices/${idOf(pr)}`);
+    const item = itemFromLookup(pr.lookup_key);
+    if (item) out.push({ item, ...CATALOG[item], qty: Math.max(1, Number(l.quantity) || 1), periodEnd: (l.period?.end || 0) * 1000 });
+  }
+  return out;
+}
+// The Checkout page this invoice came from, if any (for the name typed on it)
+async function sessionFor(env, { pi, sub }) {
+  const q = pi ? { payment_intent: pi } : sub ? { subscription: sub } : null;
+  if (!q) return null;
+  try { return (await stripe(env, 'GET', '/checkout/sessions', { ...q, limit: '1' })).data?.[0] || null; } catch { return null; }
+}
 
-  const what = `${o.name}, ${o.n} computer${o.n === 1 ? '' : 's'}`;
-  const amount = `$${((s.amount_total || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-  const steps = ['Open Showcaller Screens on the set computer.', 'Go to Settings → License.', 'Paste the whole key below (it starts with UPS2-) and press Save.'];
-  const text = `Thank you for buying Showcaller Screens.\n\n${what}\nLicensed to: ${to}\nKey ${payload.id}, ends ${exp}\n\nTo enter it:\n${steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n${key}\n\n`
-    + `If the app isn't installed yet, reply to this email and we'll send the installer.\nA linked computer in the same set uses the main computer's key.\n\nGotham Media House`;
+// What one paid invoice's key unlocks, and until when
+export function keyTerms(lines, { start, now = Date.now() }) {
+  const p = [...new Set(lines.flatMap((l) => l.p))], addons = [...new Set(lines.flatMap((l) => l.f || []))];
+  const seats = Math.max(...lines.map((l) => l.qty));
+  const ends = lines.map((l) => (l.kind === 'license' ? null
+    : l.kind === 'yearly' ? ymd((l.periodEnd || Date.parse(addYear(now))) + GRACE_DAYS * DAY)
+    : ymd(Date.parse((start || ymd(now)) + 'T00:00:00Z') + (l.days - 1) * DAY)));
+  const exp = ends.includes(null) ? null : ends.sort().at(-1);
+  const upd = lines.some((l) => l.kind === 'license') ? addYear(now) : null;
+  return { p, addons, seats, exp, upd };
+}
+
+// A paid invoice with catalog items: make the key once (it's kept on the invoice, so a repeated call sends nothing new)
+export async function fulfilInvoice(env, invoice) {
+  const inv = await stripe(env, 'GET', `/invoices/${invoice.id}`); // fresh: a retried event still shows the invoice before its key
+  if (inv.metadata?.license_key) return { done: false, key: inv.metadata.license_key };
+  if (inv.status !== 'paid') return { pending: true };
+  const lines = await catalogLines(env, inv);
+  if (!lines.length) return { skipped: true }; // not a Showcaller license (a Sessions subscription, say)
+  const sub = invSubscription(inv), pi = await invPaymentIntent(env, inv);
+  const cs = await sessionFor(env, { pi: sub ? null : pi, sub: inv.billing_reason === 'subscription_create' ? sub : null });
+  const meta = { ...invSubMeta(inv), ...(cs?.metadata || {}), ...(inv.metadata || {}) };
+  const named = meta.licensee || (cs?.custom_fields || []).find((f) => f.key === 'licensee')?.text?.value;
+  const email = inv.customer_email || cs?.customer_details?.email || '';
+  const to = clean(named || inv.customer_name || cs?.customer_details?.name || email || 'Showcaller customer', 60);
+  const terms = keyTerms(lines, { start: meta.start });
+  const { payload, key } = await makeKey(env, { to, c: inv.customer ? `stripe:${idOf(inv.customer)}` : null, ...terms });
+  // Kept on the invoice (and its payment): the thank-you page reads it, the Admin app imports it, and it's never made twice
+  const md = { 'metadata[license_key]': key, 'metadata[license_id]': payload.id, 'metadata[licensee]': to, 'metadata[exp]': terms.exp || 'never' };
+  await stripe(env, 'POST', `/invoices/${inv.id}`, md);
+  if (pi) await stripe(env, 'POST', `/payment_intents/${pi}`, md).catch((e) => console.log('pi metadata', e.message));
+
+  const renewal = inv.billing_reason === 'subscription_cycle';
+  const what = `${lines.map((l) => l.name).join(' + ')}, ${terms.seats} computer${terms.seats === 1 ? '' : 's'}`;
+  const amount = `${(inv.currency || 'usd').toUpperCase()} ${((inv.amount_paid || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+  const until = terms.exp ? `ends ${terms.exp}` : `never ends; updates included until ${terms.upd}`;
+  const steps = ['Open the app (or Showcaller Hub) on the computer.', 'Go to Settings → License.', 'Paste the whole key below (it starts with UPS2-) and press Save.'];
+  const portal = sub && env.PORTAL_URL ? `\nTo change your card, see invoices or stop renewing: ${env.PORTAL_URL}\n` : '';
+  const intro = renewal ? `Thank you for renewing. Here is your key for the new year: it replaces last year's.` : `Thank you for buying ${lines.map((l) => l.name).join(' + ')}.`;
+  const text = `${intro}\n\n${what}\nLicensed to: ${to}\nKey ${payload.id}, ${until}\n\nTo enter it:\n${steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n${key}\n${portal}\n`
+    + `If the app isn't installed yet, reply to this email and we'll send the installer.\n\nShowcaller Studio, Gotham Media House`;
   const html = `<div style="font:15px/1.6 system-ui,sans-serif;max-width:560px">`
-    + `<p>Thank you for buying Showcaller Screens.</p>`
-    + `<p><b>${esc(what)}</b><br>Licensed to ${esc(to)}<br>Key ${esc(payload.id)}, ends ${esc(exp)}</p>`
+    + `<p>${esc(intro)}</p>`
+    + `<p><b>${esc(what)}</b><br>Licensed to ${esc(to)}<br>Key ${esc(payload.id)}, ${esc(until)}</p>`
     + `<p>To enter it:</p><ol>${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`
     + `<p style="font:13px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;background:#f3f3f1;padding:12px;border-radius:6px">${esc(key)}</p>`
-    + `<p>If the app isn’t installed yet, reply to this email and we’ll send the installer.</p><p>Gotham Media House</p></div>`;
-  const team = String(env.CONTACT_TO || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (buyer.email) await sendMail(env, { to: [buyer.email], ...(team.length ? { reply_to: team[0] } : {}), subject: `Your Showcaller Screens license key (${payload.id})`, text, html });
-  if (team.length) await sendMail(env, { to: team, ...(buyer.email ? { reply_to: buyer.email } : {}), subject: `Sold online: ${what} to ${to} (${amount})`,
-    text: `${what}\nLicensed to: ${to}\nBuyer: ${buyer.name || ''} <${buyer.email || ''}>\nPaid: ${amount}\nKey ${payload.id}, ends ${exp}\nStripe: https://dashboard.stripe.com/payments/${pi.id}\n\nIn the Admin app, Sales → Import from Stripe adds it with the sale filled in.\n\n${key}\n` });
+    + (portal ? `<p><a href="${esc(env.PORTAL_URL)}">Change your card, see invoices or stop renewing</a></p>` : '')
+    + `<p>If the app isn’t installed yet, reply to this email and we’ll send the installer.</p><p>Showcaller Studio, Gotham Media House</p></div>`;
+  const t = team(env);
+  if (email) await sendMail(env, { to: [email], ...(t.length ? { reply_to: t[0] } : {}), subject: `Your ${lines[0].name} license key (${payload.id})`, text, html });
+  if (t.length) await sendMail(env, { to: t, ...(email ? { reply_to: email } : {}), subject: `${renewal ? 'Renewed' : 'Sold online'}: ${what} to ${to} (${amount})`,
+    text: `${what}\nLicensed to: ${to}\nBuyer: ${inv.customer_name || ''} <${email}>\nPaid: ${amount}\nKey ${payload.id}, ${until}\nStripe: https://dashboard.stripe.com/invoices/${inv.id}\n\nIn the Admin app, Sales → Import from Stripe adds it with the sale filled in.\n\n${key}\n` });
   return { done: true, key };
+}
+
+// Money taken back (a refund, a dispute, a fraud warning): the key isn't cancelled on its own, because only the Admin
+// app can sign the cancelled-keys list. Tell the team which key it was, so they can cancel it there.
+async function moneyBack(env, ev) {
+  const o = ev.data.object;
+  const charge = ev.type === 'charge.refunded' ? o : await stripe(env, 'GET', `/charges/${idOf(o.charge)}`).catch(() => null);
+  if (ev.type === 'charge.refunded' && !o.refunded) return; // a part refund keeps the key
+  const pi = idOf(charge?.payment_intent);
+  const md = pi ? (await stripe(env, 'GET', `/payment_intents/${pi}`).catch(() => ({}))).metadata || {} : {};
+  if (!md.license_id) return; // not a license sale (a Sessions subscription, say)
+  const what = { 'charge.refunded': 'Refunded in full', 'charge.dispute.created': 'Disputed by the buyer', 'radar.early_fraud_warning.created': 'Fraud warning from the card issuer' }[ev.type];
+  await tellTeam(env, `${what}: key ${md.license_id} (${md.licensee || ''})`,
+    `${what}.\nKey ${md.license_id} for ${md.licensee || ''}\nStripe: https://dashboard.stripe.com/payments/${pi}\n\n`
+    + `If the money isn't coming back, cancel the key in the Admin app (Cancel key), so it stops working in the apps.\n`);
 }
 
 export async function webhook(request, env) {
@@ -164,17 +262,28 @@ export async function webhook(request, env) {
   const raw = await request.text();
   if (!(await stripeSignatureOk(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET))) return json({ error: 'Bad signature' }, 400);
   let ev; try { ev = JSON.parse(raw); } catch { return json({ error: 'Bad body' }, 400); }
-  // Showcaller Sessions subscriptions (sessions-accounts.js) carry the account in their metadata
-  if (isSessionsEvent(ev)) {
-    try { await sessionsBilling(env, ev); }
-    catch (e) { console.log('sessions billing', e.message); return json({ error: 'Try again' }, 500); }
-    return json({ received: true });
-  }
-  if (!env.LICENSE_SIGNING_KEY) return json({ error: 'Not set up' }, 503);
-  if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
-    try { await fulfil(env, ev.data.object.id); }
-    catch (e) { console.log('fulfil', e.message); return json({ error: 'Try again' }, 500); } // Stripe retries
-  }
+  try {
+    // Showcaller Sessions subscriptions (sessions-accounts.js) carry the account in their metadata
+    if (isSessionsEvent(ev)) { await sessionsBilling(env, ev); return json({ received: true }); }
+    const o = ev.data?.object || {};
+    switch (ev.type) {
+      case 'invoice.paid':
+        if (!env.LICENSE_SIGNING_KEY) return json({ error: 'Not set up' }, 503);
+        await fulfilInvoice(env, o); break;
+      case 'invoice.payment_failed':
+        // Stripe retries the card and emails the buyer (Billing → Revenue recovery settings); the team hears once
+        if (o.attempt_count === 1 && (await catalogLines(env, o)).length) await tellTeam(env, `Renewal payment failed: ${o.customer_name || o.customer_email || ''}`,
+          `Stripe is retrying it. The key keeps working until ${GRACE_DAYS} days after the paid year ends.\nhttps://dashboard.stripe.com/invoices/${o.id}\n`);
+        break;
+      case 'customer.subscription.deleted':
+        if (o.metadata?.item) await tellTeam(env, `Yearly plan ended: ${o.metadata.item}`,
+          `The subscription stopped renewing. The last key ends on its own date, so nothing needs cancelling.\nhttps://dashboard.stripe.com/subscriptions/${o.id}\n`);
+        break;
+      case 'charge.refunded': case 'charge.dispute.created': case 'radar.early_fraud_warning.created':
+        await moneyBack(env, ev); break;
+      default: // checkout.session.completed and the rest: the key comes from invoice.paid
+    }
+  } catch (e) { console.log('webhook', ev.type, e.message); return json({ error: 'Try again' }, 500); } // Stripe retries
   return json({ received: true });
 }
 
@@ -195,11 +304,11 @@ export async function orderStatus(request, env) {
   const id = new URL(request.url).searchParams.get('s') || '';
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id) || !env.STRIPE_SECRET_KEY) return json({ error: 'No such order' }, 404);
   try {
-    const s = await stripe(env, 'GET', `/checkout/sessions/${id}`, { 'expand[]': 'payment_intent' });
-    const md = s.payment_intent?.metadata || {};
+    const s = await stripe(env, 'GET', `/checkout/sessions/${id}`, { 'expand[0]': 'payment_intent', 'expand[1]': 'invoice' });
+    const md = s.invoice?.metadata?.license_key ? s.invoice.metadata : s.payment_intent?.metadata || {};
     if (!md.license_key) return json({ pending: true, paid: s.payment_status === 'paid' });
-    return json({ key: md.license_key, id: md.license_id, to: md.licensee, exp: md.exp, email: s.customer_details?.email || '' });
+    return json({ key: md.license_key, id: md.license_id, to: md.licensee, exp: md.exp === 'never' ? 'never (one-time license)' : md.exp, email: s.customer_details?.email || '' });
   } catch (e) { console.log('order', e.message); return json({ error: 'That order couldn’t be looked up.' }, 502); }
 }
 
-export const storeOpen = (request, env) => json({ open: !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.LICENSE_SIGNING_KEY) });
+export const storeOpen = (request, env) => json({ open: storeLive(env) });
