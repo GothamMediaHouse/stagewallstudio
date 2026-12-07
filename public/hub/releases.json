@@ -1,20 +1,20 @@
 {
- "written": "2026-11-24T21:57:57.718Z",
+ "written": "2026-12-07T15:33:17.840Z",
  "apps": {
   "studio": {
-   "version": "7.10.0",
+   "version": "7.10.1",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.0/Showcaller-Screens-7.10.0-mac-arm64.zip",
-     "sha256": "4c19f918c8849b66b657ec32692d2864d2273532cd934bbe7a43cff4708d4b8f",
-     "size": 135780815,
-     "version": "7.10.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.1/Showcaller-Screens-7.10.1-mac-arm64.zip",
+     "sha256": "936dccc346cb7cfec0409ea973b525e4707fdc8933816cf782e556fa00a243b2",
+     "size": 135783331,
+     "version": "7.10.1"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.0/Showcaller-Screens-7.10.0-win-x64.exe",
-     "sha256": "c8f590d6b53cf2ca910c2b00cdd7a7f8403e2298a6d514ec88648154a4bda04c",
-     "size": 117760456,
-     "version": "7.10.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.1/Showcaller-Screens-7.10.1-win-x64.exe",
+     "sha256": "3fe2c5634f3d2687f92be528592416cd9e4e23f5cea9a0b243dead54126a2569",
+     "size": 117763054,
+     "version": "7.10.1"
     }
    }
   },
