@@ -65,6 +65,7 @@ h1 { font-size: clamp(34px, 5vw, 54px); }
 .steps p { color: var(--soft); font-size: 15.5px; }
 .steps .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .note { color: var(--muted); font-size: 14px; }
+.steps li > * { grid-column: 2; }
 .bad { padding: 18px 20px; border: 1px solid #5a2a2a; background: #1d1212; color: #ffb4b4; }
 [hidden] { display: none !important; }
 </style>
@@ -87,9 +88,14 @@ h1 { font-size: clamp(34px, 5vw, 54px); }
     <p class="bad" id="broken" hidden>This invite link isn’t complete. Copy the whole link from the message you were sent (it’s long), or ask for a new one.</p>
 
     <ol class="steps" id="steps">
-      <li>
-        <h3>Install Showcaller Multiview</h3>
-        <p>Use the installer you were sent with this link. Already have it? Go straight to step 2.</p>
+      <li id="getStep">
+        <h3>Install Showcaller Multiview (free)</h3>
+        <p id="getText">Already have it? Go straight to step 2.</p>
+        <div class="row" id="getRow">
+          <a class="btn primary" id="dlMac" href="/download/multiview/mac-arm64">Download for Mac</a>
+          <a class="btn" id="dlWin" href="/download/multiview/win-x64">Download for Windows</a>
+        </div>
+        <p class="note" id="getNote">Mac: Apple silicon (M1 or later). Windows: 64-bit Windows 10 or 11.</p>
       </li>
       <li>
         <h3>Open the invite in the app</h3>
@@ -117,15 +123,43 @@ h1 { font-size: clamp(34px, 5vw, 54px); }
     document.getElementById('where').innerHTML = 'Copy the invite, then in Showcaller Multiview open Settings (the ⚙ button) → Remote access, paste it into <b>Join with an invite</b> and click Join.';
   }
   const app = 'showcaller-multiview://join/' + code;
-  const open = document.getElementById('open');
+  const $ = (id) => document.getElementById(id);
+  const open = $('open');
   open.href = app;
   // Try once on arrival; the button is there if the browser wants a click first.
   setTimeout(() => { location.href = app; }, 400);
-  const copy = document.getElementById('copy');
+  const copyCode = async () => { try { await navigator.clipboard.writeText(code); return true; } catch { return false; } };
+  const copy = $('copy');
   copy.onclick = async () => {
-    try { await navigator.clipboard.writeText(code); copy.textContent = 'Copied'; }
-    catch { window.prompt('Copy the invite:', code); }
+    if (await copyCode()) copy.textContent = 'Copied';
+    else window.prompt('Copy the invite:', code);
   };
+
+  // Download: this computer's version first. The download also copies the invite, so on Windows the app
+  // (which the installer opens when it's done) picks it up by itself; on a Mac, the Open button below does it.
+  const ua = navigator.userAgent, win = /Windows/.test(ua);
+  const mobile = /iPhone|iPad|Android/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const dlMac = $('dlMac'), dlWin = $('dlWin');
+  if (win) { dlWin.className = 'btn primary'; dlMac.className = 'btn'; dlWin.after(dlMac); }
+  if (mobile) $('getText').textContent = 'Showcaller Multiview runs on a Mac or Windows computer. Open this link there.';
+  const after = {
+    win: 'Run the installer. When it finishes, Showcaller Multiview opens with this invite ready: click Join. If it doesn’t, click Open in Showcaller Multiview below.',
+    mac: 'Open the download, move Showcaller Multiview to Applications and open it once. Then come back to this page and click Open in Showcaller Multiview below.',
+  };
+  let clicked = false;
+  [dlMac, dlWin].forEach((a) => a.addEventListener('click', () => {
+    clicked = true; copyCode(); // a click, so the browser allows it
+    $('getText').textContent = after[a === dlWin ? 'win' : 'mac'];
+  }));
+  // Is the app there? If the page is still in front a few seconds after trying to open it, it may not be:
+  // point to the Download step.
+  let left = false;
+  window.addEventListener('blur', () => { left = true; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = true; });
+  setTimeout(() => {
+    if (left || mobile || clicked) return;
+    $('getText').textContent = 'Nothing opened? Then Showcaller Multiview probably isn’t on this computer yet. Download it here: this page keeps the invite for when it’s installed.';
+  }, 3000);
 })();
 </script>
 </body>
