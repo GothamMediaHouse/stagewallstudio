@@ -14,7 +14,14 @@ pages = {'screens': ('studio', 'Screens'), 'switcher': ('switcher', 'Switcher'),
          'licenses': (None, None), 'refund-policy': (None, None), 'feedback': (None, None)}
 for d, (icon, name) in pages.items():
     p = os.path.join(pub, d, 'index.html'); s = open(p).read()
-    if 'product.css' in s: print('already', d); continue
+    if 'product.css' in s:
+        # already in the site look: refresh the shared header and footer from the home page
+        s = re.sub(r'<header class="site-top">.*?</header>', lambda m: top, s, count=1, flags=re.S)
+        s = re.sub(r'<footer class="site-foot">.*?</footer>', lambda m: foot, s, count=1, flags=re.S)
+        s = s.replace('/product.css">', '/product.css?v=2">').replace('/product.css?v=2?v=2', '/product.css?v=2')
+        s = s.replace('<meta name="theme-color" content="#ffb224">', '<meta name="theme-color" content="#000000">')
+        s = re.sub(r'family=Sora:wght@[0-9;]+', 'family=Sora:wght@300;400;600;700', s, count=1)
+        open(p, 'w').write(s); print('refreshed', d); continue
     m = re.search(r'<header class="top">.*?</header>', s, re.S) or re.search(r'<header><div class="wrap">.*?</header>', s, re.S)
     old = m.group(0); new = top
     if name:
@@ -27,10 +34,10 @@ for d, (icon, name) in pages.items():
                 f'{bar}{cta.group(0) if cta else ""}</div></div>')
     s = s.replace(old, new, 1)
     s = re.sub(r'<footer[^>]*>.*?</footer>', foot, s, count=1, flags=re.S)
-    s = re.sub(r'family=Sora:wght@[0-9;]+', 'family=Sora:wght@500;600;700;800', s, count=1)
+    s = re.sub(r'family=Sora:wght@[0-9;]+', 'family=Sora:wght@300;400;600;700', s, count=1)
     if 'JetBrains' not in s:
         s = s.replace('family=Inter:wght@400;500;600&', 'family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&', 1)
-    s = s.replace('<meta name="theme-color" content="#0b0c0e">', '<meta name="theme-color" content="#ffb224">', 1)
+    s = s.replace('<meta name="theme-color" content="#0b0c0e">', '<meta name="theme-color" content="#000000">', 1)
     i = s.index('</head>'); j = s.rindex('</style>', 0, i) + len('</style>')
-    s = s[:j] + '\n<link rel="stylesheet" href="/product.css">' + s[j:]
+    s = s[:j] + '\n<link rel="stylesheet" href="/product.css?v=2">' + s[j:]
     open(p, 'w').write(s); print('ok', d)
