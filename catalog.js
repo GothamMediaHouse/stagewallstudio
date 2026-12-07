@@ -27,9 +27,8 @@ export const CATALOG = {
   'playback':            { kind: 'license', usd: 149, name: 'Showcaller Playback', p: ['playback'] },
   'graphics':            { kind: 'license', usd: 199, name: 'Showcaller Graphics', p: ['graphics'] },
   'stream':              { kind: 'license', usd: 99, name: 'Showcaller Stream', p: ['stream'] },
-  // Timer Pro and Multiview Pro are unlocked by a Screens key today, so the Suite can't include them until those
-  // apps also accept their own product names (open question in the pull request).
-  'suite':               { kind: 'license', usd: 1190, name: 'Showcaller Production Suite', p: ['switcher', 'replay', 'iso', 'playback', 'graphics', 'stream'] },
+  // Timer Pro and Multiview Pro: from the next Timer and Multiview releases, those apps accept 'timer-pro' / 'multiview-pro' as well as a Screens key
+  'suite':               { kind: 'license', usd: 1190, name: 'Showcaller Production Suite', p: ['switcher', 'replay', 'iso', 'playback', 'graphics', 'stream', 'timer-pro', 'multiview-pro'] },
 };
 
 export const lookupKey = (item) => `sc_${item.replace(/-/g, '_')}`;

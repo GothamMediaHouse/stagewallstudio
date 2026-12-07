@@ -52,7 +52,7 @@ test('order: items and the old Screens calculator', () => {
 test('keyTerms: license never ends, yearly gets grace, rental from start', () => {
   const now = Date.parse('2027-01-10T12:00:00Z');
   const lic = keyTerms([{ ...CATALOG.suite, qty: 1 }], { now });
-  assert.equal(lic.exp, null); assert.equal(lic.upd, '2028-01-10'); assert.ok(lic.p.includes('replay'));
+  assert.equal(lic.exp, null); assert.equal(lic.upd, '2028-01-10'); assert.ok(lic.p.includes('replay')); assert.ok(lic.p.includes('timer-pro') && lic.p.includes('multiview-pro'));
   const yr = keyTerms([{ ...CATALOG['screens-led'], qty: 3, periodEnd: Date.parse('2028-01-10T12:00:00Z') }], { now });
   assert.equal(yr.exp, '2028-01-24'); assert.deepEqual(yr.addons, ['led']); assert.equal(yr.seats, 3); assert.equal(yr.upd, null);
   const rent = keyTerms([{ ...CATALOG['screens-week'], qty: 1 }], { start: '2027-02-01', now });
