@@ -12,12 +12,12 @@
 <meta property="og:url" content="https://showcallerstudio.com/multiview/">
 <meta property="og:image" content="https://showcallerstudio.com/media/multiview-grid.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#ffb224">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Same look as the home page (copied from index.html), plus a few rules for this page at the end. */
 :root {
@@ -194,26 +194,17 @@ footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24p
 }
 @media (max-width: 640px) { footer .wrap > span { margin-left: 0 !important; flex-basis: 100%; } }
 </style>
+<link rel="stylesheet" href="/product.css">
 </head>
 <body>
 
-<header class="top">
+<header class="site-top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Showcaller Studio home">
-      <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg>
-      <span class="lock">Showcaller<span class="studio">Multiview</span></span>
-    </a>
-    <nav>
-      <a href="#features">Features</a>
-      <a href="#needs">What you need</a>
-      <a href="#questions">Questions</a>
-      <a href="/backtime/">Backtime</a>
-      <a href="/tools/">Free tools</a>
-      <a href="/screens/">Screens</a>
-    </nav>
-    <a class="btn primary sm" href="#download" data-open="Download free">Coming soon</a>
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
   </div>
 </header>
+<div class="subnav"><div class="wrap"><a class="app" href="#top"><img src="/media/apps/multiview.png?v=2" alt="" width="34" height="34">Multiview</a><nav><a href="#features">Features</a><a href="#needs">What you need</a><a href="#questions">Questions</a></nav><a class="btn primary sm" href="#download" data-open="Download free">Coming soon</a></div></div>
 
 <section class="hero" id="top" style="border-top:0">
   <div class="wrap">
@@ -323,7 +314,13 @@ footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24p
   </div>
 </section>
 
-<footer style="border-top:1px solid var(--line)"><div class="wrap"><span>© 2026 Gotham Media House. All rights reserved.</span><span>Also from Gotham Media House: <a href="https://backtime.studio" target="_blank" rel="noopener">Backtime</a> (show rundowns)</span><span style="margin-left:auto">Showcaller Multiview is a free app from <a href="/">Showcaller Studio</a>.</span><span class="tm" style="flex-basis:100%;margin-left:0;font-size:12px">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them. <a href="/licenses/">Licenses</a>. <a href="/refund-policy/">Refund policy</a>. <a href="/feedback/">Feedback</a>.</span></div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Gotham Media House</span>
+    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
+    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
+  </div>
+</footer>
 
 <script>
 (() => {
