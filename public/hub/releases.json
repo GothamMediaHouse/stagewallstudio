@@ -1,5 +1,5 @@
 {
- "written": "2026-12-07T21:05:12.287Z",
+ "written": "2026-12-07T21:51:15.890Z",
  "apps": {
   "studio": {
    "version": "7.10.2",
@@ -19,19 +19,36 @@
    }
   },
   "multiview": {
-   "version": "2.12.4",
+   "version": "2.13.0",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.12.4/Showcaller-Multiview-2.12.4-mac-arm64.zip",
-     "sha256": "9d97ffa3e7badff1db9cda9b7684f23c6284909957b842073720fd0a721c28f7",
-     "size": 164620978,
-     "version": "2.12.4"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.0/Showcaller-Multiview-2.13.0-mac-arm64.zip",
+     "sha256": "e90d82d79c59211170a9611ca76f4a985cbc5743783854e79688009849996686",
+     "size": 164624865,
+     "version": "2.13.0"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.12.4/Showcaller-Multiview-2.12.4-win-x64.exe",
-     "sha256": "3b0c1a7393c7720b70fd6b9d7e39eacce561db7142dd5c03dbe0fd6b44730c55",
-     "size": 151601547,
-     "version": "2.12.4"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.0/Showcaller-Multiview-2.13.0-win-x64.exe",
+     "sha256": "7561de6c645a49aad89b6a19d4cae3aae1668cd0abb2e59a915b6cfedcb0989a",
+     "size": 151604761,
+     "version": "2.13.0"
+    }
+   }
+  },
+  "hub": {
+   "version": "1.16.0",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.0/Showcaller-Hub-1.16.0-mac-arm64.zip",
+     "sha256": "231ed02c53a1e1ceff23c269693b63a02783a1a590e5efec1bf53373617cf0ff",
+     "size": 157960526,
+     "version": "1.16.0"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.0/Showcaller-Hub-1.16.0-win-x64.exe",
+     "sha256": "c19284d55f68f0af49dcf093eb5c2485e99f3ec0c7ec21025b1afe8d44e9518f",
+     "size": 146566007,
+     "version": "1.16.0"
     }
    }
   },
@@ -66,23 +83,6 @@
      "sha256": "1ca1852bc7311a834d232acb7f9337fab0a810e7d997a915ab44953163c01551",
      "size": 162088143,
      "version": "1.6.2"
-    }
-   }
-  },
-  "hub": {
-   "version": "1.15.2",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.15.2/Showcaller-Hub-1.15.2-mac-arm64.zip",
-     "sha256": "4d2209a5cb274670014695ea0bc49ae74b8f1b19a1b4dae208af90102ecb03c9",
-     "size": 157954590,
-     "version": "1.15.2"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.15.2/Showcaller-Hub-1.15.2-win-x64.exe",
-     "sha256": "140085eea232691ddb68bef94c29b2b07b2a05b5c043d4a7fc7baac40d9efb61",
-     "size": 146561256,
-     "version": "1.15.2"
     }
    }
   },
