@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Refund policy · Showcaller Studio</title>
 <meta name="description" content="How refunds work for Showcaller apps: try every paid app free for 14 days first, all sales are final, and we fix or refund real technical problems.">
-<meta name="theme-color" content="#ffb224">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Refund policy: linked from the footer and from Stripe checkout. Same look as the Licenses page. */
 :root {
@@ -59,13 +59,13 @@ code { font: 13px var(--mono); }
 ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--soft); }
 footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); max-width: 1200px; }
 </style>
-<link rel="stylesheet" href="/product.css">
+<link rel="stylesheet" href="/product.css?v=2">
 </head>
 <body>
 <header class="site-top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
-    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="cta" href="/#demo">Book a demo</a></nav>
   </div>
 </header>
 <main><div class="wrap">
@@ -96,9 +96,13 @@ footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24p
 </div></main>
 <footer class="site-foot">
   <div class="wrap">
-    <span>© 2026 Gotham Media House</span>
-    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
-    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
+    <div class="cols">
+      <div><a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a><p>Live production software from Gotham Media House, Pearl River, New York.</p></div>
+      <div><b>Products</b><a href="/switcher/">Switcher</a><a href="/multiview/">Multiview</a><a href="/screens/">Screens</a><a href="/helios/">Helios</a><a href="/apps/">All apps</a></div>
+      <div><b>Support</b><a href="/hub/">Showcaller Hub</a><a href="/tools/">Free tools</a><a href="/feedback/">Feedback</a><a href="/licenses/">Licenses</a></div>
+      <div><b>Company</b><a href="https://gothammediahouse.com" rel="noopener">Gotham Media House</a><a href="/#demo">Book a demo</a><a href="/refund-policy/">Refund policy</a><a href="/backtime/">Backtime</a></div>
+    </div>
+    <p class="tm">© 2026 Gotham Media House. NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</p>
   </div>
 </footer>
 </body>

@@ -12,25 +12,25 @@
 <meta property="og:url" content="https://showcallerstudio.com/helios/">
 <meta property="og:image" content="https://showcallerstudio.com/media/intercom-panel.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffb224">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="/site.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/site.css?v=2">
 <style>
 .helhero .wrap { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 88px; padding-bottom: 72px; }
 .helhero .copy { flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 .helhero h1 { font-size: clamp(56px, 8vw, 96px); line-height: .95; letter-spacing: -0.045em; }
 .helhero .lede { color: #c9d8d5; }
 .helhero .shot { flex: 1.2 1 500px; min-width: 0; width: auto; border-color: #2e7f74; }
-.btn.teal { background: var(--teal-light); color: var(--ink); border-color: var(--teal-light); }
+.btn.teal { background: var(--teal-light); color: #000; border-color: var(--teal-light); }
 .btn.tealo { border-color: var(--teal-light); color: var(--teal-light); }
 .setups { padding: 96px 0 48px; }
 .setups h2 { font-size: clamp(40px, 5vw, 56px); margin-bottom: 36px; }
 .setups .card { padding: 36px; }
-.setups .card .label { color: var(--teal); }
+.setups .card .label { color: var(--teal-light); }
 .setups .card h3 { font-size: 32px; }
 .frame .wrap { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 48px; padding-bottom: 112px; }
 .frame .shot { flex: 1.3 1 520px; min-width: 0; width: auto; }
@@ -42,8 +42,8 @@
 <body>
 <header class="site-top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
-    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/" aria-current="page">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/" aria-current="page">Helios</a><a href="/tools/">Free tools</a><a class="cta" href="/#demo">Book a demo</a></nav>
   </div>
 </header>
 <main>
@@ -75,9 +75,13 @@
 </main>
 <footer class="site-foot">
   <div class="wrap">
-    <span>© 2026 Gotham Media House</span>
-    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
-    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
+    <div class="cols">
+      <div><a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a><p>Live production software from Gotham Media House, Pearl River, New York.</p></div>
+      <div><b>Products</b><a href="/switcher/">Switcher</a><a href="/multiview/">Multiview</a><a href="/screens/">Screens</a><a href="/helios/">Helios</a><a href="/apps/">All apps</a></div>
+      <div><b>Support</b><a href="/hub/">Showcaller Hub</a><a href="/tools/">Free tools</a><a href="/feedback/">Feedback</a><a href="/licenses/">Licenses</a></div>
+      <div><b>Company</b><a href="https://gothammediahouse.com" rel="noopener">Gotham Media House</a><a href="/#demo">Book a demo</a><a href="/refund-policy/">Refund policy</a><a href="/backtime/">Backtime</a></div>
+    </div>
+    <p class="tm">© 2026 Gotham Media House. NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</p>
   </div>
 </footer>
 </body>

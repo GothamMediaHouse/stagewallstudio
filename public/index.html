@@ -3,136 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Showcaller Studio · Call the show</title>
-<meta name="description" content="Showcaller Studio is a family of apps for live shows from Gotham Media House: cameras, switching, screens, replay, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.">
+<title>Showcaller Studio · Live production software</title>
+<meta name="description" content="Showcaller Studio is live production software from Gotham Media House: a broadcast switcher, a free NDI multiviewer, screens, replay, graphics, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.">
 <link rel="canonical" href="https://showcallerstudio.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Showcaller Studio · Call the show">
-<meta property="og:description" content="Showcaller Studio is a family of apps for live shows from Gotham Media House: cameras, switching, screens, replay, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.">
+<meta property="og:title" content="Showcaller Studio · Live production software">
+<meta property="og:description" content="Showcaller Studio is live production software from Gotham Media House: a broadcast switcher, a free NDI multiviewer, screens, replay, graphics, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.">
 <meta property="og:url" content="https://showcallerstudio.com/">
 <meta property="og:image" content="https://showcallerstudio.com/media/home-switcher.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffb224">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="/site.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/site.css?v=2">
 <script>
   // Links made before Screens had its own page (the app's "Get in touch", old emails) point at sections
   // of the old home page: send them to the same section on /screens/. #contact and #demo stay: the home page has its own form.
   (function () { var h = location.hash.slice(1); if (h === 'contact') location.replace('#demo'); if (/^(pricing|types|features|questions|top)$/.test(h)) location.replace('/screens/#' + h); })();
 </script>
 <style>
-.hero { background: var(--amber); }
-.hero .wrap { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 40px; padding-bottom: 96px; }
-.hero .copy { flex: 1.4 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
-.hero h1 { font-size: clamp(64px, 10vw, 124px); line-height: .92; letter-spacing: -0.045em; }
-.hero .lede { color: var(--ink); font-weight: 500; }
-.hero .label { color: var(--ink); }
-.dock { flex: 1 1 340px; min-width: 0; display: flex; justify-content: center; }
-.dock .panel { background: var(--ink); border-radius: 36px; padding: 32px 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; width: 400px; max-width: 100%; box-shadow: 0 40px 60px -30px rgba(0,0,0,.55); }
-.dock a { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #cfc9bd; font-size: 12px; font-weight: 500; text-decoration: none; }
-.dock img { width: 84px; height: 84px; animation: float 4.5s ease-in-out infinite; }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.calls { padding: 112px 0 40px; }
-.calls h2 { font-size: clamp(40px, 5vw, 64px); line-height: 1; max-width: 900px; margin-top: 16px; }
-.group { border-top: 3px solid var(--ink); }
-.group .wrap { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
-.group .txt { display: flex; flex-direction: column; gap: 14px; }
-.group h3 { font-size: 38px; line-height: 1.05; }
-.group p { font-size: 17px; color: var(--soft); }
-.group .apps { display: flex; gap: 8px 16px; flex-wrap: wrap; font-weight: 600; }
-.group:last-of-type { border-bottom: 3px solid var(--ink); margin-bottom: 112px; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 96px; padding-bottom: 96px; }
-.pair > div { border-radius: 28px; padding: 44px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-.pair h3 { font-size: 44px; line-height: 1.02; }
-.pair .hub { background: var(--amber); color: var(--ink); }
-.pair .hub a { color: var(--amber); }
-.pair .hel { border: 2px solid #2e7f74; }
-.pair .hel p { color: #b8d9d3; }
-.pair .hel a { color: var(--teal-light); font-weight: 600; text-decoration: none; }
-.demo .wrap { display: flex; flex-wrap: wrap; gap: 64px; padding-top: 112px; padding-bottom: 112px; }
+.h-hero { text-align: center; padding: 104px 0 0; }
+.h-hero h1 { font-size: clamp(48px, 7.4vw, 100px); line-height: 1.02; margin-top: 18px; }
+.h-hero .lede { margin: 26px auto 0; text-align: center; max-width: 780px; }
+.links { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.h-hero .shot { margin-top: 64px; box-shadow: 0 60px 120px -40px rgba(255, 178, 36, .25); }
+.rise { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+.rise.d2 { animation-delay: .25s; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 120px; }
+.stats div { padding: 34px 24px; }
+.stats div + div { border-left: 1px solid var(--line); }
+.stats b { display: block; font: 300 48px/1.1 var(--display); letter-spacing: -.03em; }
+.stats span { color: var(--soft); font-size: 15px; }
+.band { padding: 120px 0 0; text-align: center; }
+.band h2 { font-size: clamp(42px, 5.6vw, 76px); line-height: 1.04; margin-top: 16px; }
+.band .lede { margin: 22px auto 0; text-align: center; }
+.band .shot { margin-top: 56px; aspect-ratio: 1200 / 560; object-fit: cover; }
+.sec { padding: 130px 0 0; }
+.sec .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 36px; }
+.sec h2 { font-size: clamp(36px, 4vw, 52px); line-height: 1.05; }
+.family { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.family a { background: var(--paper); border-radius: 6px; padding: 30px 28px; display: flex; flex-direction: column; gap: 10px; min-height: 250px; text-decoration: none; transition: background .2s; }
+.family a:hover { background: #18191c; opacity: 1; }
+.family b { font: 600 21px var(--display); letter-spacing: -.01em; margin-top: 10px; }
+.family p { color: var(--soft); font-size: 15px; line-height: 1.5; }
+.family .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+.family .foot .more { font-size: 15px; }
+.ver { font: 500 12px var(--mono); color: #6e6e73; }
+.specs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 80px; }
+.specs table td:first-child { color: var(--soft); width: 230px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
+table.t td, table.t th { padding: 15px 14px 15px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.t th { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-top: 0; padding-bottom: 12px; }
+.matrix td:not(:first-child), .matrix th:not(:first-child) { text-align: center; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+.no { display: inline-block; width: 10px; height: 2px; background: #3a3a3d; vertical-align: middle; }
+.rel td:nth-child(2) { font-family: var(--mono); color: var(--amber); }
+.status { font: 500 12px var(--mono); letter-spacing: .06em; }
+.status.ok { color: #7ee0a1; } .status.test { color: var(--amber); }
+.scroll { overflow-x: auto; }
+.onair { position: relative; margin-top: 140px; min-height: 640px; background: url(/media/gotham-set.jpg) center / cover; display: flex; align-items: center; }
+.onair::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.9), rgba(0,0,0,.2) 70%); }
+.onair .wrap { position: relative; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+.onair h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.05; max-width: 640px; }
+.onair .lede { max-width: 520px; color: #d2d2d7; }
+.demo .wrap { display: flex; flex-wrap: wrap; gap: 64px; padding-top: 130px; padding-bottom: 130px; }
 .demo .intro { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.demo h2 { font-size: clamp(44px, 5vw, 64px); line-height: 1; }
+.demo h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.05; }
 .demo .form { flex: 1.2 1 460px; min-width: 0; }
 .sent { flex: 1.2 1 460px; font-size: 18px; }
-@media (max-width: 900px) {
-  .group .wrap { grid-template-columns: 96px minmax(0, 1fr); }
-  .group .wrap > img:first-child { width: 96px; height: 96px; }
-  .group .shot { grid-column: 1 / -1; }
-  .pair { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 1000px) { .family { grid-template-columns: repeat(2, minmax(0, 1fr)); } .specs { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 640px) {
-  .dock .panel { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 20px; gap: 14px 8px; }
-  .dock img { width: 56px; height: 56px; }
-  .pair > div { padding: 28px; }
-  .group .wrap { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .group .wrap > img:first-child { width: 72px; height: 72px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 72px; }
+  .stats div:nth-child(3) { border-left: 0; } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stats b { font-size: 36px; }
+  .family { grid-template-columns: minmax(0, 1fr); }
+  .h-hero { padding-top: 64px; } .sec, .band { padding-top: 88px; }
+  .specs table td:first-child { width: 120px; }
+  .onair { min-height: 520px; }
 }
 </style>
 </head>
 <body>
 <header class="site-top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
-    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="cta" href="/#demo">Book a demo</a></nav>
   </div>
 </header>
 <main>
-<section class="hero">
+<section class="h-hero">
+  <div class="wrap rise">
+    <div class="label">New · Showcaller Switcher 3</div>
+    <h1>A broadcast switcher.<br>Without the truck.</h1>
+    <p class="lede">Two M/Es, keys, media players, audio and recording for NDI shows, on one computer. The same control room Gotham Media House runs its own productions from.</p>
+    <div class="links"><a class="more" href="/switcher/">Learn more ›</a><a class="more" href="/switcher/#try">Try the test build ›</a></div>
+  </div>
+  <div class="wrap rise d2"><img class="shot" src="/media/home-switcher.jpg" alt="Showcaller Switcher’s multiview on a Gotham Media House talk show" width="1440" height="810"></div>
+  <div class="wrap"><div class="stats"><div><b>2 M/E</b><span>with 4 aux buses</span></div><div><b>20</b><span>NDI and capture inputs</span></div><div><b>ProRes</b><span>program recording</span></div><div><b>1</b><span>computer, no truck</span></div></div></div>
+</section>
+<section class="band">
   <div class="wrap">
-    <div class="copy">
-      <div class="label">Showcaller Studio · by Gotham Media House</div>
-      <h1>Call<br>the show.</h1>
-      <p class="lede">Showcaller is the control room in apps: cameras, switching, screens, replay, timing and crew comms. Every one answers when you say Go.</p>
-      <div class="btns"><a class="btn dark" href="/hub/">Get Showcaller Hub</a><a class="btn" href="/multiview/">Free Multiview</a></div>
-    </div>
-    <div class="dock"><div class="panel"><a href="/multiview/"><img src="/media/apps/multiview.png?v=2" alt="" width="84" height="84" style="animation-delay:-0.00s">Multiview</a><a href="/switcher/"><img src="/media/apps/switcher.png?v=2" alt="" width="84" height="84" style="animation-delay:-0.45s">Switcher</a><a href="/apps/#ndiwebcam"><img src="/media/apps/ndiwebcam.png?v=2" alt="" width="84" height="84" style="animation-delay:-0.90s">Webcam</a><a href="/screens/"><img src="/media/apps/studio.png?v=2" alt="" width="84" height="84" style="animation-delay:-1.35s">Screens</a><a href="/apps/#playback"><img src="/media/apps/playback.png?v=2" alt="" width="84" height="84" style="animation-delay:-1.80s">Playback</a><a href="/apps/#graphics"><img src="/media/apps/graphics.png?v=2" alt="" width="84" height="84" style="animation-delay:-2.25s">Graphics</a><a href="/apps/#replay"><img src="/media/apps/replay.png?v=2" alt="" width="84" height="84" style="animation-delay:-2.70s">Replay</a><a href="/apps/#iso"><img src="/media/apps/iso.png?v=2" alt="" width="84" height="84" style="animation-delay:-3.15s">ISO</a><a href="/apps/#stream"><img src="/media/apps/stream.png?v=2" alt="" width="84" height="84" style="animation-delay:-3.60s">Stream</a><a href="/apps/#timer"><img src="/media/apps/timer.png?v=2" alt="" width="84" height="84" style="animation-delay:-4.05s">Timer</a><a href="/apps/#testkit"><img src="/media/apps/testkit.png?v=2" alt="" width="84" height="84" style="animation-delay:-4.50s">Test Kit</a><a href="/helios/"><img src="/media/apps/intercom.png?v=2" alt="" width="84" height="84" style="animation-delay:-4.95s">Helios</a></div></div>
+    <div class="label">Showcaller Multiview · Free</div>
+    <h2>Every camera.<br>One window.</h2>
+    <p class="lede">See every NDI camera on the network, steer PTZ cameras from the tile, and switch an ATEM from the multiviewer.</p>
+    <div class="links"><a class="more" href="/multiview/">Learn more ›</a><a class="more" href="/multiview/#download">Download free ›</a></div>
+    <img class="shot" src="/media/apps/multiview.jpg" alt="Showcaller Multiview showing three cameras" width="1200" height="750" loading="lazy">
   </div>
 </section>
-<section class="calls"><div class="wrap"><div class="label">The apps</div><h2>Every position on the crew has an app.</h2></div></section>
-<section class="group">
+<section class="sec">
   <div class="wrap">
-    <img src="/media/apps/multiview.png?v=2" alt="" width="140" height="140">
-    <div class="txt"><div class="label">Cameras and switching</div><h3>See, steer and cut every camera.</h3><p>Every NDI camera in one window, a two M/E switcher with keys and audio, and any webcam onto the network.</p><div class="apps"><a href="/multiview/">Multiview (free)</a><a href="/switcher/">Switcher</a><a href="/apps/#ndiwebcam">Webcam</a></div></div>
-    <img class="shot" src="/media/home-switcher.jpg" alt="Showcaller Switcher’s multiview cutting a Gotham Media House talk show" width="1440" height="810" loading="lazy">
+    <div class="head"><h2>The Showcaller family</h2><a class="more" href="/apps/">See every app ›</a></div>
+    <div class="family"><a href="/switcher/"><img src="/media/apps/switcher.png?v=2" alt="" width="56" height="56"><b>Showcaller Switcher</b><p>Two M/E NDI production switcher with keys, media players, audio and recording.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="switcher">v3.0</span></span></a><a href="/multiview/"><img src="/media/apps/multiview.png?v=2" alt="" width="56" height="56"><b>Showcaller Multiview</b><p>Every NDI camera in one window, with PTZ control, streams and ATEM control.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="multiview">v2.13</span></span></a><a href="/screens/"><img src="/media/apps/studio.png?v=2" alt="" width="56" height="56"><b>Showcaller Screens</b><p>Video, stills, cameras and graphics on every monitor, LED wall and projector.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="studio">v7.10</span></span></a><a href="/apps/#replay"><img src="/media/apps/replay.png?v=2" alt="" width="56" height="56"><b>Showcaller Replay</b><p>Records every NDI source and plays any moment back as an instant replay.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="replay">v2.4</span></span></a><a href="/apps/#iso"><img src="/media/apps/iso.png?v=2" alt="" width="56" height="56"><b>Showcaller ISO</b><p>Every NDI source to its own file at the same time, ready for the edit.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="iso">v2.4</span></span></a><a href="/apps/#graphics"><img src="/media/apps/graphics.png?v=2" alt="" width="56" height="56"><b>Showcaller Graphics</b><p>Lower thirds, full screens, tickers and a bug, out over NDI with transparency.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="graphics">v0.4</span></span></a><a href="/apps/#timer"><img src="/media/apps/timer.png?v=2" alt="" width="56" height="56"><b>Showcaller Timer</b><p>Stage timer and confidence monitor, run from a phone with a running order.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="timer">v1.7</span></span></a><a href="/helios/"><img src="/media/apps/intercom.png?v=2" alt="" width="56" height="56"><b>Showcaller Helios</b><p>Crew intercom: party lines, IFB, cue lights and tally, on panels and phones.</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="intercom">v3.19</span></span></a></div>
   </div>
 </section>
-<section class="group">
-  <div class="wrap">
-    <img src="/media/apps/studio.png?v=2" alt="" width="140" height="140">
-    <div class="txt"><div class="label">Screens and playback</div><h3>Change the whole room at once.</h3><p>Video, stills, cameras and graphics on every monitor, LED wall and projector, run from one page.</p><div class="apps"><a href="/screens/">Screens</a><a href="/apps/#playback">Playback</a><a href="/apps/#graphics">Graphics</a></div></div>
-    <img class="shot" src="/media/home-screens.jpg" alt="Showcaller Screens running the screens on a set" width="1440" height="900" loading="lazy">
+<section class="sec" id="specs">
+  <div class="wrap specs">
+    <div><div class="label">Tech specs</div><h2 style="margin-top:14px">Showcaller<br>Switcher 3</h2><p class="lede" style="font-size:17px;margin-top:20px">Built for NDI production. In testing now on Mac and Windows (PC).</p><a class="more" href="/switcher/" style="display:inline-block;margin-top:22px">Everything it does ›</a></div>
+    <table class="t"><tr><td>Mix effects</td><td>2 M/Es, with M/E 2 as a source on M/E 1</td></tr><tr><td>Inputs</td><td>8 on screen at a time, up to 20 with SHIFT: NDI, capture cards, clips and stills</td></tr><tr><td>Keys</td><td>A key on each M/E (picture in picture, luma or chroma) and 2 downstream keys</td></tr><tr><td>Transitions</td><td>Mix, dip and 7 wipe patterns, with your own rates. Fade to black</td></tr><tr><td>Media players</td><td>2, each with a pool of clips and stills, loop and auto play</td></tr><tr><td>Outputs</td><td>Program, clean feed and 4 aux buses, each its own NDI feed</td></tr><tr><td>Recording</td><td>Program to ProRes or H.264 with timecode</td></tr><tr><td>Control</td><td>On-screen panel, Stream Deck, Companion, hardware panels and an iPad remote</td></tr><tr><td>Status</td><td>In testing, with a 14-day free trial when it’s out</td></tr></table>
   </div>
 </section>
-<section class="group">
+<section class="sec" id="compare">
   <div class="wrap">
-    <img src="/media/apps/replay.png?v=2" alt="" width="140" height="140">
-    <div class="txt"><div class="label">Recording and replay</div><h3>Roll it back. Record it all.</h3><p>Every NDI source on disk at once, any moment back on air, and the show out to the web.</p><div class="apps"><a href="/apps/#replay">Replay</a><a href="/apps/#iso">ISO</a><a href="/apps/#stream">Stream</a></div></div>
-    <img class="shot" src="/media/home-replay.jpg" alt="Showcaller Replay recording two cameras of a talk show" width="1200" height="750" loading="lazy">
+    <div class="head"><div><div class="label">Compare</div><h2 style="margin-top:12px">Which app does what</h2></div><a class="more" href="/apps/">All apps ›</a></div>
+    <div class="scroll"><table class="t matrix"><tr><th>Feature</th><th>Multiview</th><th>Multiview Pro</th><th>Switcher</th><th>Screens</th><th>Replay</th></tr><tr><td>NDI and NDI HX sources</td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td></tr><tr><td>PTZ camera control</td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td></tr><tr><td>ATEM switcher control and tally</td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td></tr><tr><td>SRT, RTMP and YouTube streams in</td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td></tr><tr><td>M/Es, keys and transitions</td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td></tr><tr><td>Monitors, LED walls and projectors</td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td></tr><tr><td>Records to disk</td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td></tr><tr><td>Instant replay</td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=dot aria-label=Yes></span></td></tr><tr><td>Mac and Windows (PC)</td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td><td><span class=dot aria-label=Yes></span></td></tr><tr><td>Free</td><td><span class=dot aria-label=Yes></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td><td><span class=no aria-label=No></span></td></tr></table></div>
+    <p class="small" style="margin-top:16px">Multiview Pro comes with a Showcaller Screens license.</p>
   </div>
 </section>
-<section class="group">
+<section class="sec" id="releases">
   <div class="wrap">
-    <img src="/media/apps/timer.png?v=2" alt="" width="140" height="140">
-    <div class="txt"><div class="label">Timing and load-in</div><h3>Hit time. Check the rig first.</h3><p>A stage timer you run from your phone, test signals and a network check, and a safe way into the studio from anywhere.</p><div class="apps"><a href="/apps/#timer">Timer</a><a href="/apps/#testkit">Test Kit</a><a href="/apps/#link">Link</a></div></div>
-    <img class="shot" src="/media/apps/timer.jpg" alt="Showcaller Timer counting down" width="1200" height="750" loading="lazy">
+    <div class="head"><div><div class="label">Downloads</div><h2 style="margin-top:12px">Current releases</h2></div><a class="more" href="/hub/">Get them all with Showcaller Hub ›</a></div>
+    <div class="scroll"><table class="t rel"><tr><th>Product</th><th>Version</th><th>Platforms</th><th>Status</th></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/studio.png?v=2" alt="" width="28" height="28">Showcaller Screens</span></td><td data-v="studio" data-full="1">7.10.2</td><td data-p="studio">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/switcher.png?v=2" alt="" width="28" height="28">Showcaller Switcher</span></td><td data-v="switcher" data-full="1">3.0.2</td><td data-p="switcher">Mac · Windows</td><td><span class="status test">IN TESTING</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/multiview.png?v=2" alt="" width="28" height="28">Showcaller Multiview</span></td><td data-v="multiview" data-full="1">2.13.0</td><td data-p="multiview">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/replay.png?v=2" alt="" width="28" height="28">Showcaller Replay</span></td><td data-v="replay" data-full="1">2.4.2</td><td data-p="replay">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/iso.png?v=2" alt="" width="28" height="28">Showcaller ISO</span></td><td data-v="iso" data-full="1">2.4.2</td><td data-p="iso">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/timer.png?v=2" alt="" width="28" height="28">Showcaller Timer</span></td><td data-v="timer" data-full="1">1.7.14</td><td data-p="timer">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/intercom.png?v=2" alt="" width="28" height="28">Showcaller Helios</span></td><td data-v="intercom" data-full="1">3.19.0</td><td data-p="intercom">Mac</td><td><span class="status test">IN TESTING</span></td></tr><tr><td><span style="display:flex;align-items:center;gap:12px"><img src="/media/apps/hub.png?v=2" alt="" width="28" height="28">Showcaller Hub</span></td><td data-v="hub" data-full="1">1.16.0</td><td data-p="hub">Mac · Windows</td><td><span class="status ok">RELEASED</span></td></tr></table></div>
   </div>
 </section>
-<section class="band-dark">
-  <div class="wrap pair">
-    <div class="hub"><img src="/media/apps/hub.png?v=2" alt="" width="88" height="88"><h3>One download.<br>Every app.</h3><p>Showcaller Hub installs what you need, updates it with one click and holds your license keys. Free apps stay free; every paid app runs free for 14 days first.</p><a class="btn dark" href="/hub/">Get Showcaller Hub</a></div>
-    <div class="hel"><div style="display:flex;align-items:center;gap:14px"><img src="/media/apps/intercom.png?v=2" alt="" width="88" height="88"><span class="badge" style="color:var(--teal-light)">Coming next</span></div><h3>Talk to<br>the crew.</h3><p>Showcaller Helios intercom: a frame in the rack, a panel at every position, and the crew on their phones or beltpacks.</p><a href="/helios/">See Helios →</a></div>
+<section class="onair">
+  <div class="wrap">
+    <div class="label">On air with Gotham Media House</div>
+    <h2>Made on our own shows, before it’s on yours.</h2>
+    <p class="lede">Every Showcaller app runs live on Gotham Media House productions first: talk shows, podcasts and corporate stages in Pearl River, New York.</p>
+    <a class="more" href="#demo">Book a demo ›</a>
   </div>
 </section>
 <section class="demo" id="demo">
   <div class="wrap">
     <div class="intro">
       <div class="label">Book a demo</div>
-      <h2>Let’s run it on your set.</h2>
-      <p class="lede" style="font-size:18px">Tell us what you’re running and we’ll show you how the apps fit together. Made by Gotham Media House, on our own shows.</p>
+      <h2>See it on your set.</h2>
+      <p class="lede" style="font-size:18px">Tell us what you’re running and we’ll show you how the apps fit together.</p>
     </div>
     <form class="form" id="contactForm" novalidate>
       <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
@@ -149,9 +169,13 @@
 </main>
 <footer class="site-foot">
   <div class="wrap">
-    <span>© 2026 Gotham Media House</span>
-    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
-    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
+    <div class="cols">
+      <div><a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a><p>Live production software from Gotham Media House, Pearl River, New York.</p></div>
+      <div><b>Products</b><a href="/switcher/">Switcher</a><a href="/multiview/">Multiview</a><a href="/screens/">Screens</a><a href="/helios/">Helios</a><a href="/apps/">All apps</a></div>
+      <div><b>Support</b><a href="/hub/">Showcaller Hub</a><a href="/tools/">Free tools</a><a href="/feedback/">Feedback</a><a href="/licenses/">Licenses</a></div>
+      <div><b>Company</b><a href="https://gothammediahouse.com" rel="noopener">Gotham Media House</a><a href="/#demo">Book a demo</a><a href="/refund-policy/">Refund policy</a><a href="/backtime/">Backtime</a></div>
+    </div>
+    <p class="tm">© 2026 Gotham Media House. NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</p>
   </div>
 </footer>
 <script>
@@ -177,6 +201,14 @@
       } finally { btn.disabled = false; }
     };
   })();
+</script>
+<script>
+  // versions and platforms come from the same list the Hub reads, so they follow each new release
+  fetch('/hub/releases.json').then((r) => r.json()).then((j) => {
+    const apps = j.apps || {};
+    document.querySelectorAll('[data-v]').forEach((el) => { const a = apps[el.dataset.v]; if (!a) return; el.textContent = el.dataset.full ? a.version : 'v' + a.version.split('.').slice(0, 2).join('.'); });
+    document.querySelectorAll('[data-p]').forEach((el) => { const a = apps[el.dataset.p]; if (!a || !a.builds) return; el.textContent = [['Mac', 'mac-arm64'], ['Windows', 'win-x64']].filter(([, k]) => a.builds[k]).map(([n]) => n).join(' · '); });
+  }).catch(() => {});
 </script>
 </body>
 </html>
