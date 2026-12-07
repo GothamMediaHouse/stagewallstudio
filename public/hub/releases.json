@@ -1,5 +1,5 @@
 {
- "written": "2026-12-07T15:49:18.466Z",
+ "written": "2026-12-07T18:39:46.851Z",
  "apps": {
   "studio": {
    "version": "7.10.2",
@@ -15,6 +15,23 @@
      "sha256": "3e0b1b96e3457342e2d880e5bdfb7f3cbab7d8147d0e267fde855a798bf50dd0",
      "size": 117763007,
      "version": "7.10.2"
+    }
+   }
+  },
+  "multiview": {
+   "version": "2.12.0",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.12.0/Showcaller-Multiview-2.12.0-mac-arm64.zip",
+     "sha256": "79c46af310ce817c881608889f0d6e71503e1c7d000ef8853c6e9d7454b91697",
+     "size": 164618336,
+     "version": "2.12.0"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.12.0/Showcaller-Multiview-2.12.0-win-x64.exe",
+     "sha256": "74673750c4a9ca5a26ad4a9bd52d07684c60182f5f59695d6455e55cf323718d",
+     "size": 151599199,
+     "version": "2.12.0"
     }
    }
   },
@@ -161,23 +178,6 @@
      "sha256": "46754a03f6ad3f41fe53a54cd8751b3c34dc7056f275e08e4fa600e68e6d1de7",
      "size": 163117425,
      "version": "2.6.4"
-    }
-   }
-  },
-  "multiview": {
-   "version": "2.11.1",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.11.1/Showcaller-Multiview-2.11.1-mac-arm64.zip",
-     "sha256": "a8bed478248b87b8a70109eeffba4764322798c6b909acf9c52219f5d6f03e2b",
-     "size": 164618290,
-     "version": "2.11.1"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.11.1/Showcaller-Multiview-2.11.1-win-x64.exe",
-     "sha256": "813c81a1898774c59a8b706e0d99fd373b9bf0165b9f326eaa21c25f5fc06ea1",
-     "size": 151598794,
-     "version": "2.11.1"
     }
    }
   },
