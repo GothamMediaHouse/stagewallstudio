@@ -207,58 +207,117 @@ page('/', 'Showcaller Studio · Call the show', 'Showcaller Studio is a family o
 
 # ------------------------------------------------------------------ apps
 APPS_CSS = '''<style>
-.groupsec { border-top: 3px solid var(--ink); padding: 40px 0 48px; }
-.groupsec .head { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
-.groupsec h2 { font-size: 40px; }
-.groupsec .head p { font-size: 17px; color: var(--soft); }
-.card .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.card .more { font-size: 13px; color: var(--muted); margin-top: auto; }
-.card { scroll-margin-top: 24px; }
-.license { padding: 64px 0 112px; }
+.apps-hero { background: var(--amber); padding: 80px 0 0; overflow: hidden; }
+.apps-hero .wrap { display: flex; flex-direction: column; gap: 22px; }
+.apps-hero h1 { font-size: clamp(56px, 9vw, 120px); line-height: .92; letter-spacing: -0.05em; }
+.apps-hero .lede { color: #3d2c00; }
+.jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.jump a { display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 16px 8px 8px; border-radius: 999px; }
+.jump a img { width: 34px; height: 34px; }
+.iconrow { display: flex; gap: 18px; margin-top: 36px; padding: 12px 0 56px; flex-wrap: nowrap; overflow: hidden; }
+.iconrow img { width: 96px; height: 96px; flex: none; animation: float 4.5s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.gsec { padding: 96px 0 24px; scroll-margin-top: 0; }
+.gsec .ghead { display: flex; align-items: center; gap: 24px; margin-bottom: 36px; }
+.gsec .ghead img { width: 104px; height: 104px; flex: none; }
+.gsec .ghead h2 { font-size: clamp(40px, 5vw, 64px); line-height: 1; }
+.gsec .ghead p { font-size: 19px; color: var(--soft); margin-top: 8px; }
+.showcase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.app { background: var(--paper); border: 2px solid var(--ink); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: 24px; transition: transform .25s ease, box-shadow .25s ease; }
+.app:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -24px rgba(0,0,0,.45); }
+.app .pic { position: relative; aspect-ratio: 16 / 10; background: var(--tint); border-bottom: 2px solid var(--ink); overflow: hidden; display: grid; place-items: center; }
+.app .pic > img.shotimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s ease; }
+.app:hover .pic > img.shotimg { transform: scale(1.03); }
+.app .pic > img.big { width: 46%; max-width: 220px; height: auto; filter: drop-shadow(0 26px 30px rgba(0,0,0,.35)); animation: float 5s ease-in-out infinite; }
+.app .body { position: relative; padding: 44px 28px 28px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.app .body > img.ic { position: absolute; top: -36px; left: 24px; width: 72px; height: 72px; filter: drop-shadow(0 8px 12px rgba(0,0,0,.25)); }
+.app .body .badge { position: absolute; top: 18px; right: 22px; }
+.app h3 { font-size: 30px; letter-spacing: -0.03em; }
+.app p { color: var(--soft); font-size: 16.5px; }
+.app .more { font-size: 14px; color: var(--muted); margin-top: auto; padding-top: 6px; }
+.app .go { font-weight: 700; text-decoration: none; margin-top: 4px; align-self: flex-start; border-bottom: 2px solid var(--ink); }
+.app.wide { grid-column: 1 / -1; flex-direction: row; }
+.app.wide .pic { flex: 1.35 1 0; aspect-ratio: auto; min-height: 380px; border-bottom: 0; border-right: 2px solid var(--ink); }
+.app.wide .body { flex: 1 1 0; padding: 40px 36px; justify-content: center; }
+.app.wide .body > img.ic { position: static; width: 88px; height: 88px; margin-bottom: 6px; }
+.app.wide h3 { font-size: 40px; }
+.app.nopic .body > img.ic { display: none; }
+.app.nopic .body { padding-top: 30px; }
+.app.wide.nopic .pic { min-height: 300px; }
+.license { padding: 96px 0 112px; }
 .license h2 { font-size: clamp(40px, 5vw, 56px); margin: 12px 0 32px; }
 .license .grid3 > div { border-top: 3px solid var(--ink); padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
 .license h3 { font-size: 24px; }
 .license p { color: var(--soft); }
+@media (max-width: 900px) {
+  .app.wide { flex-direction: column; }
+  .app.wide .pic { flex: none; min-height: 0; aspect-ratio: 16 / 10; border-right: 0; border-bottom: 2px solid var(--ink); }
+  .app.wide.nopic .pic { min-height: 0; }
+  .app.wide .body > img.ic { position: absolute; width: 72px; height: 72px; }
+  .app.wide .body { padding: 44px 28px 28px; }
+  .app.wide h3 { font-size: 30px; }
+}
+@media (max-width: 640px) {
+  .showcase { grid-template-columns: minmax(0, 1fr); }
+  .gsec { padding-top: 64px; }
+  .gsec .ghead img { width: 72px; height: 72px; }
+  .gsec .ghead { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .apps-hero { padding-top: 56px; }
+  .apps-hero h1 { font-size: 50px; }
+  .iconrow img { width: 64px; height: 64px; }
+}
 </style>
 '''
+# app: (id, icon, name, badge, text, footnote, screenshot or None, page or None)
 G = [
- ('Cameras and switching', 'Seeing, steering and cutting the cameras.', 'var(--blue)', [
-  ('multiview', 'multiview', 'Showcaller Multiview', 'Free + Pro', 'An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.', 'Pro, with a Screens license: ATEM switcher control and tally. <a href="/multiview/">More about it</a>'),
-  ('switcher', 'switcher', 'Showcaller Switcher', 'In testing', 'A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.', 'Paid when it’s out, with a 14-day free trial. <a href="/switcher/">More about it</a>'),
-  ('ndiwebcam', 'ndiwebcam', 'Showcaller Webcam', 'Free', 'Turns a webcam, USB capture device or screen into an NDI® source on the network.', 'Mac now, Windows (PC) coming soon.')]),
- ('Screens and playback', 'What the audience sees on the set.', 'var(--gold)', [
-  ('studio', 'studio', 'Showcaller Screens', 'Paid', 'Every screen on your set from one page: video, stills, cameras and graphics on monitors, LED walls and projectors, with looks and GO.', '14-day free trial. The license also unlocks Paint. <a href="/screens/">More about it</a>'),
-  ('playback', 'playback', 'Showcaller Playback', 'In testing', 'Plays video, stills and sound from cue lists, out to NDI with transparency, and to SDI through a display output and a converter.', 'Paid when it’s out, with a 14-day free trial.'),
-  ('graphics', 'graphics', 'Showcaller Graphics', 'In testing', 'Lower thirds, full screens, tickers and a bug, out over NDI with transparency (or fill and key). Runs on its own or from a Backtime rundown.', 'Paid when it’s out, with a 14-day free trial.'),
-  ('paint', 'paint', 'Showcaller Paint', 'With Screens', 'Colour and brightness for the screens on set, from a phone, iPad or laptop, with a live picture, scopes and test patterns.', 'Comes with a Showcaller Screens license (the same key), with a 14-day free trial. Mac and Windows (PC).')]),
- ('Recording and replay', 'Every source on disk, and the moment back on air.', 'var(--violet)', [
-  ('replay', 'replay', 'Showcaller Replay', 'Paid', 'Records every NDI source on the show and plays any of them back as an instant replay.', '14-day free trial.'),
-  ('iso', 'iso', 'Showcaller ISO', 'Paid', 'Records every NDI source to its own file at the same time, ready for the edit.', '14-day free trial.'),
-  ('stream', 'stream', 'Showcaller Stream', 'In testing', 'One NDI source, screen or camera out to YouTube, Facebook, Twitch, any RTMP server and SRT at once, with a slate, a recording and automatic reconnects.', 'Paid when it’s out, with a 14-day free trial.')]),
- ('Timing and load-in', 'Keeping the show on time, and checking the rig first.', 'var(--rose)', [
-  ('timer', 'timer', 'Showcaller Timer', 'Free + Pro', 'A presenter countdown and stage timer run from your phone, with a running order and messages to the presenter.', 'Pro, with a Screens license: confidence monitor, producer page and Backtime control.'),
-  ('testkit', 'testkit', 'Showcaller Test Kit', 'Free', 'NDI test signals and a network check for when something on the show network isn’t right.', 'Bars, tone, ident and timecode over NDI.'),
-  ('meters', 'meters', 'Showcaller Meters', 'Free', 'A live level meter for every mic on a RØDECaster or any multichannel sound interface, with clip lights that stay on until you reset them.', 'On any phone, tablet or laptop, or as an NDI source in Multiview. Mac and Windows (PC).'),
-  ('link', 'link', 'Showcaller Link', 'Free', 'The studio’s own encrypted way in for clients’ Showcaller apps, on the computer that’s always on at the studio.', 'Mac and Windows (PC).')]),
+ ('cameras', 'Cameras and switching', 'Seeing, steering and cutting the cameras.', 'var(--blue)', '#dce6fb', [
+  ('multiview', 'multiview', 'Multiview', 'Free + Pro', 'An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.', 'Pro, with a Screens license: ATEM switcher control and tally.', '/media/apps/multiview.jpg', '/multiview/'),
+  ('switcher', 'switcher', 'Switcher', 'In testing', 'A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.', 'Paid when it’s out, with a 14-day free trial.', '/media/apps/switcher.jpg', '/switcher/'),
+  ('ndiwebcam', 'ndiwebcam', 'Webcam', 'Free', 'Turns a webcam, USB capture device or screen into an NDI® source on the network.', 'Mac now, Windows (PC) coming soon.', '/media/apps/ndiwebcam.jpg', None)]),
+ ('screens', 'Screens and playback', 'What the audience sees on the set.', 'var(--gold)', '#ffe9bd', [
+  ('studio', 'studio', 'Screens', 'Paid', 'Every screen on your set from one page: video, stills, cameras and graphics on monitors, LED walls and projectors, with looks and GO.', '14-day free trial. The license also unlocks Paint.', '/media/home-screens.jpg', '/screens/'),
+  ('playback', 'playback', 'Playback', 'In testing', 'Plays video, stills and sound from cue lists, out to NDI with transparency, and to SDI through a display output and a converter.', 'Paid when it’s out, with a 14-day free trial.', '/media/apps/playback.jpg', None),
+  ('graphics', 'graphics', 'Graphics', 'In testing', 'Lower thirds, full screens, tickers and a bug, out over NDI with transparency (or fill and key). Runs on its own or from a Backtime rundown.', 'Paid when it’s out, with a 14-day free trial.', None, None),
+  ('paint', 'paint', 'Paint', 'With Screens', 'Colour and brightness for the screens on set, from a phone, iPad or laptop, with a live picture, scopes and test patterns.', 'Comes with a Showcaller Screens license (the same key). Mac and Windows (PC).', None, None)]),
+ ('recording', 'Recording and replay', 'Every source on disk, and the moment back on air.', 'var(--violet)', '#e6ddfb', [
+  ('replay', 'replay', 'Replay', 'Paid', 'Records every NDI source on the show and plays any of them back as an instant replay.', '14-day free trial.', '/media/home-replay.jpg', None),
+  ('iso', 'iso', 'ISO', 'Paid', 'Records every NDI source to its own file at the same time, ready for the edit.', '14-day free trial.', '/media/apps/iso.jpg', None),
+  ('stream', 'stream', 'Stream', 'In testing', 'One NDI source, screen or camera out to YouTube, Facebook, Twitch, any RTMP server and SRT at once, with a slate, a recording and automatic reconnects.', 'Paid when it’s out, with a 14-day free trial.', None, None)]),
+ ('timing', 'Timing and load-in', 'Keeping the show on time, and checking the rig first.', 'var(--rose)', '#fbdbe3', [
+  ('timer', 'timer', 'Timer', 'Free + Pro', 'A presenter countdown and stage timer run from your phone, with a running order and messages to the presenter.', 'Pro, with a Screens license: confidence monitor, producer page and Backtime control.', '/media/apps/timer.jpg', None),
+  ('meters', 'meters', 'Meters', 'Free', 'A live level meter for every mic on a RØDECaster or any multichannel sound interface, with clip lights that stay on until you reset them.', 'On any phone, tablet or laptop, or as an NDI source in Multiview.', '/media/apps/meters.jpg', None),
+  ('testkit', 'testkit', 'Test Kit', 'Free', 'NDI test signals and a network check for when something on the show network isn’t right.', 'Bars, tone, ident and timecode over NDI.', '/media/apps/testkit.jpg', None),
+  ('link', 'link', 'Link', 'Free', 'The studio’s own encrypted way in for clients’ Showcaller apps, on the computer that’s always on at the studio.', 'Mac and Windows (PC).', None, None)]),
 ]
-body = '''<section class="page-hero"><div class="wrap">
-  <div class="label">The apps</div>
-  <h1>Every position on the crew.</h1>
-  <p class="lede">Install any of them from Showcaller Hub. The free ones stay free, and every paid one starts with a 14-day trial.</p>
+GICON = {'cameras': 'multiview', 'screens': 'studio', 'recording': 'replay', 'timing': 'timer'}
+jump = ''.join(f'<a href="#{gid}">{icon(GICON[gid], 34)}{gn}</a>' for gid, gn, *_ in G) + f'<a href="#intercom">{icon("intercom", 34)}Helios</a>'
+row = ''.join(f'<img src="/media/apps/{k}.png?v=2" alt="" width="96" height="96" style="animation-delay:-{i*0.4:.1f}s">' for i, k in enumerate(['multiview','switcher','ndiwebcam','studio','playback','graphics','paint','replay','iso','stream','timer','meters','testkit','link','intercom']))
+body = f'''<section class="apps-hero"><div class="wrap">
+  <div class="label" style="color:var(--ink)">The apps</div>
+  <h1>Every position<br>on the crew.</h1>
+  <p class="lede">Fifteen apps for live shows, from the multiviewer to the intercom. Install any of them from Showcaller Hub. The free ones stay free, and every paid one starts with a 14-day trial.</p>
   <div class="btns"><a class="btn dark" href="/hub/">Get Showcaller Hub</a></div>
+  <nav class="jump" aria-label="App groups">{jump}</nav>
+  <div class="iconrow" aria-hidden="true">{row}</div>
 </div></section>
 '''
-for gname, gsub, col, apps in G:
-    cards = ''.join(f'''<article class="card" id="{aid}"><div class="top">{icon(ic, 56)}<span class="badge" style="color:{col}">{b}</span></div><h3>{n.replace('Showcaller ', '')}</h3><p>{d}</p><p class="more">{x}</p></article>''' for aid, ic, n, b, d, x in apps)
-    body += f'''<section class="groupsec"><div class="wrap">
-  <div class="head"><h2>{gname}</h2><p>{gsub}</p></div>
-  <div class="grid4">{cards}</div>
+def appcard(aid, ic, n, b, d, x, shot, href, col, cls=''):
+    pic = f'<img class="shotimg" src="{shot}" alt="Showcaller {n}" loading="lazy">' if shot else f'<img class="big" src="/media/apps/{ic}.png?v=2" alt="">'
+    go = f'<a class="go" href="{href}">More about {n} →</a>' if href else ''
+    return f'''<article class="app {cls}" id="{aid}"><div class="pic">{pic}</div><div class="body"><img class="ic" src="/media/apps/{ic}.png?v=2" alt="" width="72" height="72"><span class="badge" style="color:{col}">{b}</span><h3>{n}</h3><p>{d}</p><p class="more">{x}</p>{go}</div></article>'''
+for gid, gname, gsub, col, tint, apps in G:
+    cards = ''
+    for i, a_ in enumerate(apps):
+        cls = ('wide' if i == 0 or (i == len(apps) - 1 and len(apps) % 2 == 0) else '') + ('' if a_[6] else ' nopic')
+        cards += appcard(*a_, col, cls)
+    body += f'''<section class="gsec" id="{gid}" style="--tint:{tint}"><div class="wrap">
+  <div class="ghead">{icon(GICON[gid], 104)}<div><h2>{gname}</h2><p>{gsub}</p></div></div>
+  <div class="showcase">{cards}</div>
 </div></section>
 '''
-body += f'''<section class="band-dark" id="intercom"><div class="wrap" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding-top:56px;padding-bottom:56px">
-  {icon('intercom', 72)}
-  <div style="flex:1 1 400px;display:flex;flex-direction:column;gap:6px"><h2 style="font-size:30px">Showcaller Helios <span class="badge" style="color:var(--teal-light);vertical-align:middle">In testing</span></h2><p style="color:#b8d9d3">The intercom system, with its own Helios Hub: party lines, IFB, cue lights and tally, with crew on phones or beltpacks. Helios was called Showcaller Intercom.</p></div>
-  <a href="/helios/" style="color:var(--teal-light);font-weight:600;text-decoration:none">See Helios →</a>
+body += f'''<section class="gsec band-dark" id="intercom" style="--tint:#0f2a26;padding-bottom:96px"><div class="wrap">
+  <div class="ghead">{icon('intercom', 104)}<div><h2>Crew comms</h2><p style="color:#b8d9d3">Talk to everyone on the show, wherever they are.</p></div></div>
+  <div class="showcase"><article class="app wide" style="color:var(--ink)"><div class="pic"><img class="shotimg" src="/media/apps/intercom.jpg" alt="Showcaller Helios, the panel for one crew position" loading="lazy"></div><div class="body"><img class="ic" src="/media/apps/intercom.png?v=2" alt="" width="72" height="72"><span class="badge" style="color:var(--teal)">In testing</span><h3>Helios</h3><p>The intercom system, with its own Helios Hub: party lines, IFB, cue lights and tally, with crew on phones or beltpacks.</p><p class="more">Helios was called Showcaller Intercom.</p><a class="go" href="/helios/">More about Helios →</a></div></article></div>
 </div></section>
 <section class="license" id="license"><div class="wrap">
   <div class="label">Licenses</div>
