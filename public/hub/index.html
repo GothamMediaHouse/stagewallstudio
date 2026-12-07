@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Showcaller Hub · Every Showcaller app, one download</title>
+<meta name="description" content="Showcaller Hub installs the Showcaller apps you need, keeps them up to date with one click and holds your license keys.">
+<link rel="canonical" href="https://showcallerstudio.com/hub/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Showcaller Hub · Every Showcaller app, one download">
+<meta property="og:description" content="Showcaller Hub installs the Showcaller apps you need, keeps them up to date with one click and holds your license keys.">
+<meta property="og:url" content="https://showcallerstudio.com/hub/">
+<meta property="og:image" content="https://showcallerstudio.com/media/apps/hub-window.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb224">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/site.css?v=1">
+<style>
+.hubhero .wrap { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-top: 88px; padding-bottom: 56px; }
+.hubhero .copy { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.hubhero h1 { font-size: clamp(52px, 8vw, 96px); line-height: .95; letter-spacing: -0.045em; }
+.hubhero .big { flex: 0 0 240px; display: flex; justify-content: center; }
+.dl, .notify { display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
+.dl input, .notify input { max-width: 420px; }
+.dlbtns { display: flex; gap: 12px; flex-wrap: wrap; }
+.dlbtns .btn.primary { background: var(--ink); color: var(--amber); }
+.pcnote { font-size: 15px; color: var(--soft); max-width: 620px; }
+.points { padding: 0 0 112px; }
+.points .grid3 > div { border-top: 3px solid var(--ink); padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.points h3 { font-size: 26px; }
+.points p { color: var(--soft); }
+</style>
+</head>
+<body>
+<header class="site-top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/">Apps</a><a href="/hub/" aria-current="page">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
+  </div>
+</header>
+<main>
+<section class="hubhero"><div class="wrap">
+  <div class="copy">
+    <div class="label">Showcaller Hub</div>
+    <h1>One download.<br>Every app.</h1>
+    <p class="lede">Showcaller Hub installs the apps you need, keeps them all up to date with one click, and holds your license keys so every paid app you own is unlocked on that computer.</p>
+    <form class="dl" id="dl" hidden novalidate>
+      <input name="email" type="email" autocomplete="email" maxlength="200" placeholder="Your email" aria-label="Your email, to download Showcaller Hub" required>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="dlbtns">
+        <button type="submit" class="btn primary" data-p="mac-arm64" hidden>Download for Mac (Apple silicon)</button>
+        <button type="submit" class="btn" data-p="mac-x64" hidden>Mac with Intel</button>
+        <button type="submit" class="btn" data-p="win-x64" hidden>Windows</button>
+      </div>
+      <span class="msg" role="status" aria-live="polite"></span>
+      <span class="small">Free. We’ll email you the link and how to get started, and only ever about Showcaller. No spam.</span>
+      <span class="small">Apple silicon is any Mac with an M1 chip or newer (Apple menu › About This Mac).</span>
+    </form>
+    <form class="notify" id="soon" data-tool="hub" novalidate>
+      <input name="email" type="email" autocomplete="email" maxlength="200" placeholder="Your email" aria-label="Email for Showcaller Hub" required>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="btns"><button type="submit" class="btn dark">Tell me when it’s out</button></div>
+      <span class="msg" role="status" aria-live="polite">The download is almost ready. Leave your email and we’ll send it the day it is.</span>
+    </form>
+    <p class="pcnote" id="windows"><span><b>Windows (PC) versions are coming soon.</b> Right now the Hub and every app run on a Mac with Apple silicon.</span></p>
+  </div>
+  <div class="big"><img src="/media/apps/hub.png?v=2" alt="" width="220" height="220"></div>
+</div></section>
+<section style="padding-bottom:72px"><div class="wrap"><img class="shot" src="/media/apps/hub-window.jpg" alt="Showcaller Hub, listing every Showcaller app with Install and Update buttons" width="1040" height="693"></div></section>
+<section class="points"><div class="wrap grid3">
+  <div><h3>Install what you need</h3><p>Pick the apps for this computer and leave the rest out. <a href="/apps/">See every app</a>.</p></div>
+  <div><h3>Update with one click</h3><p>When a new version is out, the app says so. Update all in the Hub before the show. Updates are signed, so a computer only installs the real thing.</p></div>
+  <div><h3>Keys in one place</h3><p>Add your keys to the Hub once and every app on that computer picks them up. Free apps stay free; every paid app runs free for 14 days first.</p></div>
+</div></section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Gotham Media House</span>
+    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
+    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
+  </div>
+</footer>
+<script>
+(() => {
+  const started = Date.now();
+  // The download buttons show once each one's release is online (/download/hub/<platform> redirects to it);
+  // until then, a "tell me when it's out" form.
+  const btns = [...document.querySelectorAll('#dl [data-p]')];
+  Promise.all(btns.map((b) => fetch(`/download/hub/${b.dataset.p}`, { method: 'HEAD', redirect: 'manual' }).then((r) => r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)).catch(() => false)))
+    .then((ok) => {
+      btns.forEach((b, i) => { b.hidden = !ok[i]; });
+      // Once the Windows Hub is online, the PC note says what runs there
+      if (ok[btns.findIndex((b) => b.dataset.p === 'win-x64')]) document.querySelector('#windows span').innerHTML = '<b>Showcaller Hub runs on Windows (PC) too.</b> The apps come to Windows one at a time: on a PC the Hub lists the rest under “Coming to Windows” and shows each one’s Install button the day it’s out.';
+      if (!ok.some(Boolean)) return;
+      // the first one that's online is the main button
+      const first = btns.find((b) => !b.hidden); btns.forEach((b) => b.classList.toggle('primary', b === first));
+      document.getElementById('dl').hidden = false; document.getElementById('soon').hidden = true;
+    });
+
+  // The download asks for an email first. It isn't kept: the box empties once the download starts
+  const dl = document.getElementById('dl');
+  try { localStorage.removeItem('sc-email'); } catch {}
+  dl.onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.submitter && e.submitter.dataset.p ? e.submitter : btns.find((x) => !x.hidden);
+    const msg = dl.querySelector('.msg'), email = dl.email.value.trim();
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'msg bad'; msg.textContent = 'Enter your email to download.'; dl.email.focus(); return; }
+    btns.forEach((x) => { x.disabled = true; }); msg.textContent = 'Starting the download…';
+    try {
+      const r = await fetch('/api/hub-download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, p: b.dataset.p, website: dl.website.value, ms: Date.now() - started }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || 'It didn’t start.');
+      dl.email.value = '';
+      location.href = j.url;
+      msg.textContent = '';
+      const a = document.createElement('a'); a.href = j.url; a.textContent = 'click here';
+      msg.append('Downloading. Open it from your Downloads when it’s done. Didn’t start? ', a, '.');
+    } catch (err) {
+      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t start.') + ' Please try again.';
+    } finally { btns.forEach((x) => { x.disabled = false; }); }
+  };
+
+  const form = document.getElementById('soon');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector('.msg'), btn = form.querySelector('button');
+    const d = Object.fromEntries(new FormData(form));
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) { msg.className = 'msg bad'; msg.textContent = 'That email doesn’t look right.'; return; }
+    d.tool = form.dataset.tool; d.ms = Date.now() - started;
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'It didn’t send.');
+      const done = document.createElement('div'); done.className = 'done';
+      const b = document.createElement('b'); b.textContent = 'Thanks, you’re on the list.';
+      const s = document.createElement('span'); s.className = 'small'; s.textContent = 'We’ll email you the download as soon as it’s ready.';
+      done.append(b, s); form.replaceWith(done);
+    } catch (err) {
+      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t send.') + ' Please try again in a minute.';
+    } finally { btn.disabled = false; }
+  };
+})();
+</script></body>
+</html>

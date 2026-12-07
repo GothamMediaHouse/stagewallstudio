@@ -1,0 +1,64 @@
+<script>
+(() => {
+  const started = Date.now();
+  // The download buttons show once each one's release is online (/download/hub/<platform> redirects to it);
+  // until then, a "tell me when it's out" form.
+  const btns = [...document.querySelectorAll('#dl [data-p]')];
+  Promise.all(btns.map((b) => fetch(`/download/hub/${b.dataset.p}`, { method: 'HEAD', redirect: 'manual' }).then((r) => r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)).catch(() => false)))
+    .then((ok) => {
+      btns.forEach((b, i) => { b.hidden = !ok[i]; });
+      // Once the Windows Hub is online, the PC note says what runs there
+      if (ok[btns.findIndex((b) => b.dataset.p === 'win-x64')]) document.querySelector('#windows span').innerHTML = '<b>Showcaller Hub runs on Windows (PC) too.</b> The apps come to Windows one at a time: on a PC the Hub lists the rest under “Coming to Windows” and shows each one’s Install button the day it’s out.';
+      if (!ok.some(Boolean)) return;
+      // the first one that's online is the main button
+      const first = btns.find((b) => !b.hidden); btns.forEach((b) => b.classList.toggle('primary', b === first));
+      document.getElementById('dl').hidden = false; document.getElementById('soon').hidden = true;
+    });
+
+  // The download asks for an email first. It isn't kept: the box empties once the download starts
+  const dl = document.getElementById('dl');
+  try { localStorage.removeItem('sc-email'); } catch {}
+  dl.onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.submitter && e.submitter.dataset.p ? e.submitter : btns.find((x) => !x.hidden);
+    const msg = dl.querySelector('.msg'), email = dl.email.value.trim();
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'msg bad'; msg.textContent = 'Enter your email to download.'; dl.email.focus(); return; }
+    btns.forEach((x) => { x.disabled = true; }); msg.textContent = 'Starting the download…';
+    try {
+      const r = await fetch('/api/hub-download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, p: b.dataset.p, website: dl.website.value, ms: Date.now() - started }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || 'It didn’t start.');
+      dl.email.value = '';
+      location.href = j.url;
+      msg.textContent = '';
+      const a = document.createElement('a'); a.href = j.url; a.textContent = 'click here';
+      msg.append('Downloading. Open it from your Downloads when it’s done. Didn’t start? ', a, '.');
+    } catch (err) {
+      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t start.') + ' Please try again.';
+    } finally { btns.forEach((x) => { x.disabled = false; }); }
+  };
+
+  const form = document.getElementById('soon');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector('.msg'), btn = form.querySelector('button');
+    const d = Object.fromEntries(new FormData(form));
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) { msg.className = 'msg bad'; msg.textContent = 'That email doesn’t look right.'; return; }
+    d.tool = form.dataset.tool; d.ms = Date.now() - started;
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'It didn’t send.');
+      const done = document.createElement('div'); done.className = 'done';
+      const b = document.createElement('b'); b.textContent = 'Thanks, you’re on the list.';
+      const s = document.createElement('span'); s.className = 'small'; s.textContent = 'We’ll email you the download as soon as it’s ready.';
+      done.append(b, s); form.replaceWith(done);
+    } catch (err) {
+      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t send.') + ' Please try again in a minute.';
+    } finally { btn.disabled = false; }
+  };
+})();
+</script>

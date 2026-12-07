@@ -4,397 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Showcaller apps · Showcaller Studio</title>
-<meta name="description" content="Every Showcaller app in one place: Showcaller Hub installs and updates Screens, Multiview, Timer, Replay, ISO, Playback, Switcher, Test Kit and Webcam, and holds the license keys for the paid ones.">
+<meta name="description" content="Every Showcaller app: Multiview, Switcher, Webcam, Screens, Playback, Graphics, Paint, Replay, ISO, Stream, Timer, Test Kit, Meters and Link, installed from Showcaller Hub.">
 <link rel="canonical" href="https://showcallerstudio.com/apps/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The Showcaller apps">
-<meta property="og:description" content="One download installs and updates every Showcaller app, and holds the license keys for the paid ones.">
+<meta property="og:title" content="The Showcaller apps · Showcaller Studio">
+<meta property="og:description" content="Every Showcaller app: Multiview, Switcher, Webcam, Screens, Playback, Graphics, Paint, Replay, ISO, Stream, Timer, Test Kit, Meters and Link, installed from Showcaller Hub.">
 <meta property="og:url" content="https://showcallerstudio.com/apps/">
-<meta property="og:image" content="https://showcallerstudio.com/media/poster4.jpg">
+<meta property="og:image" content="https://showcallerstudio.com/media/home-switcher.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#ffb224">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/site.css?v=1">
 <style>
-/* Same look as the home page (copied from the tools page), plus this page's own rules at the end. */
-:root {
-  color-scheme: dark;
-  --bg: #0b0c0e; --bg2: #101114; --panel: #14151a; --raised: #1d1e24;
-  --line: #24252c; --line2: #393a44;
-  --fg: #f1f1f4; --soft: #c5c6cf; --muted: #9495a0;
-  --accent: #ffb224; --on-accent: #0b0c0e; --accent-ground: #1b170e;
-  --display: "Sora", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gut: clamp(20px, 4vw, 40px);
-}
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; margin: 0; }
-a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wrap { max-width: 1200px; margin: 0 auto; padding-inline: var(--gut); }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.03em; }
-h2 { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.08; letter-spacing: -.025em; }
-h3 { font-size: 20px; letter-spacing: -.01em; }
-p { margin: 0; }
-.lede { color: var(--soft); font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; max-width: 40em; }
-.eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
-.small { font-size: 14px; color: var(--muted); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 26px; font: 600 16px var(--body); text-decoration: none; cursor: pointer; border: 1px solid var(--line2); background: transparent; color: var(--fg); transition: border-color .15s, background .15s, transform .15s; }
-.btn:hover { border-color: var(--fg); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn.primary:hover { background: #ffc24f; border-color: #ffc24f; }
-.btn.sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
-
-/* top bar */
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(11, 12, 14, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; padding-block: 10px; }
-.brand .lock { display: grid; gap: 4px; line-height: 1; }
-.brand .studio { font: 600 9.5px/1 var(--body, Inter, sans-serif); letter-spacing: .42em; text-transform: uppercase; color: #ffb224; padding-left: 1px; }
-.brand { display: flex; align-items: center; gap: 11px; font: 600 21px var(--display); letter-spacing: -.01em; color: var(--fg); text-decoration: none; }
-nav { display: flex; flex-wrap: wrap; gap: 0 26px; margin-left: auto; }
-nav a { color: var(--soft); text-decoration: none; font-size: 15px; font-weight: 500; padding: 12px 0; border-bottom: 2px solid transparent; }
-nav a:hover, nav a.on { color: var(--fg); border-bottom-color: var(--accent); }
-
-/* opener */
-.hero { position: relative; overflow: hidden; }
-.hero::before { content: ""; position: absolute; left: 50%; top: 30%; width: min(1100px, 120vw); height: 560px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 178, 36, .14), rgba(255, 178, 36, 0)); pointer-events: none; }
-.hero .wrap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding-block: clamp(56px, 8vw, 100px) clamp(40px, 5vw, 64px); }
-.hero h1 { max-width: 13em; }
-.hero .lede { max-width: 34em; }
-
-section { border-top: 1px solid var(--line); }
-section.alt { background: var(--bg2); }
-section > .wrap { padding-block: clamp(56px, 7vw, 96px); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px); }
-.head { display: flex; flex-direction: column; gap: 14px; }
-ul.ticks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; color: var(--soft); font-size: 15.5px; }
-ul.ticks li { padding-left: 26px; position: relative; }
-ul.ticks li::before { content: ""; position: absolute; left: 2px; top: .52em; width: 11px; height: 5px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
-[hidden] { display: none !important; }
-
-/* the trial band */
-.trial { border: 1px solid var(--accent); background: var(--accent-ground); padding: clamp(24px, 3vw, 36px); display: flex; flex-wrap: wrap; gap: 22px 48px; align-items: center; justify-content: space-between; }
-.trial .txt { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.trial .txt p { color: var(--soft); }
-.trial .go { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 12px; }
-footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
-
-/* Apps page */
-*, *::before, *::after { box-sizing: border-box; }
-.icrow { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--soft); }
-.icrow span { display: inline-flex; align-items: center; gap: 8px; }
-.icrow img { border-radius: 6px; }
-.hubicon { width: 112px; height: 112px; }
-.dl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.dl .small { width: 100%; }
-.pcnote { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--bg2); padding: 9px 16px; font-size: 14.5px; color: var(--soft); max-width: 34em; }
-.pcnote b { color: var(--fg); font-weight: 600; }
-.apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-@media (max-width: 820px) { .apps { grid-template-columns: minmax(0, 1fr); } }
-.app { background: var(--bg); padding: clamp(20px, 2.6vw, 28px); display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 80px; }
-.app .ico { width: 56px; height: 56px; flex: none; }
-.app .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.app h3 { font-size: 22px; letter-spacing: -.015em; }
-.app .shot { width: 100%; height: auto; display: block; border: 1px solid var(--line2); }
-.app p { color: var(--soft); font-size: 15.5px; }
-.app .more { font-size: 14.5px; margin-top: -6px; }
-/* app groups: the same colours as the icons and Showcaller Hub */
-.g-screens { --g: #ffb224; } .g-cameras { --g: #5aa2ff; } .g-record { --g: #a07dff; } .g-timing { --g: #ff6a8d; } .g-remote { --g: #c5c6cf; } .g-helios { --g: #2ee6c8; }
-.grouphead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-top: 18px; border-top: 2px solid var(--g); margin-top: 18px; }
-.grouphead:first-of-type { margin-top: 0; }
-.grouphead h3 { color: var(--g); font-size: 22px; }
-.grouphead span { color: var(--soft); font-size: 15px; }
-.apps + .grouphead { margin-top: 26px; }
-#apps .apps { background: none; border: 0; gap: 12px; }
-#apps .app { border: 1px solid var(--line); }
-.hubshot { width: min(1040px, 100%); height: auto; border: 1px solid var(--line2); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); margin-top: 10px; }
-.badge { font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border: 1px solid var(--line2); color: var(--soft); white-space: nowrap; }
-.badge.paid { border-color: var(--accent); color: var(--accent); background: var(--accent-ground); }
-.badge.pro { border-color: #3b5b8f; color: #9bbcff; }
-.badge.test { border-style: dashed; color: var(--muted); }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); }
-@media (max-width: 820px) { .three { grid-template-columns: minmax(0, 1fr); } }
-.three h3 { margin-bottom: 8px; }
-.three p { color: var(--soft); font-size: 15.5px; }
-.notify { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; width: min(460px, 100%); }
-.notify input { font: 400 16px/1.4 var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line2); padding: 12px 14px; width: 100%; min-width: 0; border-radius: 0; }
-.notify input:focus { outline: none; border-color: var(--accent); }
-.notify .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.notify .btn[disabled] { opacity: .6; cursor: wait; }
-.notify .msg { grid-column: 1 / -1; font-size: 14.5px; color: var(--muted); min-height: 1.4em; text-align: left; }
-.notify .msg.bad { color: #ff7a6b; }
-@media (max-width: 440px) { .notify { grid-template-columns: minmax(0, 1fr); } }
-.dl { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(560px, 100%); }
-.dl input { font: 400 16px/1.4 var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line2); padding: 12px 14px; width: min(420px, 100%); border-radius: 0; }
-.dl input:focus { outline: none; border-color: var(--accent); }
-.dl .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.dlbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.dl .btn[disabled] { opacity: .6; cursor: wait; }
-.dl .msg { font-size: 14.5px; color: var(--muted); min-height: 1.4em; }
-.dl .msg.bad { color: #ff7a6b; }
-.done { border: 1px solid var(--accent); background: var(--accent-ground); padding: 16px 18px; font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
-/* phones: keep the header to two slim rows (logo + button, then the links) */
-@media (max-width: 640px) {
-  header.top .wrap { gap: 0 12px; padding-block: 8px 0; }
-  header.top .btn.sm { margin-left: auto; order: 2; }
-  header.top nav { order: 3; flex: 1 0 100%; margin: 0; flex-wrap: nowrap; gap: 0 20px; overflow-x: auto; scrollbar-width: none; }
-  header.top nav::-webkit-scrollbar { display: none; }
-  header.top nav a { font-size: 14px; padding: 8px 0 10px; white-space: nowrap; }
-}
-@media (max-width: 640px) { footer .wrap > span { margin-left: 0 !important; flex-basis: 100%; } }
+.groupsec { border-top: 3px solid var(--ink); padding: 40px 0 48px; }
+.groupsec .head { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.groupsec h2 { font-size: 40px; }
+.groupsec .head p { font-size: 17px; color: var(--soft); }
+.card .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card .more { font-size: 13px; color: var(--muted); margin-top: auto; }
+.card { scroll-margin-top: 24px; }
+.license { padding: 64px 0 112px; }
+.license h2 { font-size: clamp(40px, 5vw, 56px); margin: 12px 0 32px; }
+.license .grid3 > div { border-top: 3px solid var(--ink); padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.license h3 { font-size: 24px; }
+.license p { color: var(--soft); }
 </style>
 </head>
 <body>
-<header class="top">
+<header class="site-top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Showcaller Studio home">
-      <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg>
-      <span class="lock">Showcaller<span class="studio">Studio</span></span>
-    </a>
-    <nav>
-      <a href="#apps">The apps</a>
-      <a href="#license">Licenses</a>
-      <a href="/backtime/">Backtime</a>
-      <a href="/tools/">Free tools</a>
-      <a href="/screens/">Screens</a>
-    </nav>
-    <a class="btn primary sm" href="/screens/#pricing">Free trial</a>
+    <a class="brand" href="/" aria-label="Showcaller Studio home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#0c0d0f"/><path d="M15 18l10 6-10 6z" fill="#ffb224"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#0c0d0f" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lock"><span class="name">Showcaller</span><span class="studio">Studio</span></span></a>
+    <nav aria-label="Main"><a href="/apps/" aria-current="page">Apps</a><a href="/hub/">Hub</a><a href="/helios/">Helios</a><a href="/tools/">Free tools</a><a class="btn dark sm" href="/#demo">Book a demo</a></nav>
   </div>
 </header>
-
-<section class="hero" id="top" style="border-top:0">
-  <div class="wrap">
-    <img class="hubicon" src="/media/apps/hub.png?v=2" alt="" width="112" height="112">
-    <div class="eyebrow">Showcaller Hub</div>
-    <h1>Every Showcaller app, one download.</h1>
-    <p class="lede">Showcaller Hub installs the apps you need, keeps them all up to date with one click, and holds your license keys so every paid app you own is unlocked on that computer.</p>
-    <form class="dl" id="dl" hidden novalidate>
-      <input name="email" type="email" autocomplete="email" maxlength="200" placeholder="Your email" aria-label="Your email, to download Showcaller Hub" required>
-      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-      <div class="dlbtns">
-        <button type="submit" class="btn primary" data-p="mac-arm64" hidden>Download for Mac (Apple silicon)</button>
-        <button type="submit" class="btn" data-p="mac-x64" hidden>Mac with Intel</button>
-        <button type="submit" class="btn" data-p="win-x64" hidden>Windows</button>
-      </div>
-      <span class="msg" role="status" aria-live="polite"></span>
-      <span class="small">Free. We’ll email you the link and how to get started, and only ever about Showcaller. No spam.</span>
-      <span class="small">Apple silicon is any Mac with an M1 chip or newer (Apple menu › About This Mac).</span>
-    </form>
-    <form class="notify" id="soon" data-tool="hub" novalidate>
-      <input name="email" type="email" autocomplete="email" maxlength="200" placeholder="Your email" aria-label="Email for Showcaller Hub" required>
-      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-      <button type="submit" class="btn primary">Tell me when it’s out</button>
-      <span class="msg" role="status" aria-live="polite">The download is almost ready. Leave your email and we’ll send it the day it is.</span>
-    </form>
-    <p class="pcnote" id="windows"><span><b>Windows (PC) versions are coming soon.</b> Right now the Hub and every app run on a Mac with Apple silicon.</span></p>
-    <img class="hubshot" src="/media/apps/hub-window.jpg" alt="Showcaller Hub, listing every Showcaller app with Install and Update buttons" width="1040" height="693">
+<main>
+<section class="page-hero"><div class="wrap">
+  <div class="label">The apps</div>
+  <h1>Every position on the crew.</h1>
+  <p class="lede">Install any of them from Showcaller Hub. The free ones stay free, and every paid one starts with a 14-day trial.</p>
+  <div class="btns"><a class="btn dark" href="/hub/">Get Showcaller Hub</a></div>
+</div></section>
+<section class="groupsec"><div class="wrap">
+  <div class="head"><h2>Cameras and switching</h2><p>Seeing, steering and cutting the cameras.</p></div>
+  <div class="grid4"><article class="card" id="multiview"><div class="top"><img src="/media/apps/multiview.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--blue)">Free + Pro</span></div><h3>Multiview</h3><p>An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.</p><p class="more">Pro, with a Screens license: ATEM switcher control and tally. <a href="/multiview/">More about it</a></p></article><article class="card" id="switcher"><div class="top"><img src="/media/apps/switcher.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--blue)">In testing</span></div><h3>Switcher</h3><p>A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.</p><p class="more">Paid when it’s out, with a 14-day free trial. <a href="/switcher/">More about it</a></p></article><article class="card" id="ndiwebcam"><div class="top"><img src="/media/apps/ndiwebcam.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--blue)">Free</span></div><h3>Webcam</h3><p>Turns a webcam, USB capture device or screen into an NDI® source on the network.</p><p class="more">Mac now, Windows (PC) coming soon.</p></article></div>
+</div></section>
+<section class="groupsec"><div class="wrap">
+  <div class="head"><h2>Screens and playback</h2><p>What the audience sees on the set.</p></div>
+  <div class="grid4"><article class="card" id="studio"><div class="top"><img src="/media/apps/studio.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--gold)">Paid</span></div><h3>Screens</h3><p>Every screen on your set from one page: video, stills, cameras and graphics on monitors, LED walls and projectors, with looks and GO.</p><p class="more">14-day free trial. The license also unlocks Paint. <a href="/screens/">More about it</a></p></article><article class="card" id="playback"><div class="top"><img src="/media/apps/playback.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--gold)">In testing</span></div><h3>Playback</h3><p>Plays video, stills and sound from cue lists, out to NDI with transparency, and to SDI through a display output and a converter.</p><p class="more">Paid when it’s out, with a 14-day free trial.</p></article><article class="card" id="graphics"><div class="top"><img src="/media/apps/graphics.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--gold)">In testing</span></div><h3>Graphics</h3><p>Lower thirds, full screens, tickers and a bug, out over NDI with transparency (or fill and key). Runs on its own or from a Backtime rundown.</p><p class="more">Paid when it’s out, with a 14-day free trial.</p></article><article class="card" id="paint"><div class="top"><img src="/media/apps/paint.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--gold)">With Screens</span></div><h3>Paint</h3><p>Colour and brightness for the screens on set, from a phone, iPad or laptop, with a live picture, scopes and test patterns.</p><p class="more">Comes with a Showcaller Screens license (the same key), with a 14-day free trial. Mac and Windows (PC).</p></article></div>
+</div></section>
+<section class="groupsec"><div class="wrap">
+  <div class="head"><h2>Recording and replay</h2><p>Every source on disk, and the moment back on air.</p></div>
+  <div class="grid4"><article class="card" id="replay"><div class="top"><img src="/media/apps/replay.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--violet)">Paid</span></div><h3>Replay</h3><p>Records every NDI source on the show and plays any of them back as an instant replay.</p><p class="more">14-day free trial.</p></article><article class="card" id="iso"><div class="top"><img src="/media/apps/iso.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--violet)">Paid</span></div><h3>ISO</h3><p>Records every NDI source to its own file at the same time, ready for the edit.</p><p class="more">14-day free trial.</p></article><article class="card" id="stream"><div class="top"><img src="/media/apps/stream.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--violet)">In testing</span></div><h3>Stream</h3><p>One NDI source, screen or camera out to YouTube, Facebook, Twitch, any RTMP server and SRT at once, with a slate, a recording and automatic reconnects.</p><p class="more">Paid when it’s out, with a 14-day free trial.</p></article></div>
+</div></section>
+<section class="groupsec"><div class="wrap">
+  <div class="head"><h2>Timing and load-in</h2><p>Keeping the show on time, and checking the rig first.</p></div>
+  <div class="grid4"><article class="card" id="timer"><div class="top"><img src="/media/apps/timer.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--rose)">Free + Pro</span></div><h3>Timer</h3><p>A presenter countdown and stage timer run from your phone, with a running order and messages to the presenter.</p><p class="more">Pro, with a Screens license: confidence monitor, producer page and Backtime control.</p></article><article class="card" id="testkit"><div class="top"><img src="/media/apps/testkit.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--rose)">Free</span></div><h3>Test Kit</h3><p>NDI test signals and a network check for when something on the show network isn’t right.</p><p class="more">Bars, tone, ident and timecode over NDI.</p></article><article class="card" id="meters"><div class="top"><img src="/media/apps/meters.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--rose)">Free</span></div><h3>Meters</h3><p>A live level meter for every mic on a RØDECaster or any multichannel sound interface, with clip lights that stay on until you reset them.</p><p class="more">On any phone, tablet or laptop, or as an NDI source in Multiview. Mac and Windows (PC).</p></article><article class="card" id="link"><div class="top"><img src="/media/apps/link.png?v=2" alt="" width="56" height="56"><span class="badge" style="color:var(--rose)">Free</span></div><h3>Link</h3><p>The studio’s own encrypted way in for clients’ Showcaller apps, on the computer that’s always on at the studio.</p><p class="more">Mac and Windows (PC).</p></article></div>
+</div></section>
+<section class="band-dark" id="intercom"><div class="wrap" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding-top:56px;padding-bottom:56px">
+  <img src="/media/apps/intercom.png?v=2" alt="" width="72" height="72">
+  <div style="flex:1 1 400px;display:flex;flex-direction:column;gap:6px"><h2 style="font-size:30px">Showcaller Helios <span class="badge" style="color:var(--teal-light);vertical-align:middle">In testing</span></h2><p style="color:#b8d9d3">The intercom system, with its own Helios Hub: party lines, IFB, cue lights and tally, with crew on phones or beltpacks. Helios was called Showcaller Intercom.</p></div>
+  <a href="/helios/" style="color:var(--teal-light);font-weight:600;text-decoration:none">See Helios →</a>
+</div></section>
+<section class="license" id="license"><div class="wrap">
+  <div class="label">Licenses</div>
+  <h2>Licenses, kept simple.</h2>
+  <div class="grid3">
+    <div><h3>Screens comes with Pro</h3><p>A Showcaller Screens license also unlocks the Pro features in Timer and Multiview. Replay, ISO, Playback and Switcher are licensed on their own.</p></div>
+    <div><h3>Updates in one click</h3><p>When a new version is out, the app says so. Click Update, or Update all in the Hub. Updates are signed, so a computer only installs the real thing.</p></div>
+    <div><h3>Keys in one place</h3><p>Add your keys to the Hub once. Every app on that computer picks them up straight away. Every paid app runs free for 14 days first.</p></div>
   </div>
-</section>
-
-<section class="alt" id="apps">
+  <div class="btns" style="margin-top:36px"><a class="btn dark" href="/#demo">Get in touch about a license</a></div>
+</div></section>
+</main>
+<footer class="site-foot">
   <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">The apps</div>
-      <h2>Made for the people who run the show.</h2>
-      <p class="lede">Install any of them from Showcaller Hub. The free ones stay free; the paid ones start with a 14-day trial.</p>
-    </div>
-    <div class="grouphead g-screens"><h3>Screens and playback</h3><span>What the audience sees on the set.</span></div>
-    <div class="apps g-screens">
-      <article class="app" id="studio">
-        <div class="top"><img class="ico" src="/media/apps/studio.png?v=2" alt="" width="56" height="56"><h3>Showcaller Screens</h3><span class="badge paid">Paid</span></div>
-        <img class="shot" src="/media/apps/studio.jpg" alt="Showcaller Screens" width="1200" height="750" loading="lazy">
-        <p>Every screen on your set from one page: video, stills, cameras and graphics on monitors, LED walls and projectors, with looks and GO.</p>
-        <p class="more small">14-day free trial. The license also unlocks <a href="#paint">Showcaller Paint</a>. <a href="/screens/">More about it</a></p>
-      </article>
-      <article class="app" id="playback">
-        <div class="top"><img class="ico" src="/media/apps/playback.png?v=2" alt="" width="56" height="56"><h3>Showcaller Playback</h3><span class="badge test">In testing</span></div>
-        <img class="shot" src="/media/apps/playback.jpg" alt="Showcaller Playback" width="1200" height="750" loading="lazy">
-        <p>Plays video, stills and sound from cue lists, out to NDI with transparency, and to SDI through a display output and a converter.</p>
-        <p class="more small">Paid when it’s out, with a 14-day free trial.</p>
-      </article>
-      <article class="app" id="graphics">
-        <div class="top"><img class="ico" src="/media/apps/graphics.png?v=2" alt="" width="56" height="56"><h3>Showcaller Graphics</h3><span class="badge test">In testing</span></div>
-        <p>Lower thirds, full screens, tickers and a bug, out over NDI with transparency (or fill and key) and to a screen for SDI. Runs on its own or from a Backtime rundown.</p>
-        <p class="more small">Paid when it’s out, with a 14-day free trial.</p>
-      </article>
-      <article class="app" id="paint">
-        <div class="top"><img class="ico" src="/media/apps/paint.png?v=1" alt="" width="56" height="56"><h3>Showcaller Paint</h3><span class="badge paid">With Screens</span></div>
-        <p>Colour and brightness for the screens on set, from a phone, iPad or laptop, with a live picture, scopes and test patterns. Feed it a capture card or NDI, or adjust a screen with nothing in between: the screen itself, or the monitors Showcaller Screens draws.</p>
-        <p>Fix part of a screen, crop and zoom, match screens through a camera, follow the switcher's tally, timed brightness, LUTs and show files. Up to four screens per computer.</p>
-        <p class="more small">Comes with a Showcaller Screens license (the same key), with a 14-day free trial. Mac and Windows (PC).</p>
-      </article>
-    </div>
-    <div class="grouphead g-cameras"><h3>Cameras and switching</h3><span>Seeing, steering and cutting the cameras.</span></div>
-    <div class="apps g-cameras">
-      <article class="app" id="multiview">
-        <div class="top"><img class="ico" src="/media/apps/multiview.png?v=2" alt="" width="56" height="56"><h3>Showcaller Multiview</h3><span class="badge pro">Free + Pro</span></div>
-        <img class="shot" src="/media/apps/multiview.jpg" alt="Showcaller Multiview" width="1200" height="750" loading="lazy">
-        <p>An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.</p>
-        <p class="more small">Pro, with a Screens license: ATEM switcher control and tally. <a href="/multiview/">More about it</a></p>
-      </article>
-      <article class="app" id="switcher">
-        <div class="top"><img class="ico" src="/media/apps/switcher.png?v=2" alt="" width="56" height="56"><h3>Showcaller Switcher</h3><span class="badge test">In testing</span></div>
-        <img class="shot" src="/media/apps/switcher.jpg" alt="Showcaller Switcher" width="1200" height="750" loading="lazy">
-        <p>A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.</p>
-        <p class="more small">Paid when it’s out, with a 14-day free trial. <a href="/switcher/">More about it</a></p>
-      </article>
-      <article class="app" id="ndiwebcam">
-        <div class="top"><img class="ico" src="/media/apps/ndiwebcam.png?v=2" alt="" width="56" height="56"><h3>Showcaller Webcam</h3><span class="badge ">Free</span></div>
-        <img class="shot" src="/media/apps/ndiwebcam.jpg" alt="Showcaller Webcam" width="1200" height="750" loading="lazy">
-        <p>Turns a webcam, USB capture device or screen into an NDI® source on the network.</p>
-        <p class="more small">Mac now, Windows (PC) coming soon.</p>
-      </article>
-    </div>
-    <div class="grouphead g-record"><h3>Recording and replay</h3><span>Every source on disk, and the moment back on air.</span></div>
-    <div class="apps g-record">
-      <article class="app" id="replay">
-        <div class="top"><img class="ico" src="/media/apps/replay.png?v=2" alt="" width="56" height="56"><h3>Showcaller Replay</h3><span class="badge paid">Paid</span></div>
-        <img class="shot" src="/media/apps/replay.jpg" alt="Showcaller Replay" width="1200" height="750" loading="lazy">
-        <p>Records every NDI source on the show and plays any of them back as an instant replay.</p>
-        <p class="more small">14-day free trial.</p>
-      </article>
-      <article class="app" id="iso">
-        <div class="top"><img class="ico" src="/media/apps/iso.png?v=2" alt="" width="56" height="56"><h3>Showcaller ISO</h3><span class="badge paid">Paid</span></div>
-        <img class="shot" src="/media/apps/iso.jpg" alt="Showcaller ISO" width="1200" height="750" loading="lazy">
-        <p>Records every NDI source to its own file at the same time, ready for the edit.</p>
-        <p class="more small">14-day free trial.</p>
-      </article>
-      <article class="app" id="stream">
-        <div class="top"><img class="ico" src="/media/apps/stream.png?v=2" alt="" width="56" height="56"><h3>Showcaller Stream</h3><span class="badge test">In testing</span></div>
-        <p>A streaming encoder: one NDI source, screen or camera out to YouTube, Facebook, Twitch, any RTMP server and SRT at once, with a slate, a recording and automatic reconnects.</p>
-        <p class="more small">Paid when it’s out, with a 14-day free trial.</p>
-      </article>
-    </div>
-    <div class="grouphead g-timing"><h3>Timing and load-in</h3><span>Keeping the show on time, and checking the rig first.</span></div>
-    <div class="apps g-timing">
-      <article class="app" id="timer">
-        <div class="top"><img class="ico" src="/media/apps/timer.png?v=2" alt="" width="56" height="56"><h3>Showcaller Timer</h3><span class="badge pro">Free + Pro</span></div>
-        <img class="shot" src="/media/apps/timer.jpg" alt="Showcaller Timer" width="1200" height="750" loading="lazy">
-        <p>A presenter countdown and stage timer run from your phone, with a running order and messages to the presenter.</p>
-        <p class="more small">Pro, with a Screens license: confidence monitor, producer page and Backtime control. <a href="/tools/#timer">More about it</a> · <a href="/backtime/">Try the Backtime sample</a></p>
-      </article>
-      <article class="app" id="testkit">
-        <div class="top"><img class="ico" src="/media/apps/testkit.png?v=2" alt="" width="56" height="56"><h3>Showcaller Test Kit</h3><span class="badge ">Free</span></div>
-        <img class="shot" src="/media/apps/testkit.jpg" alt="Showcaller Test Kit" width="1200" height="750" loading="lazy">
-        <p>NDI test signals and a network check for when something on the show network isn’t right.</p>
-        <p class="more small">Bars, tone, ident and timecode over NDI. <a href="/tools/#testkit">More about it</a></p>
-      </article>
-      <article class="app" id="meters">
-        <div class="top"><img class="ico" src="/media/apps/meters.png?v=2" alt="" width="56" height="56"><h3>Showcaller Meters</h3><span class="badge ">Free</span></div>
-        <img class="shot" src="/media/apps/meters.jpg" alt="Showcaller Meters" width="1200" height="750" loading="lazy">
-        <p>A live level meter for every mic on a RØDECaster (multitrack USB) or any multichannel sound interface, with clip lights that stay on until you reset them.</p>
-        <p class="more small">Open the meters on any phone, tablet or laptop on the network, or add them to a Multiview tile as an NDI source. Mac and Windows (PC).</p>
-      </article>
-    </div>
-    <div class="grouphead g-remote"><h3>Working remotely</h3><span>Your own encrypted way in to the studio.</span></div>
-    <div class="apps g-remote">
-      <article class="app" id="link">
-        <div class="top"><img class="ico" src="/media/apps/link.png?v=4" alt="" width="56" height="56"><h3>Showcaller Link</h3><span class="badge ">Free</span></div>
-        <p>The studio’s own encrypted way in for clients’ Showcaller apps. It runs on the computer that’s always on at the studio, so Multiview and the others can reach it from anywhere.</p>
-        <p class="more small">Mac and Windows (PC).</p>
-      </article>
-    </div>
-    <div class="grouphead g-helios"><h3>Showcaller Helios</h3><span>Crew comms is its own system, with its own Helios Hub.</span></div>
-    <div class="apps g-helios">
-      <article class="app" id="intercom">
-        <div class="top"><img class="ico" src="/media/apps/helios.png?v=2" alt="" width="56" height="56"><h3>Showcaller Helios</h3><span class="badge test">In testing</span></div>
-        <img class="shot" src="/media/apps/intercom.jpg" alt="Showcaller Helios" width="1200" height="750" loading="lazy">
-        <p>The intercom system: party lines, IFB with program sound, cue lights and tally. Run Helios Remote on one Mac for a small show or a field crew, or run the Frame in the rack with the Comms app for the comms engineer and a Panel at every other position. Crew join from a phone with a link, from anywhere, or wear a Helio beltpack. Helios Hub installs and updates it all, beltpack firmware too.</p>
-        <p class="icrow small"><span><img src="/media/apps/intercom.png?v=2" alt="" width="28" height="28">Remote</span><span><img src="/media/apps/intercom-frame.png?v=2" alt="" width="28" height="28">Frame</span><span><img src="/media/apps/intercom-comms.png?v=2" alt="" width="28" height="28">Comms</span><span><img src="/media/apps/intercom-panel.png?v=2" alt="" width="28" height="28">Panel</span><span><img src="/media/apps/helios-hub.png?v=2" alt="" width="28" height="28">Helios Hub</span></p>
-        <p class="more small">Helios Remote is free for up to 4 crew; the Frame, Comms and more crew need a key. Showcaller Helios was called Showcaller Intercom. <a href="/intercom/">More about it</a></p>
-      </article>
-    </div>
-    </div>
+    <span>© 2026 Gotham Media House</span>
+    <span class="links"><a href="/licenses/">Licenses</a><a href="/refund-policy/">Refund policy</a><a href="/feedback/">Feedback</a><a href="/backtime/">Backtime</a></span>
+    <span class="tm">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them.</span>
   </div>
-</section>
-
-<section id="license">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">Licenses</div>
-      <h2>Buy the apps you need.</h2>
-    </div>
-    <div class="three">
-      <div><h3>Screens comes with Pro</h3><p>A Showcaller Screens license also unlocks the Pro features in Timer and Multiview. Replay, ISO, Playback and Switcher are licensed on their own.</p></div>
-      <div><h3>Updates in one click</h3><p>When a new version is out, the app says so. Click Update, or Update all in the Hub. Updates are signed, so a computer only installs the real thing.</p></div>
-      <div><h3>Keys in one place</h3><p>Add your keys to the Hub once. Every app on that computer picks them up straight away, even the ones already open. Every paid app runs free for 14 days first.</p></div>
-    </div>
-    <div class="trial">
-      <div class="txt"><h3>Want a license, or to see it on your set?</h3><p>Pricing is coming back after the beta. Until then, get in touch and we’ll sort you out.</p></div>
-      <div class="go"><a class="btn primary" href="/screens/#contact">Get in touch</a></div>
-    </div>
-  </div>
-</section>
-
-<footer style="border-top:1px solid var(--line)"><div class="wrap"><span>© 2026 Gotham Media House. All rights reserved.</span><span>Also from Gotham Media House: <a href="https://backtime.studio" target="_blank" rel="noopener">Backtime</a> (show rundowns, <a href="/backtime/">see a sample</a>)</span><span style="margin-left:auto">The Showcaller apps from <a href="/">Showcaller Studio</a>.</span><span class="tm" style="flex-basis:100%;margin-left:0;font-size:12px">NDI® is a registered trademark of Vizrt NDI AB (<a href="https://ndi.video" target="_blank" rel="noopener">ndi.video</a>). Other product and company names on this site are trademarks of their owners. Gotham Media House and Showcaller aren't affiliated with, or endorsed by, them. <a href="/licenses/">Licenses</a>. <a href="/refund-policy/">Refund policy</a>. <a href="/feedback/">Feedback</a>.</span></div></footer>
-
-<script>
-(() => {
-  const started = Date.now();
-  // The download buttons show once each one's release is online (/download/hub/<platform> redirects to it);
-  // until then, a "tell me when it's out" form.
-  const btns = [...document.querySelectorAll('#dl [data-p]')];
-  Promise.all(btns.map((b) => fetch(`/download/hub/${b.dataset.p}`, { method: 'HEAD', redirect: 'manual' }).then((r) => r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)).catch(() => false)))
-    .then((ok) => {
-      btns.forEach((b, i) => { b.hidden = !ok[i]; });
-      // Once the Windows Hub is online, the PC note says what runs there
-      if (ok[btns.findIndex((b) => b.dataset.p === 'win-x64')]) document.querySelector('#windows span').innerHTML = '<b>Showcaller Hub runs on Windows (PC) too.</b> The apps come to Windows one at a time: on a PC the Hub lists the rest under “Coming to Windows” and shows each one’s Install button the day it’s out.';
-      if (!ok.some(Boolean)) return;
-      // the first one that's online is the main button
-      const first = btns.find((b) => !b.hidden); btns.forEach((b) => b.classList.toggle('primary', b === first));
-      document.getElementById('dl').hidden = false; document.getElementById('soon').hidden = true;
-    });
-
-  // The download asks for an email first. It isn't kept: the box empties once the download starts
-  const dl = document.getElementById('dl');
-  try { localStorage.removeItem('sc-email'); } catch {}
-  dl.onsubmit = async (e) => {
-    e.preventDefault();
-    const b = e.submitter && e.submitter.dataset.p ? e.submitter : btns.find((x) => !x.hidden);
-    const msg = dl.querySelector('.msg'), email = dl.email.value.trim();
-    msg.className = 'msg';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'msg bad'; msg.textContent = 'Enter your email to download.'; dl.email.focus(); return; }
-    btns.forEach((x) => { x.disabled = true; }); msg.textContent = 'Starting the download…';
-    try {
-      const r = await fetch('/api/hub-download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, p: b.dataset.p, website: dl.website.value, ms: Date.now() - started }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.url) throw new Error(j.error || 'It didn’t start.');
-      dl.email.value = '';
-      location.href = j.url;
-      msg.textContent = '';
-      const a = document.createElement('a'); a.href = j.url; a.textContent = 'click here';
-      msg.append('Downloading. Open it from your Downloads when it’s done. Didn’t start? ', a, '.');
-    } catch (err) {
-      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t start.') + ' Please try again.';
-    } finally { btns.forEach((x) => { x.disabled = false; }); }
-  };
-
-  const form = document.getElementById('soon');
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const msg = form.querySelector('.msg'), btn = form.querySelector('button');
-    const d = Object.fromEntries(new FormData(form));
-    msg.className = 'msg';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) { msg.className = 'msg bad'; msg.textContent = 'That email doesn’t look right.'; return; }
-    d.tool = form.dataset.tool; d.ms = Date.now() - started;
-    btn.disabled = true; msg.textContent = 'Sending…';
-    try {
-      const r = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'It didn’t send.');
-      const done = document.createElement('div'); done.className = 'done';
-      const b = document.createElement('b'); b.textContent = 'Thanks, you’re on the list.';
-      const s = document.createElement('span'); s.className = 'small'; s.textContent = 'We’ll email you the download as soon as it’s ready.';
-      done.append(b, s); form.replaceWith(done);
-    } catch (err) {
-      msg.className = 'msg bad'; msg.textContent = (err.message || 'It didn’t send.') + ' Please try again in a minute.';
-    } finally { btn.disabled = false; }
-  };
-})();
-</script>
+</footer>
 </body>
 </html>
