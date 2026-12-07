@@ -7,7 +7,7 @@ The public site for Showcaller Studio (formerly StageWall) by Gotham Media House
 - `contact.js`: the form handler (sends the request through Resend)
 - `gmh-inquiry.js`: the gothammediahouse.com project inquiry form handler (see below)
 - `multiview.js`, `tools.js`: the free apps' sign-up forms and version checks (see below)
-- `store.js`: buying online through Stripe Checkout (license key made and emailed after payment)
+- `store.js`, `catalog.js`: buying online through Stripe Checkout, Billing and Invoicing (license key made and emailed after payment); `scripts/stripe-catalog.mjs` makes the Products and Prices in Stripe
 - `public/thanks.html`: the page after paying, which shows the key
 - `wrangler.jsonc`: the Cloudflare Worker settings
 
@@ -24,15 +24,28 @@ The form emails each request through [Resend](https://resend.com), with the visi
 ## gothammediahouse.com inquiry form
 
 The project inquiry form on gothammediahouse.com (a static GitHub Pages site) posts to `/api/gmh-inquiry` on this Worker (`gmh-inquiry.js`), so it can reuse the Resend settings above. Only requests from gothammediahouse.com are allowed by CORS. Inquiries are sent from the `CONTACT_FROM` address under the name "Gotham Media House website" to `info@gothammediahouse.com`; set `GMH_INQUIRY_TO` to send them somewhere else.
-## Buying online (Stripe)
+## Buying online (Stripe Billing and Invoicing)
 
-The **Buy now** button under the price calculator stays hidden until these are set. After payment, Stripe calls `/api/stripe-webhook`; the Worker makes a license key signed with the web store key (the app trusts it from 7.4.28), emails it to the buyer with a copy to `CONTACT_TO`, and keeps it on the payment in Stripe. The thank-you page shows it too.
+Nothing is on sale yet: the Worker only opens checkout with a live key once `STORE_OPEN` is `yes` (a `sk_test_` key always works, for trying it). What's sold is in `catalog.js`; the prices themselves live in Stripe, found by lookup key (`sc_switcher`, `sc_screens` …).
 
-1. Stripe → Developers → API keys: copy the **Secret key** into `STRIPE_SECRET_KEY` (secret). A `sk_test_` key works for trying it with Stripe's test cards.
-2. Stripe → Developers → Webhooks → Add endpoint: `https://showcallerstudio.com/api/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its **Signing secret** into `STRIPE_WEBHOOK_SECRET` (secret).
-3. `LICENSE_SIGNING_KEY` (secret): the one line in `web-store-key-for-cloudflare.txt` in the private Admin folder. Never put it anywhere else.
+- **One-time licenses** (Switcher, Compact, Replay, ISO, Playback, Graphics, Stream, Suite): Checkout in payment mode, with a paid invoice as the receipt. The key never ends and says updates are included for a year (`upd`).
+- **Showcaller Screens yearly**: a Stripe Billing subscription. Each paid year sends a new key that ends 14 days after that year, and replaces the old one in the apps (same client, `c`).
+- **Screens rentals** (week, month): one-time, the key ends after the rental.
+- **Invoices** (churches, schools): make the invoice in Stripe → Invoicing with catalog prices. When it's paid, the key is made and emailed the same way. Put `licensee` (the name on the key) or `start` (a rental's first show day) in the invoice's metadata if needed.
 
-Prices are worked out in `store.js` (and shown by the calculator in `index.html`): keep the two in step.
+Every key is made from the `invoice.paid` webhook, kept on the invoice in Stripe (and its payment), emailed to the buyer with a copy to `CONTACT_TO`, and shown on the thank-you page. Refunds in full, disputes and fraud warnings email the team the key's id, to cancel in the Admin app.
+
+Setting it up in the Showcaller Studio Stripe account (test mode first, then live):
+
+1. Stripe → Developers → API keys: the **Secret key** goes in `STRIPE_SECRET_KEY` (secret) in Cloudflare. Never paste it in chat or commit it. Sessions subscriptions use the same key.
+2. On your Mac: `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-catalog.mjs --apply` makes the Products and Prices (with tax codes) and checks Stripe Tax. Without `--apply` it only shows what it would do.
+3. Stripe → Developers → Webhooks → Add endpoint `https://showcallerstudio.com/api/stripe-webhook` with the events listed at the top of `store.js`. Its **Signing secret** goes in `STRIPE_WEBHOOK_SECRET` (secret).
+4. `LICENSE_SIGNING_KEY` (secret): the one line in `web-store-key-for-cloudflare.txt` in the private Admin folder. Never put it anywhere else.
+5. Stripe → Settings → Billing → Customer portal: turn on the login link and put it in `PORTAL_URL` (text), so yearly buyers can change their card or stop renewing.
+6. Stripe → Tax: head office address and a registration for each place you must collect tax. With none, Stripe adds no tax.
+7. To open the store: `STORE_OPEN` = `yes` (text).
+
+`npm test` runs the store's tests (no packages needed).
 
 ## Showcaller Multiview (free download)
 
