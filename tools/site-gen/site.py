@@ -4,7 +4,7 @@ import sys, os
 OUT = sys.argv[1]
 
 LOGO = '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-2.75 0)"><rect x="5" y="9" width="28" height="30" rx="7" fill="#ffb224"/><path d="M15 18l10 6-10 6z" fill="#0c0d0f"/><path d="M38 16a10 10 0 0 1 0 16M43 11a17 17 0 0 1 0 26" fill="none" stroke="#ffb224" stroke-width="3" stroke-linecap="round"/></g></svg>'
-NAV = [('Apps', '/apps/'), ('Hub', '/hub/'), ('Helios', '/helios/'), ('Free tools', '/tools/')]
+NAV = [('Switcher', '/switcher/'), ('Apps', '/apps/'), ('Hub', '/hub/'), ('Helios', '/helios/'), ('Free tools', '/tools/')]
 
 def page(path, title, desc, body, active=None, extra_head='', script='', canonical=None, og_image='/media/home-switcher.jpg'):
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if n == active else ""}>{n}</a>' for n, h in NAV)
@@ -331,9 +331,9 @@ APPS_CSS = '''<style>
 '''
 # app: (id, icon, name, badge, text, footnote, screenshot or None, page or None)
 G = [
- ('cameras', 'Cameras and switching', 'Seeing, steering and cutting the cameras.', 'var(--blue)', '#0c1730', [
-  ('multiview', 'multiview', 'Multiview', 'Free + Pro', 'An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.', 'Pro, with a Screens license: ATEM switcher control and tally.', '/media/apps/multiview.jpg', '/multiview/'),
+ ('cameras', 'Switching and cameras', 'Cutting, seeing and steering the cameras.', 'var(--blue)', '#0c1730', [
   ('switcher', 'switcher', 'Switcher', 'In testing', 'A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.', 'Paid when it’s out, with a 14-day free trial.', '/media/apps/switcher.jpg', '/switcher/'),
+  ('multiview', 'multiview', 'Multiview', 'Free + Pro', 'An NDI multiviewer. Every camera on the network in one window, with PTZ control, streams, and a page for phones.', 'Pro, with a Screens license: ATEM switcher control and tally.', '/media/apps/multiview.jpg', '/multiview/'),
   ('ndiwebcam', 'ndiwebcam', 'Webcam', 'Free', 'Turns a webcam, USB capture device or screen into an NDI® source on the network.', 'Mac now, Windows (PC) coming soon.', '/media/apps/ndiwebcam.jpg', None)]),
  ('screens', 'Screens and playback', 'What the audience sees on the set.', 'var(--gold)', '#241a06', [
   ('studio', 'studio', 'Screens', 'Paid', 'Every screen on your set from one page: video, stills, cameras and graphics on monitors, LED walls and projectors, with looks and GO.', '14-day free trial. The license also unlocks Paint.', '/media/home-screens.jpg', '/screens/'),
@@ -350,13 +350,13 @@ G = [
   ('testkit', 'testkit', 'Test Kit', 'Free', 'NDI test signals and a network check for when something on the show network isn’t right.', 'Bars, tone, ident and timecode over NDI.', '/media/apps/testkit.jpg', None),
   ('link', 'link', 'Link', 'Free', 'The studio’s own encrypted way in for clients’ Showcaller apps, on the computer that’s always on at the studio.', 'Mac and Windows (PC).', None, None)]),
 ]
-GICON = {'cameras': 'multiview', 'screens': 'studio', 'recording': 'replay', 'timing': 'timer'}
+GICON = {'cameras': 'switcher', 'screens': 'studio', 'recording': 'replay', 'timing': 'timer'}
 jump = ''.join(f'<a href="#{gid}">{icon(GICON[gid], 34)}{gn}</a>' for gid, gn, *_ in G) + f'<a href="#intercom">{icon("intercom", 34)}Helios</a>'
-row = ''.join(f'<img src="/media/apps/{k}.png?v=2" alt="" width="96" height="96" style="animation-delay:-{i*0.4:.1f}s">' for i, k in enumerate(['multiview','switcher','ndiwebcam','studio','playback','graphics','paint','replay','iso','stream','timer','meters','testkit','link','intercom']))
+row = ''.join(f'<img src="/media/apps/{k}.png?v=2" alt="" width="96" height="96" style="animation-delay:-{i*0.4:.1f}s">' for i, k in enumerate(['switcher','multiview','ndiwebcam','studio','playback','graphics','paint','replay','iso','stream','timer','meters','testkit','link','intercom']))
 body = f'''<section class="apps-hero"><div class="wrap">
   <div class="label">The apps</div>
   <h1>Every position<br>on the crew.</h1>
-  <p class="lede">Fifteen apps for live shows, from the multiviewer to the intercom. Install any of them from Showcaller Hub. The free ones stay free, and every paid one starts with a 14-day trial.</p>
+  <p class="lede">Fifteen apps for live shows, from the switcher to the intercom. Install any of them from Showcaller Hub. The free ones stay free, and every paid one starts with a 14-day trial.</p>
   <div class="btns"><a class="btn dark" href="/hub/">Get Showcaller Hub</a></div>
   <nav class="jump" aria-label="App groups">{jump}</nav>
   <div class="iconrow" aria-hidden="true">{row}</div>
