@@ -22,62 +22,102 @@
 <style>
 /* Buy page: what's on sale comes from /api/prices (catalog.js + Stripe); Buy opens Stripe Checkout through /api/checkout.
    Until the store is open (/api/prices open:false) it shows no prices, only a way to get in touch. */
-.page-hero { padding-bottom: 40px; }
-.offer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border: 1px solid #3a2c10; background: #120e05; border-radius: 10px; padding: 14px 18px; max-width: 760px; font-size: 15.5px; color: #e7dcc6; }
-.offer .code { font: 700 14px/1 var(--mono); letter-spacing: .08em; color: #000; background: var(--amber); border-radius: 6px; padding: 7px 10px; }
-.offer b { color: var(--amber); font-weight: 600; }
-.notice { border: 1px solid #333336; border-radius: 10px; padding: 16px 18px; max-width: 760px; color: var(--soft); font-size: 15px; }
+.buy-hero { padding: 56px 0 28px; }
+.buy-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+.buy-hero h1 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.04; }
+.buy-hero .lede { font-size: 18px; margin-top: 14px; max-width: 620px; }
+.ticket { position: relative; display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px 18px; padding: 16px 22px; border-radius: 14px; background: var(--amber); color: #000; min-width: 300px; }
+.ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #000; }
+.ticket::before { left: -8px; } .ticket::after { right: -8px; }
+.ticket .off { grid-row: span 2; font: 700 44px/1 var(--display); letter-spacing: -.04em; }
+.ticket .off small { font-size: 18px; letter-spacing: 0; margin-left: 2px; }
+.ticket .t1 { font: 700 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.ticket .t1 code { font: inherit; background: #000; color: var(--amber); border-radius: 4px; padding: 3px 6px; margin-left: 4px; }
+.ticket .t2 { font-size: 12.5px; line-height: 1.35; max-width: 220px; opacity: .8; }
+.perks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; color: var(--soft); font-size: 14px; list-style: none; padding: 0; grid-column: 1 / -1; }
+.perks li { display: flex; align-items: center; gap: 8px; }
+.perks li::before { content: ""; width: 16px; height: 16px; flex: none; background: no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23ffb224' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.perks a { color: var(--soft); }
+.notice { border: 1px solid #333336; border-radius: 10px; padding: 14px 18px; color: var(--soft); font-size: 15px; grid-column: 1 / -1; }
 .notice b { color: var(--ink); }
-.shop { padding: 0 0 24px; }
-.shop .wrap { display: flex; flex-direction: column; gap: 18px; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 56px; border-top: 1px solid #1d1d1f; margin-top: 40px; }
-.sec-head:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
-.sec-head h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; }
+
+.shop { padding: 8px 0 24px; }
+.shop > .wrap { display: flex; flex-direction: column; gap: 16px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 56px; }
+.sec-head h2 { font-size: clamp(28px, 3vw, 38px); line-height: 1.1; }
 .sec-head p { color: var(--muted); font-size: 15px; }
-.p-card { background: #0d0d0e; border: 1px solid #1f1f22; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.p-card .top { display: flex; align-items: center; gap: 14px; }
-.p-card .top img { width: 48px; height: 48px; flex: none; }
-.p-card h3 { font-size: 20px; line-height: 1.2; }
-.p-card .kind { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
-.p-card .desc { color: var(--soft); font-size: 15px; line-height: 1.55; }
-.p-card .foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid #1f1f22; }
+
+/* price + buy row, shared */
 .price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .price .now { font: 300 40px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.price .per { color: var(--muted); font-size: 14px; }
-.price-note { font-size: 13.5px; color: var(--muted); margin-top: -6px; }
-.price-note s { color: var(--muted); }
-.price-note .amber { color: var(--amber); }
-.buyrow { display: flex; gap: 10px; align-items: stretch; }
-.buyrow select, .buyrow input[type=date] { font: 400 15px/1.2 var(--body); color: var(--ink); background: #000; border: 1px solid #333336; border-radius: 8px; padding: 0 12px; min-height: 46px; }
+.price s { color: var(--muted); font-size: 17px; }
+.price .per { color: var(--muted); font-size: 13.5px; flex-basis: 100%; margin-top: 2px; }
+.price .tag { font: 700 11px/1 var(--mono); letter-spacing: .08em; color: #000; background: var(--amber); border-radius: 4px; padding: 4px 6px; align-self: center; }
+.buyrow { display: flex; gap: 8px; align-items: stretch; }
+.buyrow select, .datefield input { font: 400 15px/1.2 var(--body); color: var(--ink); background: #000; border: 1px solid #333336; border-radius: 8px; padding: 0 12px; min-height: 46px; }
 .buyrow select { flex: 0 0 auto; appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, #86868b 50%), linear-gradient(135deg, #86868b 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .buyrow .btn { flex: 1; min-height: 46px; padding: 0 18px; font-weight: 600; }
-.datefield { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.datefield input { width: 100%; }
+.err { color: #ff8a80; font-size: 14px; margin: 0; }
+
+/* Production Suite */
+.suite { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border: 1px solid #3a2c10; border-radius: 16px; overflow: hidden; background: #0d0d0e; }
+.suite .shot { position: relative; min-height: 380px; background: #000 center/cover no-repeat; }
+.suite .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0) 55%, #0d0d0e 100%), linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 45%); }
+.suite .shot .cap { position: absolute; left: 28px; bottom: 24px; right: 28px; z-index: 1; display: flex; gap: 10px; flex-wrap: wrap; }
+.suite .shot .cap img { width: 44px; height: 44px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+.suite .info { padding: 34px 34px 30px; display: flex; flex-direction: column; gap: 18px; }
+.badge { align-self: flex-start; font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: 6px 10px; }
+.suite h3 { font-size: 30px; line-height: 1.1; }
+.suite .kind { color: var(--soft); font-size: 15px; margin-top: 6px; }
+.incl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; list-style: none; margin: 0; padding: 0; font-size: 14.5px; color: var(--ink); }
+.incl li { display: flex; align-items: center; gap: 10px; }
+.incl img { width: 26px; height: 26px; flex: none; }
+
+/* single apps + Screens */
+.apps4 .p-card, .grid2 .p-card { background: #0d0d0e; border: 1px solid #1f1f22; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.p-card .shot { aspect-ratio: 16 / 10; background: #000 center/cover no-repeat; border-bottom: 1px solid #1f1f22; position: relative; }
+.p-card .shot img { position: absolute; left: 16px; bottom: -22px; width: 48px; height: 48px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+.p-card .body { padding: 34px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.p-card h3 { font-size: 20px; line-height: 1.2; }
+.p-card .desc { color: var(--soft); font-size: 14.5px; line-height: 1.5; margin: 0; }
+.p-card .foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding-top: 14px; }
+.grid2 .p-card .shot { aspect-ratio: 21 / 9; }
+.grid2 .p-card .body { padding: 34px 26px 26px; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg label { position: relative; border: 1px solid #333336; border-radius: 999px; padding: 7px 14px; font-size: 14px; color: var(--soft); cursor: pointer; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label:has(input:checked) { border-color: var(--amber); color: var(--amber); background: #120e05; }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 2px; }
-.err { color: #ff8a80; font-size: 14px; }
-/* Production Suite: one wide card */
-.suite { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 0; padding: 0; overflow: hidden; border-color: #3a2c10; background: linear-gradient(135deg, #141005 0%, #0d0d0e 55%); }
-.suite .l, .suite .r { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
-.suite .r { border-left: 1px solid #2a2212; justify-content: flex-end; }
-.suite h3 { font-size: 28px; }
-.suite .badge { color: var(--amber); align-self: flex-start; }
-.icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
-.icons div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; color: var(--soft); text-align: center; }
-.icons img { width: 52px; height: 52px; }
-.suite .foot { border-top: 0; padding-top: 0; }
-.facts4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 56px 0 96px; margin-top: 40px; border-top: 1px solid #1d1d1f; }
+.datefield { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.datefield input { width: 100%; }
+
+.facts4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 48px 0 88px; margin-top: 56px; border-top: 1px solid #1d1d1f; }
 .facts4 b { display: block; font: 600 16px var(--display); margin-bottom: 6px; }
-.facts4 p { color: var(--soft); font-size: 14.5px; line-height: 1.6; }
+.facts4 p { color: var(--soft); font-size: 14.5px; line-height: 1.6; margin: 0; }
 .facts4 a { color: var(--amber); }
 .loading { color: var(--muted); padding: 0 0 80px; }
 @media (max-width: 1080px) { .apps4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .suite { grid-template-columns: minmax(0, 1fr); } .suite .r { border-left: 0; border-top: 1px solid #2a2212; } .facts4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .apps4, .facts4 { grid-template-columns: minmax(0, 1fr); } .icons { grid-template-columns: repeat(4, minmax(0, 1fr)); } .suite .l, .suite .r, .p-card { padding: 22px; } }
+@media (max-width: 900px) {
+  .buy-hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .ticket { justify-self: start; }
+  .suite { grid-template-columns: minmax(0, 1fr); }
+  .suite .shot { min-height: 0; aspect-ratio: 16 / 9; }
+  .suite .shot::after { background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 50%); }
+  .grid2, .facts4 { grid-template-columns: minmax(0, 1fr); }
+  .facts4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .buy-hero { padding-top: 32px; }
+  .buy-hero .wrap { gap: 20px; }
+  .buy-hero .lede { font-size: 16.5px; }
+  .perks { margin-top: 4px; gap: 6px; font-size: 13.5px; }
+  .ticket .off { font-size: 38px; }
+  .apps4, .facts4 { grid-template-columns: minmax(0, 1fr); }
+  .suite .info { padding: 24px; }
+  .ticket { min-width: 0; width: 100%; }
+}
 </style>
+
 </head>
 <body>
 <header class="site-top">
@@ -87,13 +127,24 @@
   </div>
 </header>
 <main>
-<section class="page-hero"><div class="wrap">
-  <div class="label">Buy</div>
-  <h1>Buy Showcaller</h1>
-  <p class="lede">Your license key arrives by email the moment you’ve paid. Paste it into the app, or once into Showcaller Hub for every app on that computer.</p>
-  <div class="offer" id="promo" hidden><span class="code" id="promoCode"></span><span><b>Founding price: <span id="promoOff"></span>% off.</b> Type the code on the payment page.<span id="promoUntil"></span></span></div>
+<section class="buy-hero"><div class="wrap">
+  <div>
+    <div class="label">Pricing</div>
+    <h1>Pick your license.</h1>
+    <p class="lede">Pay online and your key arrives by email straight away. Paste it once into Showcaller Hub and every app on that computer is unlocked.</p>
+  </div>
+  <div class="ticket" id="promo" hidden>
+    <div class="off"><span id="promoOff"></span><small>% off</small></div>
+    <div class="t1">Founding price · code <code id="promoCode"></code></div>
+    <div class="t2" id="promoUntil">Type the code on the payment page.</div>
+  </div>
+  <ul class="perks">
+    <li>Key by email in seconds</li>
+    <li>14-day free trial of every paid app</li>
+    <li>Tax worked out at checkout</li>
+    <li>All sales final, <a href="/refund-policy/">refund policy</a></li>
+  </ul>
   <div class="notice" id="testNote" hidden><b>Test mode.</b> This store is connected to a Stripe sandbox. Payments are pretend, and a key from a test payment stops working after 3 days.</div>
-  <p class="small">Not sure yet? Every paid app runs free for 14 days with everything unlocked. All sales are final; see the <a href="/refund-policy/" style="color:var(--amber)">refund policy</a>.</p>
 </div></section>
 
 <div class="wrap loading" id="loading">Loading prices…</div>
@@ -109,20 +160,24 @@
   <div class="sec-head" id="apps-head"><h2>Single apps</h2><p>One-time license. The key never ends, and the first year of updates is included.</p></div>
   <div class="grid4 apps4" id="apps"></div>
 
-  <div class="sec-head" id="screens"><h2>Showcaller Screens</h2><p>Also unlocks Paint, and Pro in Timer and Multiview.</p></div>
+  <div class="sec-head" id="screens"><h2>Showcaller Screens</h2><p>Every screen on your set from one page. Also unlocks Paint, and Pro in Timer and Multiview.</p></div>
   <div class="grid2">
     <article class="p-card" data-group="yearly">
-      <div class="top"><img src="/media/apps/studio.png?v=2" alt=""><div><h3>Screens, yearly</h3><div class="kind">Renews every year. Stop any time.</div></div></div>
-      <p class="desc">Every screen on your set from one page: monitors, LED walls and projectors, with looks and GO.</p>
-      <div class="seg" role="radiogroup" aria-label="Screens plan"></div>
-      <div class="foot"><div class="pricebox"></div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">Buy</button></div><p class="err" role="alert" hidden></p></div>
+      <div class="shot" style="background-image:url(/media/home-screens.jpg)"><img src="/media/apps/studio.png?v=2" alt=""></div>
+      <div class="body">
+        <div><h3>Screens, yearly</h3><p class="desc">Monitors, LED walls and projectors, with looks and GO. Renews every year; stop any time.</p></div>
+        <div class="seg" role="radiogroup" aria-label="Screens plan"></div>
+        <div class="foot"><div class="pricebox"></div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">Buy</button></div><p class="err" role="alert" hidden></p></div>
+      </div>
     </article>
     <article class="p-card" data-group="rental">
-      <div class="top"><img src="/media/apps/studio.png?v=2" alt=""><div><h3>Screens for one show</h3><div class="kind">One payment. LED and Projection included.</div></div></div>
-      <p class="desc">The key starts on your first show day and ends by itself, so a single production is covered.</p>
-      <div class="seg" role="radiogroup" aria-label="How long"></div>
-      <label class="datefield">First show day<input type="date" class="start"></label>
-      <div class="foot"><div class="pricebox"></div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">Buy</button></div><p class="err" role="alert" hidden></p></div>
+      <div class="shot" style="background-image:url(/media/cues-sw.jpg)"><img src="/media/apps/studio.png?v=2" alt=""></div>
+      <div class="body">
+        <div><h3>Screens for one show</h3><p class="desc">One payment, LED and Projection included. The key starts on your first show day and ends by itself.</p></div>
+        <div class="seg" role="radiogroup" aria-label="How long"></div>
+        <label class="datefield">First show day<input type="date" class="start"></label>
+        <div class="foot"><div class="pricebox"></div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">Buy</button></div><p class="err" role="alert" hidden></p></div>
+      </div>
     </article>
   </div>
 
@@ -134,6 +189,7 @@
   </div>
 </div></section>
 </main>
+
 <footer class="site-foot">
   <div class="wrap">
     <div class="cols">
@@ -150,10 +206,11 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ICON = { 'switcher': 'switcher', 'switcher-compact': 'switcher', 'replay': 'replay', 'iso': 'iso' };
+  const SHOT = { 'switcher': '/media/apps/switcher.jpg', 'switcher-compact': '/media/switcher-audio.jpg', 'replay': '/media/apps/replay.jpg', 'iso': '/media/apps/iso.jpg' };
   const DESC = {
-    'switcher': 'A two M/E NDI production switcher with keys, audio, media players and recording, plus hardware panels.',
-    'switcher-compact': 'A smaller, lower-cost edition of Switcher.',
-    'replay': 'Records every NDI source on the show and plays any of them back as an instant replay.',
+    'switcher': 'Two M/E NDI production switcher with keys, audio, media players, recording and hardware panels.',
+    'switcher-compact': 'The smaller, lower-cost edition of Switcher for simpler shows.',
+    'replay': 'Records every NDI source and plays any of them back as an instant replay.',
     'iso': 'Records every NDI source to its own file at the same time, ready for the edit.',
   };
   const SHORT = { 'Showcaller Switcher': 'Switcher', 'Showcaller Switcher Compact': 'Switcher Compact', 'Showcaller Replay': 'Replay', 'Showcaller ISO': 'ISO' };
@@ -162,11 +219,11 @@
   let promo = null;
   const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   const priceHtml = (it) => {
-    const per = it.kind === 'yearly' ? 'a year, per computer' : it.kind === 'rental' ? `for ${it.days} days, per computer` : 'per computer';
+    const per = it.kind === 'yearly' ? 'a year, per computer' : it.kind === 'rental' ? `for ${it.days} days, per computer` : 'per computer, one-time';
     if (!promo) return `<div class="price"><span class="now">${money(it.usd)}</span><span class="per">${per}</span></div>`;
     const off = Math.round(it.usd * (100 - promo.off)) / 100;
-    return `<div class="price"><span class="now">${money(off)}</span><span class="per">${per}</span></div>`
-      + `<div class="price-note"><s>${money(it.usd)}</s> · <span class="amber">${promo.off}% off with ${esc(promo.code)}</span>${it.kind === 'yearly' ? ' (first year)' : ''}</div>`;
+    return `<div class="price"><span class="now">${money(off)}</span><s>${money(it.usd)}</s><span class="tag">${esc(promo.code)}</span>`
+      + `<span class="per">${per}${it.kind === 'yearly' ? ', founding price for the first year' : ''}</span></div>`;
   };
   const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
   const fillN = (sel) => { for (let i = 1; i <= 20; i++) sel.add(new Option(i === 1 ? '1 computer' : `${i} computers`, i)); };
@@ -202,13 +259,17 @@
     wire(card, () => pick().item);
   }
 
-  const foot = (it) => `<div class="foot"><div class="pricebox">${priceHtml(it)}</div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">Buy</button></div><p class="err" role="alert" hidden></p></div>`;
+  const foot = (it, label = 'Buy') => `<div class="foot"><div class="pricebox">${priceHtml(it)}</div><div class="buyrow"><select class="n" aria-label="Computers"></select><button class="btn primary buy" type="button">${label}</button></div><p class="err" role="alert" hidden></p></div>`;
 
   fetch('/api/prices').then((r) => r.json()).then((d) => {
     $('#loading').hidden = true;
     if (!d.open) { $('#closed').hidden = false; return; }
     promo = d.promo;
-    if (promo) { $('#promoOff').textContent = promo.off; $('#promoCode').textContent = promo.code; if (promo.until) $('#promoUntil').textContent = ` Until ${promo.until}.`; $('#promo').hidden = false; }
+    if (promo) {
+      $('#promoOff').textContent = promo.off; $('#promoCode').textContent = promo.code;
+      $('#promoUntil').textContent = `Type it on the payment page.${promo.until ? ` Until ${promo.until}.` : ''}`;
+      $('#promo').hidden = false;
+    }
     $('#testNote').hidden = !d.test;
     const items = d.items || [];
     choice($('[data-group=yearly]'), items.filter((x) => x.kind === 'yearly'));
@@ -217,11 +278,13 @@
 
     const suite = items.find((x) => x.item === 'suite');
     if (suite) {
+      const inc = suite.p.filter((p) => SUITE[p]);
       const card = document.createElement('article');
-      card.className = 'p-card suite';
-      card.innerHTML = `<div class="l"><span class="badge">Best value</span><div><h3>${esc(suite.name)}</h3><div class="kind">One-time license for every production app, first year of updates included</div></div>`
-        + `<div class="icons">${suite.p.map((p) => SUITE[p] ? `<div><img src="/media/apps/${SUITE[p][1]}.png?v=2" alt="">${SUITE[p][0]}</div>` : '').join('')}</div></div>`
-        + `<div class="r">${foot(suite)}</div>`;
+      card.className = 'suite';
+      card.innerHTML = `<div class="shot" style="background-image:url(/media/home-switcher.jpg)"></div>`
+        + `<div class="info"><span class="badge">Best value</span><div><h3>${esc(suite.name)}</h3><div class="kind">Every production app on one key. One-time license, first year of updates included.</div></div>`
+        + `<ul class="incl">${inc.map((p) => `<li><img src="/media/apps/${SUITE[p][1]}.png?v=2" alt="">${SUITE[p][0]}</li>`).join('')}</ul>`
+        + foot(suite, 'Buy the Suite') + `</div>`;
       $('#suiteWrap').append(card);
       wire(card, () => 'suite');
     }
@@ -229,16 +292,17 @@
     for (const it of items.filter((x) => x.kind === 'license' && x.item !== 'suite')) {
       const card = document.createElement('article');
       card.className = 'p-card';
-      card.innerHTML = `<div class="top"><img src="/media/apps/${ICON[it.item] || 'switcher'}.png?v=2" alt=""><div><h3>${esc(SHORT[it.name] || it.name)}</h3><div class="kind">One-time license</div></div></div>`
-        + `<p class="desc">${DESC[it.item] || ''}</p>` + foot(it);
+      card.innerHTML = `<div class="shot" style="background-image:url(${SHOT[it.item] || '/media/apps/switcher.jpg'})"><img src="/media/apps/${ICON[it.item] || 'switcher'}.png?v=2" alt=""></div>`
+        + `<div class="body"><div><h3>${esc(SHORT[it.name] || it.name)}</h3><p class="desc">${DESC[it.item] || ''}</p></div>` + foot(it) + `</div>`;
       apps.append(card);
       wire(card, () => it.item);
     }
     $('#apps-head').hidden = $('#apps').hidden = !apps.children.length;
-    if (!suite) $('#apps-head').style.cssText = 'border-top:0;margin-top:0;padding-top:0';
+    if (!suite) $('#apps-head').style.marginTop = '0';
     $('#store').hidden = false;
   }).catch(() => { $('#loading').hidden = true; $('#closed').hidden = false; });
 })();
 </script>
+
 </body>
 </html>
