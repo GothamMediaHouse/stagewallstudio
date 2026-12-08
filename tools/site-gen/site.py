@@ -100,6 +100,22 @@ HOME_CSS = '''<style>
 .h-hero .lede { margin: 26px auto 0; text-align: center; max-width: 780px; }
 .links { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .h-hero .shot { margin-top: 64px; box-shadow: 0 60px 120px -40px rgba(255, 178, 36, .25); }
+.iconrow { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 56px; }
+.iconrow a { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.iconrow a:hover { transform: translateY(-4px); opacity: 1; transition: transform .2s; }
+.iconrow img { width: 72px; height: 72px; display: block; }
+.feats { display: flex; flex-direction: column; gap: 120px; }
+.feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 64px; align-items: center; }
+.feat.flip .ftxt { order: 2; }
+.feat .ftxt { display: flex; flex-direction: column; gap: 18px; }
+.feat h2 { font-size: clamp(38px, 4.4vw, 58px); line-height: 1.04; }
+.feat .lede { font-size: 19px; }
+.feat .links { justify-content: flex-start; margin-top: 6px; gap: 28px; }
+.feat .more { font-size: 17px; }
+.spectabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
+.spectabs button { display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft); font: 500 15px var(--body); cursor: pointer; }
+.spectabs button img { width: 28px; height: 28px; }
+.spectabs button[aria-selected="true"] { background: #1d1d1f; color: var(--ink); border-color: #3a3a3d; }
 .rise { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
 .rise.d2 { animation-delay: .25s; }
 @keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
@@ -145,13 +161,13 @@ table.t th { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: u
 .demo h2 { font-size: clamp(40px, 4.6vw, 60px); line-height: 1.05; }
 .demo .form { flex: 1.2 1 460px; min-width: 0; }
 .sent { flex: 1.2 1 460px; font-size: 18px; }
-@media (max-width: 1000px) { .family { grid-template-columns: repeat(2, minmax(0, 1fr)); } .specs { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 1000px) { .feat, .feat.flip { grid-template-columns: minmax(0, 1fr); gap: 32px; } .feat.flip .ftxt { order: 0; } .family { grid-template-columns: repeat(2, minmax(0, 1fr)); } .specs { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 640px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 72px; }
   .stats div:nth-child(3) { border-left: 0; } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .stats b { font-size: 36px; }
   .family { grid-template-columns: minmax(0, 1fr); }
-  .h-hero { padding-top: 64px; } .sec, .band { padding-top: 88px; }
+  .h-hero { padding-top: 64px; } .iconrow { gap: 10px; margin-top: 40px; } .iconrow img { width: 48px; height: 48px; } .feats { gap: 80px; } .sec, .band { padding-top: 88px; }
   .specs table td:first-child { width: 120px; }
   .onair { min-height: 520px; }
 }
@@ -169,11 +185,34 @@ import json as _json
 REL = _json.load(open(os.path.join(OUT, 'hub', 'releases.json')))['apps']
 def short(v): return '.'.join(v.split('.')[:2])
 fam = ''.join(f'<a href="{h}">{icon(k, 56)}<b>{n}</b><p>{d}</p><span class="foot"><span class="more">Learn more ›</span><span class="ver" data-v="{k}">v{short(REL[k]["version"])}</span></span></a>' for k, n, d, h in FAMILY)
-SPECS = [('Mix effects', '2 M/Es, with M/E 2 as a source on M/E 1'), ('Inputs', '8 on screen at a time, up to 20 with SHIFT: NDI, capture cards, clips and stills'),
- ('Keys', 'A key on each M/E (picture in picture, luma or chroma) and 2 downstream keys'), ('Transitions', 'Mix, dip and 7 wipe patterns, with your own rates. Fade to black'),
- ('Media players', '2, each with a pool of clips and stills, loop and auto play'), ('Outputs', 'Program, clean feed and 4 aux buses, each its own NDI feed'),
- ('Recording', 'Program to ProRes or H.264 with timecode'), ('Control', 'On-screen panel, Stream Deck, Companion, hardware panels and an iPad remote'), ('Status', 'In testing, with a 14-day free trial when it’s out')]
-spec = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in SPECS)
+SPEC_TABS = [
+ ('switcher', 'Switcher', '/switcher/', 'Built for NDI production. In testing now on Mac and Windows (PC).', [
+  ('Mix effects', '2 M/Es, with M/E 2 as a source on M/E 1'), ('Inputs', '8 on screen at a time, up to 20 with SHIFT: NDI, capture cards, clips and stills'),
+  ('Keys', 'A key on each M/E (picture in picture, luma or chroma) and 2 downstream keys'), ('Transitions', 'Mix, dip and 7 wipe patterns, with your own rates. Fade to black'),
+  ('Media players', '2, each with a pool of clips and stills, loop and auto play'), ('Outputs', 'Program, clean feed and 4 aux buses, each its own NDI feed'),
+  ('Recording', 'Program to ProRes or H.264 with timecode'), ('Control', 'On-screen panel, Stream Deck, Companion, hardware panels and an iPad remote')]),
+ ('multiview', 'Multiview', '/multiview/', 'Free for Mac and Windows (PC). Pro comes with a Showcaller Screens license.', [
+  ('Layouts', 'Nine, from one big picture to a 4×4 grid'), ('Sources', 'NDI and NDI HX cameras, plus SRT, RTMP, RTSP, HLS and YouTube streams'),
+  ('PTZ', 'Joystick pan and tilt, zoom, focus and presets, from the tile'), ('Audio', 'A meter on every camera, and listen to any one'),
+  ('ATEM (Pro)', 'Program and preview from the tiles: cut, auto, fade to black and tally'), ('Remote viewing', 'Tailscale and invite codes, and a page for phones')]),
+ ('studio', 'Screens', '/screens/', 'Every screen on the set from one page. 14-day free trial.', [
+  ('Shows', 'Monitors, LED walls, projection mapping, signage and multiviewers'), ('Sources', 'Video, stills, playlists, live cameras, capture cards, app windows, web pages, clocks and text'),
+  ('Running the show', 'Looks and a cue list with GO, fades and timed cues'), ('Control', 'A control page on any laptop, tablet or phone, Stream Deck, Companion, OSC and MIDI'),
+  ('Follows', 'ATEM, vMix and OBS, so looks can follow the switcher'), ('Safety', 'Blackout key, undo, automatic recovery and daily backups')]),
+]
+tabs = ''.join(f'<button type="button" role="tab" id="t-{k}" aria-controls="p-{k}" aria-selected="{"true" if i == 0 else "false"}">{icon(k, 28)}{n}</button>' for i, (k, n, *_) in enumerate(SPEC_TABS))
+panels = ''.join(f'<div class="specs" role="tabpanel" id="p-{k}" aria-labelledby="t-{k}"{"" if i == 0 else " hidden"}><div><h2>Showcaller<br>{n}</h2><p class="lede" style="font-size:17px;margin-top:20px">{note}</p><a class="more" href="{h}" style="display:inline-block;margin-top:22px">Everything it does ›</a></div><table class="t">{"".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)}</table></div>' for i, (k, n, h, note, rows) in enumerate(SPEC_TABS))
+TABS_JS = '''<script>
+  // tech specs: one tab per app
+  (function () {
+    var tabs = [].slice.call(document.querySelectorAll('.spectabs [role=tab]'));
+    tabs.forEach(function (t, i) {
+      t.onclick = function () { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); };
+      t.onkeydown = function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); } };
+    });
+  })();
+</script>
+'''
 COLS = ['Multiview', 'Multiview Pro', 'Switcher', 'Screens', 'Replay']
 ROWS = [('NDI and NDI HX sources', [1, 1, 1, 1, 1]), ('PTZ camera control', [1, 1, 0, 0, 0]), ('ATEM switcher control and tally', [0, 1, 0, 0, 0]),
  ('SRT, RTMP and YouTube streams in', [1, 1, 0, 0, 0]), ('M/Es, keys and transitions', [0, 0, 1, 0, 0]), ('Monitors, LED walls and projectors', [0, 0, 0, 1, 0]),
@@ -192,24 +231,24 @@ REL_JS = '''<script>
   }).catch(() => {});
 </script>
 '''
+HERO_ICONS = [('multiview', '/multiview/'), ('switcher', '/switcher/'), ('studio', '/screens/'), ('replay', '/apps/#replay'), ('iso', '/apps/#iso'), ('graphics', '/apps/#graphics'),
+ ('playback', '/apps/#playback'), ('stream', '/apps/#stream'), ('timer', '/apps/#timer'), ('testkit', '/apps/#testkit'), ('meters', '/apps/#meters'), ('intercom', '/helios/')]
+hero_icons = ''.join(f'<a href="{h}" style="animation-delay:{0.15 + i * 0.05:.2f}s">{icon(k, 72)}</a>' for i, (k, h) in enumerate(HERO_ICONS))
+FEATS = [('Showcaller Multiview · Free', 'Every camera.<br>One window.', 'See every NDI camera on the network, steer PTZ cameras from the tile, and switch an ATEM from the multiviewer.', '/multiview/', 'Download free ›', '/multiview/#download', '/media/apps/multiview.jpg', 'Showcaller Multiview showing three cameras', 1200, 750),
+ ('Showcaller Screens', 'Every screen on the set.<br>One page.', 'Video, stills, cameras and graphics on monitors, LED walls and projectors, run from any laptop, tablet or phone.', '/screens/', 'Start a free trial ›', '/screens/#pricing', '/media/home-screens.jpg', 'Showcaller Screens running the screens on a set', 1440, 900),
+ ('Showcaller Switcher · In testing', 'Two M/Es.<br>No truck.', 'Keys, media players, audio and recording for NDI shows, cut from a hardware-style panel on one computer.', '/switcher/', 'Try the test build ›', '/switcher/#try', '/media/apps/switcher.jpg', 'Showcaller Switcher control panel', 1200, 750),
+ ('Showcaller Replay and ISO', 'Every angle.<br>On disk.', 'Record every NDI source to its own file, and put any moment back on air as an instant replay.', '/apps/#replay', 'See Replay and ISO ›', '/apps/#iso', '/media/home-replay.jpg', 'Showcaller Replay recording two cameras of a talk show', 1200, 750)]
+feats = ''.join(f'''<div class="feat{" flip" if i % 2 else ""}"><div class="ftxt"><div class="label">{l}</div><h2>{h}</h2><p class="lede">{d}</p><div class="links"><a class="more" href="{u}">Learn more ›</a><a class="more" href="{u2}">{c}</a></div></div><img class="shot" src="{img}" alt="{alt}" width="{w}" height="{hh}" loading="lazy"></div>''' for i, (l, h, d, u, c, u2, img, alt, w, hh) in enumerate(FEATS))
 home = f'''<section class="h-hero">
   <div class="wrap rise">
-    <div class="label">New · Showcaller Switcher 3</div>
-    <h1>A broadcast switcher.<br>Without the truck.</h1>
-    <p class="lede">Two M/Es, keys, media players, audio and recording for NDI shows, on one computer. The same control room Gotham Media House runs its own productions from.</p>
-    <div class="links"><a class="more" href="/switcher/">Learn more ›</a><a class="more" href="/switcher/#try">Try the test build ›</a></div>
+    <div class="label">Showcaller Studio · by Gotham Media House</div>
+    <h1>The control room.<br>In software.</h1>
+    <p class="lede">Switching, multiview, screens, replay, graphics, timing and crew comms: fifteen apps for live shows, installed and licensed in one place by Showcaller Hub.</p>
+    <div class="links"><a class="more" href="/apps/">See every app ›</a><a class="more" href="/hub/">Get Showcaller Hub ›</a></div>
   </div>
-  <div class="wrap rise d2"><img class="shot" src="/media/home-switcher.jpg" alt="Showcaller Switcher’s multiview on a Gotham Media House talk show" width="1440" height="810"></div>
-  <div class="wrap"><div class="stats"><div><b>2 M/E</b><span>with 4 aux buses</span></div><div><b>20</b><span>NDI and capture inputs</span></div><div><b>ProRes</b><span>program recording</span></div><div><b>1</b><span>computer, no truck</span></div></div></div>
-</section>
-<section class="band">
-  <div class="wrap">
-    <div class="label">Showcaller Multiview · Free</div>
-    <h2>Every camera.<br>One window.</h2>
-    <p class="lede">See every NDI camera on the network, steer PTZ cameras from the tile, and switch an ATEM from the multiviewer.</p>
-    <div class="links"><a class="more" href="/multiview/">Learn more ›</a><a class="more" href="/multiview/#download">Download free ›</a></div>
-    <img class="shot" src="/media/apps/multiview.jpg" alt="Showcaller Multiview showing three cameras" width="1200" height="750" loading="lazy">
-  </div>
+  <div class="wrap"><nav class="iconrow" aria-label="Apps">{hero_icons}</nav></div>
+  <div class="wrap rise d2"><img class="shot" src="/media/home-switcher.jpg" alt="A Gotham Media House talk show on the control room multiview" width="1440" height="810"></div>
+  <div class="wrap"><div class="stats"><div><b>15</b><span>apps for live shows</span></div><div><b>NDI</b><span>native, end to end</span></div><div><b>Mac + PC</b><span>Apple silicon and Windows</span></div><div><b>1 Hub</b><span>installs, updates and keys</span></div></div></div>
 </section>
 <section class="sec">
   <div class="wrap">
@@ -217,10 +256,14 @@ home = f'''<section class="h-hero">
     <div class="family">{fam}</div>
   </div>
 </section>
+<section class="sec">
+  <div class="wrap feats">{feats}</div>
+</section>
 <section class="sec" id="specs">
-  <div class="wrap specs">
-    <div><div class="label">Tech specs</div><h2 style="margin-top:14px">Showcaller<br>Switcher 3</h2><p class="lede" style="font-size:17px;margin-top:20px">Built for NDI production. In testing now on Mac and Windows (PC).</p><a class="more" href="/switcher/" style="display:inline-block;margin-top:22px">Everything it does ›</a></div>
-    <table class="t">{spec}</table>
+  <div class="wrap">
+    <div class="head"><div><div class="label">Tech specs</div></div></div>
+    <div class="spectabs" role="tablist" aria-label="Tech specs">{tabs}</div>
+    {panels}
   </div>
 </section>
 <section class="sec" id="compare">
@@ -263,8 +306,8 @@ home = f'''<section class="h-hero">
     <div class="sent" id="formSent" hidden><b>Thanks, we’ve got it.</b><br><span class="small">We’ll reply to the email you gave, usually within one working day.</span></div>
   </div>
 </section>'''
-page('/', 'Showcaller Studio · Live production software', 'Showcaller Studio is live production software from Gotham Media House: a broadcast switcher, a free NDI multiviewer, screens, replay, graphics, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.',
-     home, extra_head=HASH_JS + HOME_CSS, script=CONTACT_JS + REL_JS)
+page('/', 'Showcaller Studio · The control room in software', 'Showcaller Studio is live production software from Gotham Media House: a broadcast switcher, a free NDI multiviewer, screens, replay, graphics, timing and the Helios intercom, installed and licensed in one place by Showcaller Hub.',
+     home, extra_head=HASH_JS + HOME_CSS, script=CONTACT_JS + REL_JS + TABS_JS)
 
 # ------------------------------------------------------------------ apps
 APPS_CSS = '''<style>
