@@ -6,189 +6,210 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Showcaller Studio</title>
 <link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-  :root { --bg:#0b0c0e; --panel:#14151a; --raised:#1d1e24; --line:#24252c; --fg:#f1f1f4; --soft:#c5c6cf; --muted:#9495a0; --accent:#ffb224; --on-accent:#0b0c0e;
-    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
-  * { box-sizing:border-box }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--body); }
-  main { max-width:980px; margin:0 auto; padding:32px clamp(16px,4vw,40px) 64px; }
-  h1 { font-size:24px; margin:0 0 4px } h2 { font-size:16px; margin:32px 0 10px }
-  p.note { color:var(--muted); margin:0 0 20px; font-size:13px }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px }
-  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px }
-  .tile b { display:block; font-size:28px; font-variant-numeric:tabular-nums } .tile span { color:var(--muted); font-size:13px }
-  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden }
-  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap }
-  th:first-child, td:first-child { text-align:left } th { color:var(--muted); font-weight:500; font-size:13px; background:var(--raised) }
-  tr:last-child td { border-bottom:0 } tr.app { cursor:pointer } tr.app:hover td { background:var(--raised) }
-  tr.ver td { color:var(--soft); font-size:13px; background:#101116 } tr.ver td:first-child { padding-left:28px }
-  .zero { color:var(--muted) }
-  .bars { display:flex; align-items:flex-end; gap:3px; height:90px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px }
-  .bars div { flex:1; background:var(--accent); border-radius:2px 2px 0 0; min-height:1px }
-  .bars div.none { background:var(--line) }
-  .axis { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:4px }
-  form { display:flex; gap:8px; max-width:420px; margin-top:20px }
-  input { flex:1; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit }
-  button { background:var(--accent); color:var(--on-accent); border:0; border-radius:8px; padding:10px 16px; font:600 14px var(--body); cursor:pointer }
-  button.quiet { background:none; color:var(--muted); padding:0; font-weight:400; text-decoration:underline }
-  .err { color:#ff7a7a; margin-top:12px } [hidden] { display:none!important }
+  :root { --bg:#0e0f12; --side:#121317; --panel:#17181d; --raised:#1f2026; --line:#26272e; --fg:#f2f2f5; --soft:#c3c4cc; --muted:#8e8f9a; --accent:#ffb224; --on-accent:#111;
+    --green:#34c759; --red:#ff6b6b; --blue:#4c9bff; --display:"Sora",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box } [hidden] { display:none!important }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--body); -webkit-font-smoothing:antialiased }
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh }
+  .side { background:var(--side); border-right:1px solid var(--line); padding:20px 14px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; overflow:auto }
+  .brand { display:flex; align-items:center; gap:12px; padding:4px 6px 18px; border-bottom:1px solid var(--line); margin-bottom:10px }
+  .brand .tile3d { width:44px; height:44px; border-radius:12px; background:linear-gradient(160deg,#ffc94d,#f59e0b); display:grid; place-items:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(245,158,11,.25) }
+  .brand b { display:block; font:600 17px var(--display); letter-spacing:-.01em } .brand span { color:var(--muted); font-size:12.5px }
+  .group { color:var(--muted); font-size:12px; font-weight:500; padding:14px 10px 6px }
+  #tabs { display:flex; flex-direction:column; gap:2px }
+  #tabs button { display:flex; align-items:center; gap:12px; width:100%; background:none; border:1px solid transparent; color:var(--fg); padding:7px 10px; border-radius:10px; font:500 15px var(--body); cursor:pointer; text-align:left }
+  #tabs button:hover { background:#1a1b20 } #tabs button.on { background:#2a2316; border-color:#4a3a17 }
+  .ico { width:30px; height:30px; flex:none; border-radius:8px; display:grid; place-items:center; color:#fff; background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c)); box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px color-mix(in srgb,var(--c) 30%,transparent) }
+  .ico svg { width:17px; height:17px }
+  .side .foot { margin-top:auto; display:flex; gap:8px; color:var(--muted); font-size:12.5px; padding:12px 8px 0; border-top:1px solid var(--line) }
+  .main { padding:34px clamp(18px,4vw,48px) 72px; max-width:1180px; width:100% }
+  .ph { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px }
+  .ph h1 { font:600 28px/1.15 var(--display); letter-spacing:-.02em; margin:0 } .ph p { color:var(--muted); margin:6px 0 0; font-size:14px; max-width:680px }
+  h2 { font:600 15px var(--display); margin:0 0 14px; letter-spacing:-.01em }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-top:16px }
+  .card > .wrap { margin:0 -22px -20px }
+  .card.flush { padding:0 } .card.flush h2 { padding:18px 22px 0 }
+  .note { color:var(--muted); font-size:13px; margin:-6px 0 14px }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px }
+  .tile b { display:block; font:600 30px/1.1 var(--display); letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin-bottom:6px }
+  .tile b span { font-size:inherit } .tile small { color:var(--muted); font:500 14px var(--body) } .tile > span { color:var(--muted); font-size:13px }
+  .tile.hero { background:linear-gradient(160deg,#2a2112,#17181d 70%); border-color:#3d3016 } .tile.hero b { color:var(--accent) }
   .wrap { overflow-x:auto }
-  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:8px 0 20px }
-  .tabs button, .range button { background:none; color:var(--muted); border-radius:0; padding:10px 14px; font:500 14px var(--body); border-bottom:2px solid transparent }
-  .tabs button.on { color:var(--fg); border-bottom-color:var(--accent) }
-  .range { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:14px }
-  .range button { border:1px solid var(--line); border-radius:999px; padding:6px 12px }
-  .range button.on { color:var(--accent); border-color:var(--accent) }
-  .range button.quiet { border:0; margin-left:auto; text-decoration:underline }
-  .bars.tall { height:140px } .bars.stack div { display:flex; flex-direction:column-reverse; background:none }
-  .bars.stack div { height:100% }
-  .tile b span { font-size:inherit }
-  .bars.stack div i { display:block; background:var(--accent) } .bars.stack div i.w { background:#5aa0ff }
-  .key i { display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 4px 0 10px; background:var(--accent) } .key i.win { background:#5aa0ff }
-  .cols2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0 20px }
-  .tile small { color:var(--muted); font-size:13px; font-weight:400 }
-  #sLatest td:nth-child(2) { text-align:left }
-  .top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap }
-  .tabs { flex-wrap:wrap } .tabs .sep { flex:1 }
-  .mk { display:flex; flex-direction:column; gap:14px; max-width:720px }
-  .mk label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--soft) }
-  .mk input { flex:none; height:44px; padding:0 12px }
-  .mk label.inline { flex-direction:row; align-items:center; gap:8px; font-size:14px }
-  .mk label.inline input { flex:none; width:auto }
-  .mk fieldset { border:1px solid var(--line); border-radius:10px; padding:10px 14px 14px; margin:0 } .mk legend { color:var(--soft); font-size:13px; padding:0 6px }
-  .checks { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 14px }
-  .checks label { flex-direction:row; align-items:center; gap:8px; font-size:14px; color:var(--fg) } .mk .checks input, .mk label.inline input { flex:none; width:auto; height:auto }
-  .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
-  .quick { display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:13px }
-  .quick button, button.ghost, button.sm { background:none; color:var(--soft); border:1px solid var(--line); padding:6px 12px; font-weight:500 }
-  textarea { width:100%; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; word-break:break-all }
-  .btns { display:flex; gap:8px; margin-top:10px }
-  .made { margin-top:24px; max-width:720px }
-  [data-pane=keys] th { text-align:left } [data-pane=keys] td { text-align:left; vertical-align:top }
-  [data-pane=keys] td:last-child { white-space:normal; width:1% } [data-pane=keys] td:last-child button { display:block; width:100%; margin:0 0 6px; white-space:nowrap }
-  .find { max-width:420px; margin-bottom:6px }
-  .pill { display:inline-block; font-size:11.5px; border-radius:999px; padding:2px 8px; border:1px solid var(--line); color:var(--soft) } .pill.bad { color:#ff7a7a; border-color:#5a2a2a } .pill.ok { color:#5fd38d; border-color:#1f4a31 }
-  td.l { text-align:left; white-space:normal; min-width:140px } .mono { font-family:ui-monospace,Menlo,monospace; font-size:12.5px }
-  dl.kv { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-top:16px } dl.kv dt { color:var(--muted) } dl.kv dd { margin:0 }
-  @media (max-width:640px) { .row3 { grid-template-columns:1fr } }
-  .up { color:#5fd38d } .down { color:#ff7a7a }
+  table { width:100%; border-collapse:collapse }
+  th, td { padding:11px 22px; text-align:right; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap }
+  th:first-child, td:first-child { text-align:left } th { color:var(--muted); font-weight:500; font-size:12.5px; border-top:0; padding-top:4px }
+  tr.app { cursor:pointer } tr.app:hover td { background:#1c1d23 } tr.ver td { color:var(--soft); font-size:13px; background:#141519 } tr.ver td:first-child { padding-left:40px }
+  .zero { color:var(--muted) }
+  .bars { display:flex; align-items:flex-end; gap:4px; height:120px }
+  .bars div { flex:1; background:var(--accent); border-radius:4px 4px 1px 1px; min-height:2px } .bars div.none { background:#24252b }
+  .bars.tall { height:160px } .bars.stack div { display:flex; flex-direction:column-reverse; background:none; height:100%; gap:2px }
+  .bars.stack div i { display:block; background:var(--accent); border-radius:3px } .bars.stack div i.w { background:var(--blue) }
+  .axis { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:8px }
+  .key i { display:inline-block; width:9px; height:9px; border-radius:3px; margin:0 5px 0 12px; background:var(--accent) } .key i.win { background:var(--blue) }
+  .cols2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:0 16px }
+  .up { color:var(--green) } .down { color:var(--red) }
+  input, textarea, select { background:#0f1013; color:var(--fg); border:1px solid #2c2d35; border-radius:10px; font:inherit }
+  input:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,178,36,.15) }
+  button { background:var(--accent); color:var(--on-accent); border:0; border-radius:10px; padding:11px 18px; font:600 14px var(--body); cursor:pointer }
+  button.ghost, button.sm, .quick button { background:#22232a; color:var(--fg); border:1px solid #30313a; font-weight:500 }
+  button.sm { padding:6px 12px; font-size:13px; border-radius:8px }
+  .range { display:flex; gap:4px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px }
+  .range button { background:none; color:var(--muted); padding:7px 14px; font-weight:500; border-radius:9px }
+  .range button.on { background:#2a2316; color:var(--accent) } .range button.quiet { color:var(--soft); text-decoration:none }
+  .err { color:var(--red) }
+  .mk { display:flex; flex-direction:column; gap:16px }
+  .mk label { display:flex; flex-direction:column; gap:7px; font-size:13px; font-weight:500; color:var(--soft) }
+  .mk input { height:44px; padding:0 14px; width:100% }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px } .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+  .chips { display:flex; flex-wrap:wrap; gap:8px }
+  .chips label { flex-direction:row; align-items:center; gap:8px; background:#0f1013; border:1px solid #2c2d35; border-radius:999px; padding:8px 14px; color:var(--fg); font-size:14px; cursor:pointer; user-select:none }
+  .chips input { position:absolute; opacity:0; width:0; height:0 }
+  .chips label:has(input:checked) { background:#2a2316; border-color:var(--accent); color:var(--accent) }
+  .chips label:has(input:focus-visible) { box-shadow:0 0 0 3px rgba(255,178,36,.3) }
+  .quick { display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:13px; margin-top:-4px } .quick button { padding:6px 12px; border-radius:999px; font-size:13px }
+  label.inline { flex-direction:row!important; align-items:center; gap:10px!important; font-size:14px!important; color:var(--fg)!important }
+  label.inline input { width:18px!important; height:18px!important; accent-color:var(--accent) }
+  .formfoot { display:flex; align-items:center; gap:16px; padding-top:16px; border-top:1px solid var(--line); flex-wrap:wrap }
+  textarea { width:100%; padding:12px 14px; font:13px/1.5 ui-monospace,Menlo,monospace; word-break:break-all }
+  .btns { display:flex; gap:8px; margin-top:12px }
+  .made { border-color:#1f4a31; background:linear-gradient(160deg,#122318,#17181d 60%) } .made h2 { color:var(--green) }
+  .find { height:42px; padding:0 14px; width:min(420px,100%) }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; border-radius:999px; padding:3px 10px; background:#22232a; color:var(--soft) }
+  .pill::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor }
+  .pill.bad { color:var(--red); background:rgba(255,107,107,.12) } .pill.ok { color:var(--green); background:rgba(52,199,89,.12) }
+  [data-pane=keys] th, [data-pane=keys] td { text-align:left; vertical-align:top } [data-pane=keys] td:last-child { text-align:right; width:1% }
+  [data-pane=keys] td:last-child button { display:block; width:100%; margin:0 0 6px; white-space:nowrap }
+  td.l { white-space:normal; min-width:160px } .mono { font-family:ui-monospace,Menlo,monospace; font-size:13px }
+  dl.kv { display:grid; grid-template-columns:max-content 1fr; gap:10px 24px; margin:0 } dl.kv dt { color:var(--muted) } dl.kv dd { margin:0 }
+  #sLatest td:nth-child(2), [data-pane=sales] .card:last-of-type th:nth-child(2) { text-align:left }
+  @media (max-width:860px) {
+    .shell { grid-template-columns:1fr } .side { position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto; padding:10px }
+    .brand { border:0; margin:0; padding:0 8px 0 0 } .brand span, .group, .side .foot { display:none } #tabs { flex-direction:row } #tabs button { white-space:nowrap; width:auto }
+    .row2, .row3 { grid-template-columns:1fr } }
 </style>
 </head>
 <body>
-<main>
-  <header class="top"><h1>Showcaller Admin</h1><span class="note" id="who"></span></header>
-
-  <p class="err" id="err" hidden></p>
-  <section id="out" hidden>
-    <nav class="tabs" id="tabs"><button data-t="sales" class="on">Sales</button><button data-t="installs">Installs</button><button data-t="downloads">Downloads</button><span class="sep"></span><button data-t="make">Make a key</button><button data-t="keys">Keys</button><button data-t="check">Check a key</button></nav>
+<div class="shell" id="out" hidden>
+  <aside class="side">
+    <div class="brand"><div class="tile3d"><svg width="22" height="22" viewBox="0 0 48 48"><path d="M17 14l16 10-16 10z" fill="#111"/></svg></div><div><b>Showcaller Admin</b><span>showcallerstudio.com</span></div></div>
+    <nav id="tabs">
+      <div class="group">Money</div>
+      <button data-t="sales" class="on"><i class="ico" style="--c:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></i>Sales</button>
+      <div class="group">Computers</div>
+      <button data-t="installs"><i class="ico" style="--c:#0ea5e9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i>Installs</button>
+      <button data-t="downloads"><i class="ico" style="--c:#8b5cf6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i>Downloads</button>
+      <div class="group">Licenses</div>
+      <button data-t="make"><i class="ico" style="--c:#ffb224"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></i>Make a key</button>
+      <button data-t="keys"><i class="ico" style="--c:#f97316"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></i>Keys</button>
+      <button data-t="check"><i class="ico" style="--c:#ef4444"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Check a key</button>
+    </nav>
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="who">Signed in</span></div>
+  </aside>
+  <main class="main">
 
     <div data-pane="sales">
-      <p class="note" id="salesNote"></p>
+      <header class="ph"><div><h1>Sales</h1><p id="salesNote"></p></div></header>
       <div class="tiles">
+        <div class="tile hero"><b id="sRev30">–</b><span>Taken, last 30 days</span></div>
         <div class="tile"><b id="s30">–</b><span>Sales, last 30 days</span></div>
-        <div class="tile"><b id="sRev30">–</b><span>Taken, last 30 days</span></div>
-        <div class="tile"><b id="sAll">–</b><span id="sAllL">Sales, all time</span></div>
         <div class="tile"><b id="sRevAll">–</b><span>Taken, all time</span></div>
+        <div class="tile"><b id="sAll">–</b><span id="sAllL">Sales, all time</span></div>
         <div class="tile"><b id="sPromo">–</b><span id="sPromoL">Founding code used</span></div>
         <div class="tile"><b id="sRefund">–</b><span>Refunded</span></div>
       </div>
-      <h2>Taken by month</h2>
-      <div class="bars tall" id="sMonths"></div><div class="axis" id="sMonthsAxis"></div>
-      <h2>By product</h2>
-      <div class="wrap"><table><thead><tr><th>Product</th><th>Sales</th><th>Computers</th><th>Renewals</th><th>Taken</th></tr></thead><tbody id="sProducts"></tbody></table></div>
-      <h2>Latest sales</h2>
-      <div class="wrap"><table><thead><tr><th>Day</th><th>What</th><th>Computers</th><th>Country</th><th>Founding</th><th>Paid</th></tr></thead><tbody id="sLatest"></tbody></table></div>
-      <p class="note" id="at"></p>
+      <section class="card"><h2>Taken by month</h2><div class="bars tall" id="sMonths"></div><div class="axis" id="sMonthsAxis"></div></section>
+      <section class="card"><h2>By product</h2><div class="wrap"><table><thead><tr><th>Product</th><th>Sales</th><th>Computers</th><th>Renewals</th><th>Taken</th></tr></thead><tbody id="sProducts"></tbody></table></div></section>
+      <section class="card"><h2>Latest sales</h2><div class="wrap"><table><thead><tr><th>Day</th><th>What</th><th>Computers</th><th>Country</th><th>Founding</th><th>Paid</th></tr></thead><tbody id="sLatest"></tbody></table></div></section>
+      <p class="note" id="at" style="margin-top:14px"></p>
     </div>
 
     <div data-pane="installs" hidden>
-      <p class="note">Computers whose Showcaller Hub reports its apps (people can switch this off in the Hub). Counts only.</p>
+      <header class="ph"><div><h1>Installs</h1><p>Computers whose Showcaller Hub reports its apps. People can switch this off in the Hub. Counts only.</p></div></header>
       <div class="tiles">
-        <div class="tile"><b id="iTotal">–</b><span>Computers with the Hub</span></div>
+        <div class="tile hero"><b id="iTotal">–</b><span>Computers with the Hub</span></div>
         <div class="tile"><b id="iA7">–</b><span>Used in the last 7 days</span></div>
         <div class="tile"><b id="iA30">–</b><span>Used in the last 30 days</span></div>
         <div class="tile"><b id="iN30">–</b><span>New in the last 30 days</span></div>
         <div class="tile"><b id="iLic">–</b><span>With a license key</span></div>
       </div>
-      <h2>New computers, last 90 days</h2>
-      <div class="bars" id="iNew"></div><div class="axis"><span>90 days ago</span><span>today</span></div>
-      <h2>Apps installed</h2>
-      <p class="note">“On newest” is how many of those computers have the newest published version. Click an app for every version.</p>
-      <div class="wrap"><table><thead><tr><th>App</th><th>Computers</th><th>Used in 30 days</th><th>Newest</th><th>On newest</th></tr></thead><tbody id="iApps"></tbody></table></div>
+      <section class="card"><h2>New computers, last 90 days</h2><div class="bars" id="iNew"></div><div class="axis"><span>90 days ago</span><span>today</span></div></section>
+      <section class="card"><h2>Apps installed</h2><p class="note">“On newest” is how many of those computers have the newest published version. Click an app for every version.</p>
+        <div class="wrap"><table><thead><tr><th>App</th><th>Computers</th><th>Used in 30 days</th><th>Newest</th><th>On newest</th></tr></thead><tbody id="iApps"></tbody></table></div></section>
       <div class="cols2">
-        <div><h2>Country</h2><div class="wrap"><table><tbody id="iCountries"></tbody></table></div></div>
-        <div><h2>Computer</h2><div class="wrap"><table><tbody id="iPlatforms"></tbody></table></div><h2>Hub version</h2><div class="wrap"><table><tbody id="iHub"></tbody></table></div></div>
+        <section class="card"><h2>Country</h2><div class="wrap"><table><tbody id="iCountries"></tbody></table></div></section>
+        <section class="card"><h2>Computer</h2><div class="wrap"><table><tbody id="iPlatforms"></tbody></table></div></section>
+        <section class="card"><h2>Hub version</h2><div class="wrap"><table><tbody id="iHub"></tbody></table></div></section>
       </div>
     </div>
 
     <div data-pane="downloads" hidden>
-      <div class="range" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button><button class="quiet" id="csv">Download CSV</button></div>
+      <header class="ph"><div><h1>Downloads</h1><p>Download buttons pressed on showcallerstudio.com, bots left out.</p></div>
+        <div class="range" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button><button class="quiet" id="csv">CSV ↓</button></div></header>
       <div class="tiles">
-        <div class="tile"><b id="dN">0</b><span id="dNL">Website download clicks</span></div>
+        <div class="tile hero"><b id="dN">0</b><span id="dNL">Website download clicks</span></div>
         <div class="tile"><b id="dPrev">–</b><span id="dPrevL">Change from the period before</span></div>
         <div class="tile"><b id="dMac">0</b><span>Mac</span></div>
         <div class="tile"><b id="dWin">0</b><span>Windows</span></div>
         <div class="tile"><b id="tgh">0</b><span>GitHub downloads, all versions</span></div>
       </div>
-      <h2 id="dChartH">Website download clicks</h2>
-      <div class="bars stack" id="bars"></div>
-      <div class="axis"><span id="a0"></span><span class="key"><i class="mac"></i>Mac <i class="win"></i>Windows</span><span id="a1"></span></div>
-      <h2>By app</h2>
-      <p class="note">Website clicks are people pressing a download button on showcallerstudio.com (bots left out), in the chosen period.
-        GitHub downloads count every download of each file, all time, including installs and updates through the Hub and your own tests. Click an app to see each version.</p>
-      <div class="wrap"><table>
-        <thead><tr><th>App</th><th>Website clicks</th><th>Mac</th><th>Windows</th><th>GitHub total</th><th>Newest version</th><th>Its downloads</th></tr></thead>
-        <tbody id="apps"></tbody>
-      </table></div>
+      <section class="card"><h2 id="dChartH">Clicks per day</h2><div class="bars stack" id="bars"></div>
+        <div class="axis"><span id="a0"></span><span class="key"><i class="mac"></i>Mac <i class="win"></i>Windows</span><span id="a1"></span></div></section>
+      <section class="card"><h2>By app</h2><p class="note">GitHub totals are all time and include Hub installs, updates and your own tests. Click an app to see each version.</p>
+        <div class="wrap"><table><thead><tr><th>App</th><th>Website clicks</th><th>Mac</th><th>Windows</th><th>GitHub total</th><th>Newest version</th><th>Its downloads</th></tr></thead><tbody id="apps"></tbody></table></div></section>
       <div class="cols2">
-        <div><h2>Country</h2><p class="note">Counted from December 8, 2026.</p><div class="wrap"><table><tbody id="dCountries"></tbody></table></div></div>
-        <div><h2>Clicked from</h2><p class="note">The page on this site, another website, or direct (a link in an email or app).</p><div class="wrap"><table><tbody id="dRefs"></tbody></table></div></div>
+        <section class="card"><h2>Country</h2><p class="note">Counted from December 8, 2026.</p><div class="wrap"><table><tbody id="dCountries"></tbody></table></div></section>
+        <section class="card"><h2>Clicked from</h2><p class="note">A page on this site, another website, or direct (a link in an email or app).</p><div class="wrap"><table><tbody id="dRefs"></tbody></table></div></section>
       </div>
     </div>
 
     <div data-pane="make" hidden>
-      <p class="note">Signed with the website's key, which every app already trusts. The key works the moment you copy it or email it.</p>
+      <header class="ph"><div><h1>Make a key</h1><p>Signed with the website's key, which every app already trusts. It works the moment you copy or email it.</p></div></header>
+      <section class="card">
       <form id="mk" class="mk">
-        <label><span>Licensed to</span><input name="to" maxlength="60" required placeholder="Company or person, as it shows in the app"></label>
-        <label><span>Email <span class="zero">(optional)</span></span><input name="email" type="email" placeholder="Where to send the key"></label>
-        <fieldset><legend>Unlocks</legend><div class="checks" id="mkP"></div></fieldset>
-        <fieldset><legend>Add-ons</legend><div class="checks" id="mkF"></div></fieldset>
+        <div class="row2">
+          <label><span>Licensed to</span><input name="to" maxlength="60" required placeholder="Company or person, as it shows in the app"></label>
+          <label><span>Email <span class="zero">(optional)</span></span><input name="email" type="email" placeholder="Where to send the key"></label>
+        </div>
+        <label><span>Unlocks</span></label><div class="chips" id="mkP" style="margin-top:-8px"></div>
+        <label><span>Add-ons</span></label><div class="chips" id="mkF" style="margin-top:-8px"></div>
         <div class="row3">
           <label><span>Computers</span><input name="seats" type="number" min="1" max="500" value="1"></label>
           <label><span>Ends <span class="zero">(empty = never)</span></span><input name="exp" type="date"></label>
           <label><span>Updates until <span class="zero">(one-time keys)</span></span><input name="upd" type="date"></label>
         </div>
-        <div class="quick" id="mkQuick"><span class="zero">Ends:</span><button type="button" data-q="never">Never</button><button type="button" data-q="7">1 week</button><button type="button" data-q="30">1 month</button><button type="button" data-q="365">1 year</button><button type="button" data-q="trial">30-day trial</button></div>
-        <label><span>Client code <span class="zero">(optional: the same code on a newer key makes it replace the older one in the apps)</span></span><input name="client" maxlength="40" placeholder="e.g. stripe:cus_… or gmh-acme"></label>
-        <label><span>Note <span class="zero">(only here)</span></span><input name="note" maxlength="300" placeholder="Why, invoice number, …"></label>
-        <label class="inline"><input name="send" type="checkbox" checked> Email the key to them now</label>
-        <div><button id="mkGo">Make the key</button></div>
-        <p class="err" id="mkErr" hidden></p>
+        <div class="quick" id="mkQuick"><span class="zero">Quick:</span><button type="button" data-q="never">Never ends</button><button type="button" data-q="7">1 week</button><button type="button" data-q="30">1 month</button><button type="button" data-q="365">1 year</button><button type="button" data-q="trial">30-day trial</button></div>
+        <div class="row2">
+          <label><span>Client code <span class="zero">(optional)</span></span><input name="client" maxlength="40" placeholder="Same code on a newer key replaces the older one"></label>
+          <label><span>Note <span class="zero">(only here)</span></span><input name="note" maxlength="300" placeholder="Why, invoice number, …"></label>
+        </div>
+        <div class="formfoot"><button id="mkGo">Make the key</button><label class="inline"><input name="send" type="checkbox" checked> Email it to them now</label><p class="err" id="mkErr" hidden></p></div>
       </form>
-      <div class="made" id="mkOut" hidden>
+      </section>
+      <section class="card made" id="mkOut" hidden>
         <h2 id="mkTitle"></h2>
         <textarea id="mkKey" readonly rows="4"></textarea>
         <div class="btns"><button id="mkCopy" type="button">Copy key</button><button class="ghost" id="mkAgain" type="button">Make another</button></div>
-      </div>
+      </section>
     </div>
 
     <div data-pane="keys" hidden>
-      <input id="kFind" class="find" placeholder="Search by name, email or key id">
-      <h2>Made here</h2>
-      <div class="wrap"><table><thead><tr><th>Made</th><th>Key</th><th>Licensed to</th><th>Unlocks</th><th>Computers</th><th>Ends</th><th></th></tr></thead><tbody id="kMade"></tbody></table></div>
-      <h2>Sold on the web store</h2>
-      <div class="wrap"><table><thead><tr><th>Paid</th><th>Key</th><th>Licensed to</th><th>What</th><th>Ends</th><th>Paid</th><th></th></tr></thead><tbody id="kSold"></tbody></table></div>
-      <p class="note">To cancel a key, use Cancel key in the Admin on your Mac: the apps only trust a cancel list signed there. Cancelled keys show as <span class="pill bad">Cancelled</span>.</p>
+      <header class="ph"><div><h1>Keys</h1><p>Keys made here and keys sold on the web store. To cancel one, use Cancel key in the Admin on your Mac.</p></div><input id="kFind" class="find" placeholder="Search name, email or key id"></header>
+      <section class="card"><h2>Made here</h2><div class="wrap"><table><thead><tr><th>Made</th><th>Key</th><th>Licensed to</th><th>Unlocks</th><th>Computers</th><th>Ends</th><th></th></tr></thead><tbody id="kMade"></tbody></table></div></section>
+      <section class="card"><h2>Sold on the web store</h2><div class="wrap"><table><thead><tr><th>Paid</th><th>Key</th><th>Licensed to</th><th>What</th><th>Ends</th><th>Paid</th><th></th></tr></thead><tbody id="kSold"></tbody></table></div></section>
     </div>
 
     <div data-pane="check" hidden>
-      <p class="note">Paste a key to see what it unlocks, who it's for, when it ends, who signed it and whether it was cancelled.</p>
-      <textarea id="ckKey" rows="4" placeholder="UPS2-…"></textarea>
-      <div class="btns"><button id="ckGo" type="button">Check</button></div>
+      <header class="ph"><div><h1>Check a key</h1><p>Paste a key to see what it unlocks, who it's for, when it ends, who signed it and whether it was cancelled.</p></div></header>
+      <section class="card"><textarea id="ckKey" rows="4" placeholder="UPS2-…"></textarea><div class="btns"><button id="ckGo" type="button">Check</button></div></section>
       <div id="ckOut"></div>
     </div>
-  </section>
-</main>
+  </main>
+</div>
+<p class="err" id="err" hidden style="padding:40px"></p>
 <script>
 const NAMES = { hub:'Hub', studio:'Screens', multiview:'Multiview', switcher:'Switcher', timer:'Timer', testkit:'Test Kit', meters:'Meters', replay:'Replay', iso:'ISO',
   playback:'Playback', graphics:'Graphics', stream:'Stream', paint:'Paint', link:'Link', ndiwebcam:'Webcam', sessions:'Sessions', intercom:'Helios Remote',
@@ -219,7 +240,7 @@ const api = async (path, body) => {
 };
 async function load() {
   try { ME = await api('/me'); } catch (e) { $('err').textContent = e.message; $('err').hidden = false; return; }
-  $('who').textContent = `Signed in as ${ME.email}`;
+  $('who').textContent = ME.email;
   $('out').hidden = false;
   $('mkP').innerHTML = Object.entries(ME.products).map(([k, v]) => `<label><input type="checkbox" name="p" value="${esc(k)}">${esc(v)}</label>`).join('');
   $('mkF').innerHTML = Object.entries(ME.addons).map(([k, v]) => `<label><input type="checkbox" name="f" value="${esc(k)}">${esc(v)}</label>`).join('');
@@ -293,10 +314,10 @@ $('ckGo').addEventListener('click', async () => {
     const p = r.payload, verdict = !r.signedBy ? '<span class="pill bad">Not a real key: the signature doesn’t match</span>'
       : r.cancelled ? `<span class="pill bad">Cancelled from ${esc(r.cancelled.from || 'the start')}</span>` : r.expired ? '<span class="pill">Ended</span>' : '<span class="pill ok">Works</span>';
     const row = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
-    $('ckOut').innerHTML = `<dl class="kv">${row('Status', verdict)}${row('Key id', `<span class="mono">${esc(p.id || '')}</span>`)}${row('Licensed to', esc(p.to || ''))}`
+    $('ckOut').innerHTML = `<section class="card"><dl class="kv">${row('Status', verdict)}${row('Key id', `<span class="mono">${esc(p.id || '')}</span>`)}${row('Licensed to', esc(p.to || ''))}`
       + row('Unlocks', esc((p.p || ['studio']).map((x) => (ME.products[x] || x).replace(/ \(.*\)$/, '')).concat((p.f || []).map((x) => ME.addons[x] || x)).join(', ')))
       + row('Computers', esc(p.seats || 1)) + row('Ends', esc(p.exp || 'never')) + row('Updates until', esc(p.upd || '')) + row('Made', esc(p.iat || ''))
-      + row('Client code', esc(p.c || '')) + row('Signed by', esc(r.signedBy || 'nobody we know')) + row('Made in', esc({ web: 'Web store', admin: 'Web Admin' }[p.src] || 'Admin app (Mac)')) + '</dl>';
+      + row('Client code', esc(p.c || '')) + row('Signed by', esc(r.signedBy || 'nobody we know')) + row('Made in', esc({ web: 'Web store', admin: 'Web Admin' }[p.src] || 'Admin app (Mac)')) + '</dl></section>';
   } catch (e) { $('ckOut').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 });
 
