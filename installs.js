@@ -9,9 +9,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { json } from './contact.js';
 import { hitStore } from './stats.js';
+import { adminSigned } from './admin-auth.js';
+import { adminKeyStore } from './admin.js';
 
-// The Admin app's public key (the one that signs license keys; the same as in sc-license.js)
-const ADMIN_KEY = 'MCowBQYDK2VwAyEAvpyichJqpB8vsa2+8x/TeadG602NYx/7RV4XjNVv5hA=';
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const MAX = 20000; // computers kept; new ones are turned away past this (old ones can still report)
@@ -34,17 +34,6 @@ export async function hubReport(request, env) {
   };
   const r = await store(env).fetch('https://installs/report', { method: 'POST', body: JSON.stringify(rec) });
   return json(await r.json(), r.status);
-}
-
-const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const b64url = (s) => b64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (String(s).length % 4)) % 4));
-async function adminSigned(request) {
-  const t = Number(request.headers.get('x-admin-time')), sig = request.headers.get('x-admin-sig') || '';
-  if (!t || Math.abs(Date.now() - t) > 5 * 60e3 || !/^[A-Za-z0-9_-]{80,100}$/.test(sig)) return false;
-  try {
-    const key = await crypto.subtle.importKey('spki', b64(ADMIN_KEY), { name: 'Ed25519' }, false, ['verify']);
-    return await crypto.subtle.verify('Ed25519', key, b64url(sig), new TextEncoder().encode(`showcaller-installs:${t}`));
-  } catch { return false; }
 }
 
 export async function hubInstalls(request, env) {
@@ -73,7 +62,7 @@ export class HubInstalls extends DurableObject {
       return Response.json({ installs: [...all.values()].sort((a, b) => (a.last < b.last ? 1 : -1)) });
     }
     // The website's download counts (stats.js), kept here too so no new storage is needed
-    const hit = await hitStore(this.ctx.storage, request, url.pathname);
+    const hit = (await hitStore(this.ctx.storage, request, url.pathname)) || (await adminKeyStore(this.ctx.storage, request, url.pathname));
     if (hit) return hit;
     return new Response('Not found', { status: 404 });
   }
