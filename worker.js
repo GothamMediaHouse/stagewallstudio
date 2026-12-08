@@ -8,7 +8,7 @@
 // private download numbers page (stats.js, public/stats/).
 import { contact, json } from './contact.js';
 import { feedback } from './feedback.js';
-import { checkout, webhook, orderStatus, storeOpen } from './store.js';
+import { checkout, webhook, orderStatus, storeOpen, prices } from './store.js';
 import { gmhInquiry } from './gmh-inquiry.js';
 import { multiviewDownload, multiviewLatest } from './multiview.js';
 import { toolNotify, timerLatest, testkitLatest } from './tools.js';
@@ -32,6 +32,7 @@ const ROUTES = {
   '/api/stripe-webhook': ['POST', webhook],
   '/api/order': ['GET', orderStatus],
   '/api/store': ['GET', storeOpen],
+  '/api/prices': ['GET', prices],
   '/api/multiview': ['POST', multiviewDownload],
   '/api/multiview/latest': ['GET', latestWithUpdate('multiview', multiviewLatest)],
   '/api/notify': ['POST', toolNotify],

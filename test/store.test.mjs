@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import { order, keyTerms, fulfilInvoice, webhook, checkout, storeLive, stripeSignatureOk } from '../store.js';
+import { order, keyTerms, fulfilInvoice, webhook, checkout, storeLive, stripeSignatureOk, prices } from '../store.js';
 import { CATALOG, lookupKey, itemFromLookup } from '../catalog.js';
 
 const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -25,7 +25,7 @@ function fakeStripe(db) {
       return ok(inv);
     }
     if ((r = p.match(/^\/prices\/([^/]+)$/))) return ok(db.prices[r[1]]);
-    if (p === '/prices') return ok({ data: Object.values(db.prices).filter((x) => x.lookup_key === u.searchParams.get('lookup_keys[]')) });
+    if (p === '/prices') { const lk = [...u.searchParams].filter(([k]) => k.startsWith('lookup_keys[')).map(([, v]) => v); return ok({ data: Object.values(db.prices).filter((x) => lk.includes(x.lookup_key)) }); }
     if ((r = p.match(/^\/payment_intents\/([^/]+)$/))) { const pi = (db.pis[r[1]] ||= { id: r[1], metadata: {} }); for (const [k, v] of body) pi.metadata[k.slice(9, -1)] = v; return ok(pi); }
     if (p === '/checkout/sessions' && m === 'GET') return ok({ data: db.sessions || [] });
     if (p === '/checkout/sessions' && m === 'POST') return ok({ id: 'cs_test_1', url: 'https://checkout.stripe.com/x' });
@@ -116,4 +116,16 @@ test('webhook checks the signature', async () => {
   assert.equal(bad.status, 400);
   const good = await webhook(new Request('https://x', { method: 'POST', body: raw, headers: { 'Stripe-Signature': `t=${t},v1=${sig}` } }), env);
   assert.equal(good.status, 200);
+});
+
+test('Buy page list: items on sale only, amounts from Stripe, catalog amounts as fallback; unsold items refuse checkout', async () => {
+  const calls = fakeStripe({ prices: { price_switcher: { ...price('switcher'), unit_amount: 29900, currency: 'usd' } } });
+  const j = await (await prices(new Request('https://x/api/prices'), { ...env, STRIPE_SECRET_KEY: 'sk_test_list' })).json();
+  assert.equal(j.open, true);
+  assert.equal(j.items.find((x) => x.item === 'switcher').usd, 299);
+  assert.equal(j.items.find((x) => x.item === 'suite').usd, CATALOG.suite.usd);
+  assert.ok(!j.items.some((x) => x.item === 'playback'));
+  assert.equal(calls.filter((c) => c.path === '/v1/prices').length, Math.ceil(Object.keys(CATALOG).length / 10));
+  const r = await checkout(new Request('https://x/api/checkout', { method: 'POST', body: JSON.stringify({ item: 'playback' }) }), env);
+  assert.equal(r.status, 400);
 });

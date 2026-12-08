@@ -6,12 +6,15 @@
 //                             (Invoicing: churches and schools that pay by invoice), so all three send keys the same way.
 //   GET  /api/order?s=…       the thank-you page asks for the key here
 //   GET  /api/store           whether buying online is open (the Buy button stays hidden until it is)
+//   GET  /api/prices          what the Buy page (public/buy/) lists: catalog items on sale with their prices from Stripe
 // Settings (Cloudflare → Workers & Pages → stagewallstudio → Settings → Variables and secrets):
 //   STRIPE_SECRET_KEY      (secret)  sk_live_… of the Showcaller Studio Stripe account (or sk_test_… to try it out)
 //   STRIPE_WEBHOOK_SECRET  (secret)  whsec_… from the webhook endpoint for /api/stripe-webhook
 //   LICENSE_SIGNING_KEY    (secret)  the line in web-store-key-for-cloudflare.txt in the private Admin folder
 //   STORE_OPEN             (text)    "yes" opens buying with a live key. Until then only a test key (sk_test_…) can check out.
 //   PORTAL_URL             (text)    optional: the Stripe customer portal login link, put in yearly buyers' emails
+//   FOUNDING_CODE, FOUNDING_PERCENT, FOUNDING_UNTIL (text)  optional: the launch promotion code made in Stripe, its % off
+//                                    and an end date in words; the Buy page shows the code and the price with it
 //   RESEND_API_KEY, CONTACT_TO, CONTACT_FROM: the same ones the demo form uses
 // Webhook events to send (Stripe → Developers → Webhooks → the /api/stripe-webhook endpoint):
 //   invoice.paid, invoice.payment_failed, customer.subscription.created, customer.subscription.updated,
@@ -77,6 +80,7 @@ export async function checkout(request, env) {
   let d; try { d = await request.json(); } catch { return json({ error: 'That request couldn’t be read.' }, 400); }
   const o = order(d);
   if (o.error) return json({ error: o.error }, 400);
+  if (o.sell === false) return json({ error: 'That one isn’t on sale online yet. Book a demo and we’ll sort it out.' }, 400);
   const meta = { item: o.item, ...(o.start ? { start: o.start } : {}) };
   const yearly = o.kind === 'yearly';
   try {
@@ -96,7 +100,7 @@ export async function checkout(request, env) {
       billing_address_collection: 'auto',
       allow_promotion_codes: 'true',         // launch and church/school discounts are promotion codes in Stripe
       success_url: `${SITE}/thanks.html?s={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE}/#pricing`,
+      cancel_url: `${SITE}/buy/`,
     };
     for (const [k, v] of Object.entries(meta)) p[`metadata[${k}]`] = v;
     if (yearly) {
@@ -212,6 +216,8 @@ export async function fulfilInvoice(env, invoice) {
   const email = inv.customer_email || cs?.customer_details?.email || '';
   const to = clean(named || inv.customer_name || cs?.customer_details?.name || email || 'Showcaller customer', 60);
   const terms = keyTerms(lines, { start: meta.start });
+  // A sandbox (test card) purchase still sends a real signed key, so it only runs 3 days: a test payment never buys a license
+  if (inv.livemode === false) { const t3 = ymd(Date.now() + 3 * DAY); if (!terms.exp || terms.exp > t3) terms.exp = t3; }
   const { payload, key } = await makeKey(env, { to, c: inv.customer ? `stripe:${idOf(inv.customer)}` : null, ...terms });
   // Kept on the invoice (and its payment): the thank-you page reads it, the Admin app imports it, and it's never made twice
   const md = { 'metadata[license_key]': key, 'metadata[license_id]': payload.id, 'metadata[licensee]': to, 'metadata[exp]': terms.exp || 'never' };
@@ -311,3 +317,33 @@ export async function orderStatus(request, env) {
 }
 
 export const storeOpen = (request, env) => json({ open: storeLive(env) });
+
+// The Buy page's list. Amounts come from Stripe (so a price changed there shows here without a deploy), kept 5 minutes;
+// without a key, or if Stripe can't be reached, the catalog's own amounts are shown instead.
+let priceCache = { at: 0, key: '', amounts: null };
+async function stripeAmounts(env) {
+  if (!env.STRIPE_SECRET_KEY) return {};
+  if (priceCache.amounts && priceCache.key === env.STRIPE_SECRET_KEY && Date.now() - priceCache.at < 300e3) return priceCache.amounts;
+  const items = Object.keys(CATALOG), amounts = {};
+  for (let i = 0; i < items.length; i += 10) { // Stripe takes at most 10 lookup keys a call
+    const p = { active: 'true', limit: '100' };
+    items.slice(i, i + 10).forEach((it, j) => { p[`lookup_keys[${j}]`] = lookupKey(it); });
+    const l = await stripe(env, 'GET', '/prices', p);
+    for (const pr of l.data || []) {
+      const it = itemFromLookup(pr.lookup_key);
+      if (it && pr.unit_amount != null) amounts[it] = { usd: pr.unit_amount / 100, currency: pr.currency };
+    }
+  }
+  priceCache = { at: Date.now(), key: env.STRIPE_SECRET_KEY, amounts };
+  return amounts;
+}
+export async function prices(request, env) {
+  let amounts = {};
+  try { amounts = await stripeAmounts(env); } catch (e) { console.log('prices', e.message); }
+  const items = Object.entries(CATALOG).filter(([, c]) => c.sell !== false)
+    .map(([item, c]) => ({ item, name: c.name, kind: c.kind, days: c.days || null, usd: amounts[item]?.usd ?? c.usd, currency: amounts[item]?.currency || 'usd', p: c.p, f: c.f || [] }));
+  // Founding (launch) prices: a promotion code in Stripe that buyers type at checkout; the Buy page shows it and the price with it
+  const off = Number(env.FOUNDING_PERCENT);
+  const promo = env.FOUNDING_CODE && off > 0 && off < 100 ? { code: clean(env.FOUNDING_CODE, 40), off, until: clean(env.FOUNDING_UNTIL, 40) || null } : null;
+  return json({ open: storeLive(env), test: String(env.STRIPE_SECRET_KEY || '').startsWith('sk_test_'), items, promo });
+}

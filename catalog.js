@@ -6,6 +6,7 @@
 // kind:  license  one-time payment, the key never ends, one year of updates included (`upd` in the key)
 //        yearly   Stripe Billing subscription, renews every year; each paid year sends a new key ending with that year
 //        rental   one-time payment for a key that ends `days` after the first show day
+// sell:  false keeps an item off the Buy page and out of checkout (still made in Stripe, so it can open later; flip it here to sell it)
 // p:     what the key unlocks, the same product names sc-license.js and every app check (covers(k, 'switcher') …).
 //        A Screens key (studio) also unlocks Timer Pro and Multiview Pro.
 export const TAX_LICENSE = 'txcd_10202003'; // Downloadable Software - Business Use (Stripe product tax code)
@@ -24,9 +25,9 @@ export const CATALOG = {
   'switcher-compact':    { kind: 'license', usd: 199, name: 'Showcaller Switcher Compact', p: ['switcher-compact'] },
   'replay':              { kind: 'license', usd: 399, name: 'Showcaller Replay', p: ['replay'] },
   'iso':                 { kind: 'license', usd: 199, name: 'Showcaller ISO', p: ['iso'] },
-  'playback':            { kind: 'license', usd: 149, name: 'Showcaller Playback', p: ['playback'] },
-  'graphics':            { kind: 'license', usd: 199, name: 'Showcaller Graphics', p: ['graphics'] },
-  'stream':              { kind: 'license', usd: 99, name: 'Showcaller Stream', p: ['stream'] },
+  'playback':            { kind: 'license', usd: 149, name: 'Showcaller Playback', p: ['playback'], sell: false },
+  'graphics':            { kind: 'license', usd: 199, name: 'Showcaller Graphics', p: ['graphics'], sell: false },
+  'stream':              { kind: 'license', usd: 99, name: 'Showcaller Stream', p: ['stream'], sell: false },
   // Timer Pro and Multiview Pro: from the next Timer and Multiview releases, those apps accept 'timer-pro' / 'multiview-pro' as well as a Screens key
   'suite':               { kind: 'license', usd: 1190, name: 'Showcaller Production Suite', p: ['switcher', 'replay', 'iso', 'playback', 'graphics', 'stream', 'timer-pro', 'multiview-pro'] },
 };
