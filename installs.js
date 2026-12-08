@@ -10,6 +10,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { json } from './contact.js';
 import { hitStore } from './stats.js';
 import { adminSigned } from './admin-auth.js';
+import { adminKeyStore } from './admin.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -61,7 +62,7 @@ export class HubInstalls extends DurableObject {
       return Response.json({ installs: [...all.values()].sort((a, b) => (a.last < b.last ? 1 : -1)) });
     }
     // The website's download counts (stats.js), kept here too so no new storage is needed
-    const hit = await hitStore(this.ctx.storage, request, url.pathname);
+    const hit = (await hitStore(this.ctx.storage, request, url.pathname)) || (await adminKeyStore(this.ctx.storage, request, url.pathname));
     if (hit) return hit;
     return new Response('Not found', { status: 404 });
   }

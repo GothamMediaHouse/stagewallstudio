@@ -4,15 +4,14 @@
 //                   Hub's install reports). Also counted, as plain totals: the visitor's country (Cloudflare's two
 //                   letters) and where the click came from (the site page, another site's name, or "direct").
 //                   Bots and link previews aren't counted; nothing that identifies a visitor is kept.
-//   GET /api/stats  { site: { <day>: { <app>: { <platform>: n } } }, countries: { <day>: { <app>: { <cc>: n } } },
+//   GET /api/stats  (the Mac Admin app, signed) and /admin/api/stats (the web Admin, admin.js):
+//                   { site: { <day>: { <app>: { <platform>: n } } }, countries: { <day>: { <app>: { <cc>: n } } },
 //                     refs: { <day>: { <app>: { <from>: n } } }, github: [ { app, version, date, files } ],
 //                     installs: counts only from the Hub reports (installs.js; no client names or key ids),
 //                     sales: web store totals from Stripe (paid invoices with a license key; no buyer names) }
 //                   GitHub's own download_count for every release file, which also counts the Hub's installs and
 //                   updates (the Hub downloads from GitHub directly) and Gotham's own tests.
-//                   Needs the STATS_KEY secret (Cloudflare → Workers → stagewallstudio → Settings → Variables and
-//                   Secrets), sent as "Authorization: Bearer <key>". Without STATS_KEY the page stays closed.
-// The page is public/stats/index.html: it asks for the key once and keeps it in that browser.
+// Shown on the Stats tab of the web Admin (public/admin/); /stats/ sends people there.
 import { json } from './contact.js';
 import { adminSigned } from './admin-auth.js';
 
@@ -40,22 +39,10 @@ export function countDownload(request, env, ctx, app, platform) {
   if (ctx?.waitUntil) ctx.waitUntil(p);
 }
 
-// Constant-time compare, so the key can't be guessed a letter at a time
-function same(a, b) {
-  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
-  let d = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
-  return d === 0;
-}
-
-export async function stats(request, env) {
-  // The Admin app signs with its key (X-Admin-Time + X-Admin-Sig over "showcaller-stats:<time>"); the web page sends STATS_KEY
-  if (!(request.headers.get('x-admin-sig') && (await adminSigned(request, 'showcaller-stats')))) {
-    const key = String(env.STATS_KEY || '');
-    if (key.length < 12) return json({ error: 'The stats page isn’t switched on: set the STATS_KEY secret in Cloudflare.' }, 503);
-    const got = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    if (!same(got, key)) return json({ error: 'That key isn’t right.' }, 403);
-  }
+export async function stats(request, env, { trusted = false } = {}) {
+  // The web Admin (admin.js, behind Cloudflare Access) calls this as trusted; the Mac Admin app signs with its key
+  // (X-Admin-Time + X-Admin-Sig over "showcaller-stats:<time>")
+  if (!trusted && !(await adminSigned(request, 'showcaller-stats'))) return json({ error: 'Not allowed' }, 403);
   const [hits, github, installs, sales] = await Promise.all([
     store(env).fetch('https://installs/hits').then((r) => r.json()).catch(() => ({})),
     githubCounts(env),

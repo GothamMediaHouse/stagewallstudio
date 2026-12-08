@@ -132,20 +132,20 @@ export async function stripeSignatureOk(raw, header, secret, now = Date.now()) {
 // p: the apps it unlocks; c: the client, so a newer key (a renewal, or an added app) replaces the older one in the apps;
 // exp: the day it stops (none for a one-time license); upd: updates included until this day.
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export async function makeKey(env, { to, c, seats, exp, upd, p, addons = [] }) {
+export async function makeKey(env, { to, c, seats, exp, upd, p, addons = [], src = 'web' }) {
   const der = Uint8Array.from(atob(String(env.LICENSE_SIGNING_KEY).trim()), (ch) => ch.charCodeAt(0));
   let k;
   try { k = await crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, false, ['sign']); }
   catch { k = await crypto.subtle.importKey('pkcs8', der, { name: 'NODE-ED25519', namedCurve: 'NODE-ED25519' }, false, ['sign']); }
   const id = 'WEB-' + hex(crypto.getRandomValues(new Uint8Array(4))).toUpperCase();
   const payload = { v: 1, id, to, ...(c ? { c } : {}), seats, ...(exp ? { exp } : {}), ...(upd ? { upd } : {}), ...(p?.length ? { p } : {}),
-    ...(addons.length ? { f: addons } : {}), iat: ymd(Date.now()), src: 'web' };
+    ...(addons.length ? { f: addons } : {}), iat: ymd(Date.now()), src };
   const body = new TextEncoder().encode(JSON.stringify(payload));
   const sig = await crypto.subtle.sign(k.algorithm.name === 'Ed25519' ? 'Ed25519' : { name: 'NODE-ED25519' }, k, body);
   return { payload, key: `UPS2-${b64url(body)}.${b64url(sig)}` };
 }
 
-async function sendMail(env, msg) {
+export async function sendMail(env, msg) {
   if (!env.RESEND_API_KEY) return false;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
