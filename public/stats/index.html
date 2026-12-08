@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Download stats · Showcaller Studio</title>
+<title>Stats · Showcaller Studio</title>
 <link rel="icon" href="/favicon-32.png">
 <style>
   :root { --bg:#0b0c0e; --panel:#14151a; --raised:#1d1e24; --line:#24252c; --fg:#f1f1f4; --soft:#c5c6cf; --muted:#9495a0; --accent:#ffb224; --on-accent:#0b0c0e;
@@ -14,7 +14,7 @@
   main { max-width:980px; margin:0 auto; padding:32px clamp(16px,4vw,40px) 64px; }
   h1 { font-size:24px; margin:0 0 4px } h2 { font-size:16px; margin:32px 0 10px }
   p.note { color:var(--muted); margin:0 0 20px; font-size:13px }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px }
   .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px }
   .tile b { display:block; font-size:28px; font-variant-numeric:tabular-nums } .tile span { color:var(--muted); font-size:13px }
   table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden }
@@ -33,11 +33,27 @@
   button.quiet { background:none; color:var(--muted); padding:0; font-weight:400; text-decoration:underline }
   .err { color:#ff7a7a; margin-top:12px } [hidden] { display:none!important }
   .wrap { overflow-x:auto }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:8px 0 20px }
+  .tabs button, .range button { background:none; color:var(--muted); border-radius:0; padding:10px 14px; font:500 14px var(--body); border-bottom:2px solid transparent }
+  .tabs button.on { color:var(--fg); border-bottom-color:var(--accent) }
+  .range { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:14px }
+  .range button { border:1px solid var(--line); border-radius:999px; padding:6px 12px }
+  .range button.on { color:var(--accent); border-color:var(--accent) }
+  .range button.quiet { border:0; margin-left:auto; text-decoration:underline }
+  .bars.tall { height:140px } .bars.stack div { display:flex; flex-direction:column-reverse; background:none }
+  .bars.stack div { height:100% }
+  .tile b span { font-size:inherit }
+  .bars.stack div i { display:block; background:var(--accent) } .bars.stack div i.w { background:#5aa0ff }
+  .key i { display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 4px 0 10px; background:var(--accent) } .key i.win { background:#5aa0ff }
+  .cols2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0 20px }
+  .tile small { color:var(--muted); font-size:13px; font-weight:400 }
+  #sLatest td:nth-child(2) { text-align:left }
+  .up { color:#5fd38d } .down { color:#ff7a7a }
 </style>
 </head>
 <body>
 <main>
-  <h1>Download stats</h1>
+  <h1>Showcaller stats</h1>
   <p class="note">Private to Gotham Media House. <button class="quiet" id="forget" hidden>Forget the key on this browser</button></p>
 
   <section id="login">
@@ -47,24 +63,70 @@
   <p class="err" id="err" hidden></p>
 
   <section id="out" hidden>
-    <div class="tiles">
-      <div class="tile"><b id="t7">0</b><span>Website download clicks, last 7 days</span></div>
-      <div class="tile"><b id="t30">0</b><span>Website download clicks, last 30 days</span></div>
-      <div class="tile"><b id="tall">0</b><span>Website download clicks since counting began</span></div>
-      <div class="tile"><b id="tgh">0</b><span>GitHub downloads, all versions</span></div>
+    <nav class="tabs" id="tabs"><button data-t="sales" class="on">Sales</button><button data-t="installs">Installs</button><button data-t="downloads">Downloads</button></nav>
+
+    <div data-pane="sales">
+      <p class="note" id="salesNote"></p>
+      <div class="tiles">
+        <div class="tile"><b id="s30">–</b><span>Sales, last 30 days</span></div>
+        <div class="tile"><b id="sRev30">–</b><span>Taken, last 30 days</span></div>
+        <div class="tile"><b id="sAll">–</b><span id="sAllL">Sales, all time</span></div>
+        <div class="tile"><b id="sRevAll">–</b><span>Taken, all time</span></div>
+        <div class="tile"><b id="sPromo">–</b><span id="sPromoL">Founding code used</span></div>
+        <div class="tile"><b id="sRefund">–</b><span>Refunded</span></div>
+      </div>
+      <h2>Taken by month</h2>
+      <div class="bars tall" id="sMonths"></div><div class="axis" id="sMonthsAxis"></div>
+      <h2>By product</h2>
+      <div class="wrap"><table><thead><tr><th>Product</th><th>Sales</th><th>Computers</th><th>Renewals</th><th>Taken</th></tr></thead><tbody id="sProducts"></tbody></table></div>
+      <h2>Latest sales</h2>
+      <div class="wrap"><table><thead><tr><th>Day</th><th>What</th><th>Computers</th><th>Country</th><th>Founding</th><th>Paid</th></tr></thead><tbody id="sLatest"></tbody></table></div>
     </div>
 
-    <h2>Website download clicks, last 30 days</h2>
-    <div class="bars" id="bars"></div>
-    <div class="axis"><span id="a0"></span><span id="a1"></span></div>
+    <div data-pane="installs" hidden>
+      <p class="note">Computers whose Showcaller Hub reports its apps (people can switch this off in the Hub). Counts only.</p>
+      <div class="tiles">
+        <div class="tile"><b id="iTotal">–</b><span>Computers with the Hub</span></div>
+        <div class="tile"><b id="iA7">–</b><span>Used in the last 7 days</span></div>
+        <div class="tile"><b id="iA30">–</b><span>Used in the last 30 days</span></div>
+        <div class="tile"><b id="iN30">–</b><span>New in the last 30 days</span></div>
+        <div class="tile"><b id="iLic">–</b><span>With a license key</span></div>
+      </div>
+      <h2>New computers, last 90 days</h2>
+      <div class="bars" id="iNew"></div><div class="axis"><span>90 days ago</span><span>today</span></div>
+      <h2>Apps installed</h2>
+      <p class="note">“On newest” is how many of those computers have the newest published version. Click an app for every version.</p>
+      <div class="wrap"><table><thead><tr><th>App</th><th>Computers</th><th>Used in 30 days</th><th>Newest</th><th>On newest</th></tr></thead><tbody id="iApps"></tbody></table></div>
+      <div class="cols2">
+        <div><h2>Country</h2><div class="wrap"><table><tbody id="iCountries"></tbody></table></div></div>
+        <div><h2>Computer</h2><div class="wrap"><table><tbody id="iPlatforms"></tbody></table></div><h2>Hub version</h2><div class="wrap"><table><tbody id="iHub"></tbody></table></div></div>
+      </div>
+    </div>
 
-    <h2>By app</h2>
-    <p class="note">Website clicks are people pressing a download button on showcallerstudio.com (bots left out), counted since this page was added.
-      GitHub downloads count every download of each file, including installs and updates through the Hub and your own tests. Click an app to see each version.</p>
-    <div class="wrap"><table>
-      <thead><tr><th>App</th><th>Website clicks</th><th>GitHub total</th><th>Mac</th><th>Windows</th><th>Newest version</th><th>Its downloads</th></tr></thead>
-      <tbody id="apps"></tbody>
-    </table></div>
+    <div data-pane="downloads" hidden>
+      <div class="range" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button><button class="quiet" id="csv">Download CSV</button></div>
+      <div class="tiles">
+        <div class="tile"><b id="dN">0</b><span id="dNL">Website download clicks</span></div>
+        <div class="tile"><b id="dPrev">–</b><span id="dPrevL">Change from the period before</span></div>
+        <div class="tile"><b id="dMac">0</b><span>Mac</span></div>
+        <div class="tile"><b id="dWin">0</b><span>Windows</span></div>
+        <div class="tile"><b id="tgh">0</b><span>GitHub downloads, all versions</span></div>
+      </div>
+      <h2 id="dChartH">Website download clicks</h2>
+      <div class="bars stack" id="bars"></div>
+      <div class="axis"><span id="a0"></span><span class="key"><i class="mac"></i>Mac <i class="win"></i>Windows</span><span id="a1"></span></div>
+      <h2>By app</h2>
+      <p class="note">Website clicks are people pressing a download button on showcallerstudio.com (bots left out), in the chosen period.
+        GitHub downloads count every download of each file, all time, including installs and updates through the Hub and your own tests. Click an app to see each version.</p>
+      <div class="wrap"><table>
+        <thead><tr><th>App</th><th>Website clicks</th><th>Mac</th><th>Windows</th><th>GitHub total</th><th>Newest version</th><th>Its downloads</th></tr></thead>
+        <tbody id="apps"></tbody>
+      </table></div>
+      <div class="cols2">
+        <div><h2>Country</h2><p class="note">Counted from December 8, 2026.</p><div class="wrap"><table><tbody id="dCountries"></tbody></table></div></div>
+        <div><h2>Clicked from</h2><p class="note">The page on this site, another website, or direct (a link in an email or app).</p><div class="wrap"><table><tbody id="dRefs"></tbody></table></div></div>
+      </div>
+    </div>
     <p class="note" id="at"></p>
   </section>
 </main>
@@ -72,12 +134,22 @@
 const NAMES = { hub:'Hub', studio:'Screens', multiview:'Multiview', switcher:'Switcher', timer:'Timer', testkit:'Test Kit', meters:'Meters', replay:'Replay', iso:'ISO',
   playback:'Playback', graphics:'Graphics', stream:'Stream', paint:'Paint', link:'Link', ndiwebcam:'Webcam', sessions:'Sessions', intercom:'Helios Remote',
   'intercom-frame':'Helios Frame', 'intercom-panel':'Helios Panel', 'intercom-comms':'Helios Comms', 'helios-hub':'Helios Hub', helio:'Helio firmware' };
+const ITEMS = { screens:'Screens yearly', 'screens-led':'Screens + LED yearly', 'screens-projection':'Screens + Projection yearly', 'screens-everything':'Screens Everything yearly',
+  'screens-week':'Screens, one week', 'screens-month':'Screens, one month', switcher:'Switcher', 'switcher-compact':'Switcher Compact', replay:'Replay', iso:'ISO',
+  playback:'Playback', graphics:'Graphics', stream:'Stream', suite:'Production Suite' };
+const PLATFORMS = { 'mac-arm64':'Mac (Apple silicon)', 'mac-x64':'Mac (Intel)', 'win-x64':'Windows', unknown:'Unknown' };
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => (n || 0).toLocaleString();
+const usd = (c) => '$' + Math.round((c || 0) / 100).toLocaleString();
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + (typeof b === 'number' ? b : sum(b)), 0);
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const cell = (n) => `<td class="${n ? '' : 'zero'}">${n == null ? '–' : fmt(n)}</td>`;
+const country = (cc) => { if (!cc || cc === 'XX') return 'Unknown'; try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc); } catch { return cc; } };
+const dayStr = (i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+const listRows = (o, label = (k) => k, total = sum(o)) => Object.entries(o || {}).sort((a, b) => b[1] - a[1])
+  .map(([k, n]) => `<tr><td>${esc(label(k))}</td><td>${fmt(n)}</td><td class="zero">${total ? Math.round((n / total) * 100) : 0}%</td></tr>`).join('') || '<tr><td class="zero">Nothing yet</td></tr>';
+let D = null, days = 30;
 
 async function load() {
   const key = localStorage.getItem('statsKey');
@@ -91,42 +163,106 @@ async function load() {
     return;
   }
   $('login').hidden = true; $('out').hidden = false; $('forget').hidden = false;
-  show(d);
-}
-
-function show(d) {
-  const site = d.site || {}, today = new Date();
-  const day = (i) => new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10);
-  let t7 = 0, t30 = 0; const daily = [];
-  for (let i = 29; i >= 0; i--) { const n = sum(site[day(i)]); daily.push(n); t30 += n; if (i < 7) t7 += n; }
-  $('t7').textContent = fmt(t7); $('t30').textContent = fmt(t30); $('tall').textContent = fmt(sum(site));
-  const max = Math.max(1, ...daily);
-  $('bars').innerHTML = daily.map((n, i) => `<div class="${n ? '' : 'none'}" style="height:${Math.max(1, (n / max) * 100)}%" title="${day(29 - i)}: ${n}"></div>`).join('');
-  $('a0').textContent = day(29); $('a1').textContent = 'today';
-
-  const apps = {};
-  const get = (a) => (apps[a] ||= { site: 0, gh: 0, mac: 0, win: 0, versions: [] });
-  for (const byApp of Object.values(site)) for (const [a, p] of Object.entries(byApp)) get(a).site += sum(p);
-  const gh = d.github || [];
-  for (const r of gh) {
-    const a = get(r.app), mac = (r.files['mac-arm64'] || 0) + (r.files['mac-x64'] || 0), win = r.files['win-x64'] || 0, all = sum(r.files);
-    a.gh += all; a.mac += mac; a.win += win; a.versions.push({ ...r, mac, win, all });
-  }
-  for (const a of Object.values(apps)) a.versions.sort((x, y) => (newer(x.version, y.version) ? -1 : 1));
-  $('tgh').textContent = d.github ? fmt(Object.values(apps).reduce((s, a) => s + a.gh, 0)) : 'GitHub didn’t answer';
-  const rows = Object.entries(apps).sort((x, y) => (y[1].site - x[1].site) || (y[1].gh - x[1].gh));
-  $('apps').innerHTML = rows.map(([id, a]) => {
-    const v = a.versions[0];
-    return `<tr class="app" data-app="${esc(id)}"><td>${esc(NAMES[id] || id)}</td>${cell(a.site)}${cell(a.gh)}${cell(a.mac)}${cell(a.win)}<td>${v ? esc(v.version) : '–'}</td>${cell(v ? v.all : null)}</tr>` +
-      a.versions.map((v) => `<tr class="ver" data-of="${esc(id)}" hidden><td>${esc(v.version)} <span class="zero">${esc(v.date)}</span></td><td></td>${cell(v.all)}${cell(v.mac)}${cell(v.win)}<td></td><td></td></tr>`).join('');
-  }).join('');
+  D = d; sales(d.sales); installs(d.installs, d.github); downloads();
   $('at').textContent = `Updated ${new Date(d.at).toLocaleString()}.`;
 }
 
-$('apps').addEventListener('click', (e) => {
-  const tr = e.target.closest('tr.app'); if (!tr) return;
-  for (const v of document.querySelectorAll(`tr.ver[data-of="${CSS.escape(tr.dataset.app)}"]`)) v.hidden = !v.hidden;
+function sales(s) {
+  if (!s || s.error) { $('salesNote').textContent = s?.error ? `Stripe didn’t answer: ${s.error}` : 'The store isn’t connected to Stripe.'; return; }
+  $('salesNote').textContent = `Web store sales from Stripe${s.live ? '' : ' (TEST MODE: sandbox payments)'}: every paid order with a license key, the last ${s.days} days. Amounts as paid, after the founding discount, tax included.`;
+  const L = s.sales, cut = dayStr(30), recent = L.filter((x) => x.day >= cut);
+  const take = (l) => l.reduce((a, x) => a + x.cents, 0);
+  $('s30').textContent = fmt(recent.length); $('sRev30').textContent = usd(take(recent));
+  $('sAll').textContent = fmt(L.length); $('sRevAll').textContent = usd(take(L) - (s.refunded || 0));
+  $('sRefund').textContent = s.refunds ? `${s.refunds} · ${usd(s.refunded)}` : '0';
+  if (s.promo) { $('sPromo').innerHTML = `${fmt(s.promo.used)}${s.promo.max ? `<small> of ${s.promo.max}</small>` : ''}`; $('sPromoL').textContent = `${s.promo.code} code used${s.promo.active ? '' : ' (ended)'}`; }
+  // 12 months
+  const months = []; const d0 = new Date();
+  for (let i = 11; i >= 0; i--) { const m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - i, 1)).toISOString().slice(0, 7); months.push([m, take(L.filter((x) => x.day.startsWith(m)))]); }
+  const max = Math.max(1, ...months.map((m) => m[1]));
+  $('sMonths').innerHTML = months.map(([m, c]) => `<div class="${c ? '' : 'none'}" style="height:${Math.max(1, (c / max) * 100)}%" title="${m}: ${usd(c)}"></div>`).join('');
+  $('sMonthsAxis').innerHTML = `<span>${months[0][0]}</span><span>${months[11][0]}</span>`;
+  const by = {};
+  for (const x of L) for (const it of x.items.length ? x.items : ['other']) {
+    const b = (by[it] ||= { n: 0, seats: 0, ren: 0, cents: 0 }); b.n++; b.seats += x.seats; if (x.renewal) b.ren++; b.cents += x.cents / Math.max(1, x.items.length);
+  }
+  $('sProducts').innerHTML = Object.entries(by).sort((a, b) => b[1].cents - a[1].cents)
+    .map(([it, b]) => `<tr><td>${esc(ITEMS[it] || it)}</td>${cell(b.n)}${cell(b.seats)}${cell(b.ren)}<td>${usd(b.cents)}</td></tr>`).join('') || '<tr><td class="zero" colspan="5">No sales yet</td></tr>';
+  $('sLatest').innerHTML = L.slice(0, 25).map((x) => `<tr><td>${x.day}</td><td>${esc(x.items.map((i) => ITEMS[i] || i).join(' + ') || 'Other')}${x.renewal ? ' <span class="zero">renewal</span>' : ''}</td>${cell(x.seats)}<td>${esc(country(x.country))}</td><td>${x.discounted ? 'Yes' : ''}</td><td>${usd(x.cents)}</td></tr>`).join('') || '<tr><td class="zero" colspan="6">No sales yet</td></tr>';
+}
+
+function installs(s, gh) {
+  if (!s) return;
+  $('iTotal').textContent = fmt(s.total); $('iA7').textContent = fmt(s.active7); $('iA30').textContent = fmt(s.active30); $('iN30').textContent = fmt(s.new30); $('iLic').textContent = fmt(s.licensed);
+  const nd = []; for (let i = 89; i >= 0; i--) nd.push(s.newByDay[dayStr(i)] || 0);
+  const max = Math.max(1, ...nd);
+  $('iNew').innerHTML = nd.map((n, i) => `<div class="${n ? '' : 'none'}" style="height:${Math.max(1, (n / max) * 100)}%" title="${dayStr(89 - i)}: ${n}"></div>`).join('');
+  const newest = {}; for (const r of gh || []) if (!newest[r.app] || newer(r.version, newest[r.app])) newest[r.app] = r.version;
+  $('iApps').innerHTML = Object.entries(s.apps).sort((a, b) => b[1].computers - a[1].computers).map(([id, a]) => {
+    const nv = newest[id], on = nv ? a.versions[nv] || 0 : null;
+    const vs = Object.entries(a.versions).sort((x, y) => (newer(x[0], y[0]) ? -1 : 1));
+    return `<tr class="app" data-app="i-${esc(id)}"><td>${esc(NAMES[id] || id)}</td>${cell(a.computers)}${cell(a.active30)}<td>${nv ? esc(nv) : '–'}</td><td>${on == null ? '–' : `${fmt(on)} <span class="zero">${Math.round((on / a.computers) * 100)}%</span>`}</td></tr>`
+      + vs.map(([v, n]) => `<tr class="ver" data-of="i-${esc(id)}" hidden><td>${esc(v)}</td>${cell(n)}<td></td><td></td><td></td></tr>`).join('');
+  }).join('') || '<tr><td class="zero" colspan="5">No Hub reports yet</td></tr>';
+  $('iCountries').innerHTML = listRows(s.countries, country);
+  $('iPlatforms').innerHTML = listRows(s.platforms, (k) => PLATFORMS[k] || k);
+  $('iHub').innerHTML = listRows(s.hub);
+}
+
+function inRange(byDay, n) { const out = {}; const cut = n ? dayStr(n - 1) : ''; for (const [d, v] of Object.entries(byDay || {})) if (d >= cut) out[d] = v; return out; }
+function downloads() {
+  const d = D, site = d.site || {};
+  const all = Object.keys(site).sort(); const n = days || Math.max(1, Math.round((Date.now() - Date.parse(all[0] || dayStr(0))) / 864e5) + 1);
+  const cur = inRange(site, n);
+  const prevCut = [dayStr(2 * n - 1), dayStr(n)];
+  const prev = Object.entries(site).filter(([k]) => days && k >= prevCut[0] && k < prevCut[1]).reduce((a, [, v]) => a + sum(v), 0);
+  const total = sum(cur);
+  let mac = 0, win = 0; for (const byApp of Object.values(cur)) for (const p of Object.values(byApp)) { mac += (p['mac-arm64'] || 0) + (p['mac-x64'] || 0); win += p['win-x64'] || 0; }
+  $('dN').textContent = fmt(total); $('dNL').textContent = days ? `Website download clicks, last ${days} days` : 'Website download clicks since counting began';
+  $('dMac').textContent = fmt(mac); $('dWin').textContent = fmt(win);
+  if (days && prev) { const ch = Math.round(((total - prev) / prev) * 100); $('dPrev').innerHTML = `<span class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</span>`; $('dPrevL').textContent = `Compared with the ${days} days before (${fmt(prev)})`; }
+  else { $('dPrev').textContent = '–'; $('dPrevL').textContent = days ? `No clicks in the ${days} days before` : 'Pick 7, 30 or 90 days to compare'; }
+  const bars = []; for (let i = n - 1; i >= 0; i--) { const v = site[dayStr(i)] || {}; let m = 0, w = 0; for (const p of Object.values(v)) { m += (p['mac-arm64'] || 0) + (p['mac-x64'] || 0); w += p['win-x64'] || 0; } bars.push([dayStr(i), m, w]); }
+  const max = Math.max(1, ...bars.map((b) => b[1] + b[2]));
+  $('bars').innerHTML = bars.map(([day, m, w]) => `<div title="${day}: ${m} Mac, ${w} Windows"><i style="height:${(m / max) * 100}%"></i><i class="w" style="height:${(w / max) * 100}%"></i></div>`).join('');
+  $('a0').textContent = bars[0][0]; $('a1').textContent = 'today';
+
+  const apps = {};
+  const get = (a) => (apps[a] ||= { site: 0, gh: 0, mac: 0, win: 0, versions: [] });
+  for (const byApp of Object.values(cur)) for (const [a, p] of Object.entries(byApp)) { const x = get(a); x.site += sum(p); x.mac += (p['mac-arm64'] || 0) + (p['mac-x64'] || 0); x.win += p['win-x64'] || 0; }
+  for (const r of d.github || []) { const a = get(r.app), all = sum(r.files); a.gh += all; a.versions.push({ ...r, all, m: (r.files['mac-arm64'] || 0) + (r.files['mac-x64'] || 0), w: r.files['win-x64'] || 0 }); }
+  for (const a of Object.values(apps)) a.versions.sort((x, y) => (newer(x.version, y.version) ? -1 : 1));
+  $('tgh').textContent = d.github ? fmt(Object.values(apps).reduce((s, a) => s + a.gh, 0)) : 'GitHub didn’t answer';
+  $('apps').innerHTML = Object.entries(apps).sort((x, y) => (y[1].site - x[1].site) || (y[1].gh - x[1].gh)).map(([id, a]) => {
+    const v = a.versions[0];
+    return `<tr class="app" data-app="d-${esc(id)}"><td>${esc(NAMES[id] || id)}</td>${cell(a.site)}${cell(a.mac)}${cell(a.win)}${cell(a.gh)}<td>${v ? esc(v.version) : '–'}</td>${cell(v ? v.all : null)}</tr>` +
+      a.versions.map((v) => `<tr class="ver" data-of="d-${esc(id)}" hidden><td>${esc(v.version)} <span class="zero">${esc(v.date)}</span></td><td></td>${cell(v.m)}${cell(v.w)}${cell(v.all)}<td></td><td></td></tr>`).join('');
+  }).join('');
+  const flat = (byDay) => { const o = {}; for (const byApp of Object.values(inRange(byDay, n))) for (const p of Object.values(byApp)) for (const [k, v] of Object.entries(p)) o[k] = (o[k] || 0) + v; return o; };
+  $('dCountries').innerHTML = listRows(flat(d.countries), country);
+  $('dRefs').innerHTML = listRows(flat(d.refs), (k) => (k === 'direct' ? 'Direct' : k === '/' ? 'Home page' : k));
+}
+
+function csv() {
+  const rows = [['day', 'app', 'platform', 'clicks']];
+  for (const [day, byApp] of Object.entries(D.site || {}).sort()) for (const [app, p] of Object.entries(byApp)) for (const [pl, n] of Object.entries(p)) rows.push([day, app, pl, n]);
+  rows.push([], ['app', 'version', 'released', 'file', 'github downloads']);
+  for (const r of D.github || []) for (const [f, n] of Object.entries(r.files)) rows.push([r.app, r.version, r.date, f, n]);
+  if (D.sales?.sales) { rows.push([], ['sale day', 'items', 'computers', 'renewal', 'founding', 'country', 'paid usd']); for (const x of D.sales.sales) rows.push([x.day, x.items.join('+'), x.seats, x.renewal ? 'yes' : '', x.discounted ? 'yes' : '', x.country || '', (x.cents / 100).toFixed(2)]); }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `showcaller-stats-${dayStr(0)}.csv`; a.click();
+}
+
+document.addEventListener('click', (e) => {
+  const tr = e.target.closest('tr.app');
+  if (tr) for (const v of document.querySelectorAll(`tr.ver[data-of="${CSS.escape(tr.dataset.app)}"]`)) v.hidden = !v.hidden;
+  const t = e.target.closest('#tabs button');
+  if (t) { for (const b of $('tabs').children) b.classList.toggle('on', b === t); for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== t.dataset.t; }
+  const r = e.target.closest('#range button[data-d]');
+  if (r) { days = Number(r.dataset.d); for (const b of $('range').querySelectorAll('[data-d]')) b.classList.toggle('on', b === r); downloads(); }
 });
+$('csv').addEventListener('click', csv);
 $('form').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem('statsKey', $('key').value.trim()); $('key').value = ''; load(); });
 $('forget').addEventListener('click', () => { localStorage.removeItem('statsKey'); location.reload(); });
 load();
