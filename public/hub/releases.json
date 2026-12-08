@@ -1,6 +1,40 @@
 {
- "written": "2026-12-07T21:51:15.890Z",
+ "written": "2026-12-08T14:02:08.487Z",
  "apps": {
+  "timer": {
+   "version": "1.7.15",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.15/Showcaller-Timer-1.7.15-mac-arm64.zip",
+     "sha256": "164dd07fb47e1c7b5cba53b8a917ec60195e0c3ae951c00922e60baa2023d8cb",
+     "size": 134948600,
+     "version": "1.7.15"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.15/Showcaller-Timer-1.7.15-win-x64.exe",
+     "sha256": "a6178732932a1e53dcb762cb2652631ccf02ed64178a4ad832a0d99161b4cfaf",
+     "size": 112951918,
+     "version": "1.7.15"
+    }
+   }
+  },
+  "multiview": {
+   "version": "2.13.2",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.2/Showcaller-Multiview-2.13.2-mac-arm64.zip",
+     "sha256": "b5106efb02cbf58da8ce6a4265e8c3a0e5597e8d67e3ea80c0ab8c7a05e7a7da",
+     "size": 164625945,
+     "version": "2.13.2"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.2/Showcaller-Multiview-2.13.2-win-x64.exe",
+     "sha256": "e52a14a4f95c4cf2833a1e703a6a58f12bd84695a9cdfe32ae3dcab69371ff95",
+     "size": 151605296,
+     "version": "2.13.2"
+    }
+   }
+  },
   "studio": {
    "version": "7.10.2",
    "builds": {
@@ -15,23 +49,6 @@
      "sha256": "3e0b1b96e3457342e2d880e5bdfb7f3cbab7d8147d0e267fde855a798bf50dd0",
      "size": 117763007,
      "version": "7.10.2"
-    }
-   }
-  },
-  "multiview": {
-   "version": "2.13.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.0/Showcaller-Multiview-2.13.0-mac-arm64.zip",
-     "sha256": "e90d82d79c59211170a9611ca76f4a985cbc5743783854e79688009849996686",
-     "size": 164624865,
-     "version": "2.13.0"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.0/Showcaller-Multiview-2.13.0-win-x64.exe",
-     "sha256": "7561de6c645a49aad89b6a19d4cae3aae1668cd0abb2e59a915b6cfedcb0989a",
-     "size": 151604761,
-     "version": "2.13.0"
     }
    }
   },
@@ -195,23 +212,6 @@
      "sha256": "964d1eba48fef04a0a34961df55581fd3e6b060e7bcc76c0df37f1242e1df989",
      "size": 112402215,
      "version": "1.4.2"
-    }
-   }
-  },
-  "timer": {
-   "version": "1.7.14",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.14/Showcaller-Timer-1.7.14-mac-arm64.zip",
-     "sha256": "e2fa070adbab46930b2e151c8dba85baa72367145886b17d1b3f43b7e13a130b",
-     "size": 134947800,
-     "version": "1.7.14"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.14/Showcaller-Timer-1.7.14-win-x64.exe",
-     "sha256": "6b66e3ddc7fa9e856ae294fc6d7cda31ccf91273d5e065315665b77a66aae06b",
-     "size": 112951079,
-     "version": "1.7.14"
     }
    }
   },
