@@ -25,7 +25,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         try? s.setActive(true)
         // A show must not go to sleep
         UIApplication.shared.isIdleTimerDisabled = true
+        // after a phone call or Siri, take the audio back
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
+            guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, AVAudioSession.InterruptionType(rawValue: v) == .ended else { return }
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
         return true
+    }
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        // keep scheduled announcements and the mic going with the screen locked
+        try? AVAudioSession.sharedInstance().setActive(true)
     }
     func applicationDidBecomeActive(_ application: UIApplication) {
         UIApplication.shared.isIdleTimerDisabled = true

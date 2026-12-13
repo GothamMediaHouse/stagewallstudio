@@ -138,8 +138,9 @@
     menu: (cmd, arg) => emit('menu', cmd, arg),
   };
 
-  // iPhone/iPad: play and record like a PA app, through the silent switch, and keep the screen awake
-  try { if (navigator.audioSession && !window.__seleneNative) navigator.audioSession.type = 'play-and-record'; } catch {}
+  // iPhone/iPad: play and record like a PA app, through the silent switch, and keep the screen awake.
+  // Also inside the native app: Web Audio runs in WebKit's own process, so the app's AVAudioSession alone isn't enough.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch {}
   let wakeLock = null;
   const keepAwake = async () => { try { if (navigator.wakeLock && !document.hidden && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} };
   document.addEventListener('visibilitychange', keepAwake);
