@@ -1377,6 +1377,7 @@
   document.addEventListener('keydown', (e) => {
     if (midiLearn && e.key === 'Escape') { cancelLearn(); return; }
     if (!$('#settings').hidden) { if (e.key === 'Escape') closeSettings(); return; }
+    { const sh = $('#appSheet'); if (sh && !sh.hidden) { if (e.key === 'Escape') { e.preventDefault(); sh.hidden = true; stopPreview(); } return; } }
     const mod = e.metaKey || e.ctrlKey;
     if (typing()) {
       if (e.key === 'Escape' || (e.key === 'Enter' && !e.target.matches('textarea'))) e.target.blur();
