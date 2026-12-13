@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Selene Voice remote</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<header>
+  <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zm-7 9.5h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.6a7 7 0 0 1-6-6.9z"/></svg></div>
+  <div class="t"><b id="name">Selene Voice</b><small id="conn">Connecting…</small></div>
+  <span class="tally" id="tally">MIC OFF</span>
+</header>
+<div class="now" id="now"><span id="nowTxt">Ready</span><small id="next"></small></div>
+<main id="list"></main>
+<footer>
+  <form id="sayForm"><input id="say" placeholder="Type to announce…" autocomplete="off"><button>Say</button></form>
+  <div class="row"><button id="chime">Chime</button><button id="talk">Mic latch</button><button id="stop" class="stop">Stop all</button></div>
+</footer>
+<script src="remote.js"></script>
+</body>
+</html>

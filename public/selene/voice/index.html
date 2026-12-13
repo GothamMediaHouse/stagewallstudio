@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-version="0.1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Selene Voice">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.png">
+<title>Selene Voice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zm-7 9.5h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-2.6a7 7 0 0 1-6-6.9z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v12h-13V10zm2 0h6V7a3 3 0 0 0-6 0z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 4h16v4h-2V6h-5v12h2v2H9v-2h2V6H6v2H4z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zm7 1.5V8h4.5zM9 17a2 2 0 1 0 2-2V11h3V9h-4v6.3A2 2 0 0 0 9 17z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M11 6.5h2v5.1l3.6 2.1-1 1.7-4.6-2.7z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zm15.7-7.6a1 1 0 0 0 0-1.4l-1.9-1.9a1 1 0 0 0-1.4 0l-1.5 1.5 2.8 2.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 11h2v2H2zm3-3h2v8H5zm3-3h2v14H8zm3 4h2v6h-2zm3-6h2v18h-2zm3 5h2v8h-2zm3 2h2v4h-2z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="icon-btn web-only" id="menuBtn" title="Menu"><svg><use href="#i-menu"/></svg></button>
+    <div class="mark" title="Selene Voice"><svg><use href="#i-mic"/></svg></div>
+    <div class="title"><input id="showName" spellcheck="false" value="Untitled show" aria-label="Show name"><span class="dirty" id="dirty"></span></div>
+  </div>
+
+  <div class="transport">
+    <button class="talk" id="talkBtn" title="Hold to talk (hold Space). Click LATCH to stay on.">
+      <svg><use href="#i-mic"/></svg><span class="talk-l">TALK</span><small id="talkHint">hold</small>
+    </button>
+    <button class="latch" id="latchBtn" title="Latch the mic on (Ctrl/Cmd+T)">LATCH</button>
+    <div class="onair" id="onair">
+      <div class="oa-top"><span class="tally" id="tally">MIC OFF</span><span class="oa-time" id="oaTime"></span></div>
+      <div class="oa-now" id="oaNow">Ready</div>
+      <div class="oa-bar"><i id="oaBar"></i></div>
+      <div class="oa-next" id="oaNext"></div>
+    </div>
+    <div class="tbtns">
+      <button class="tbtn" id="chimeBtn" title="Play the chime (Ctrl/Cmd+J)"><svg><use href="#i-bell"/></svg><span>Chime</span></button>
+      <button class="tbtn stop" id="stopAllBtn" title="Stop everything and close the mic (Esc)"><svg><use href="#i-stop"/></svg><span>Stop all</span></button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="meters" id="meters" title="Mic (left) and output (right) levels">
+      <div class="vm"><div class="mbar"><i id="micM"></i><b id="micPk"></b></div><span>MIC</span></div>
+      <div class="vm"><div class="mbar"><i id="outM"></i><b id="outPk"></b></div><span>OUT</span></div>
+    </div>
+    <label class="master">Master<input type="range" id="masterVol" min="-40" max="6" step="0.5" value="0"><output id="masterOut">0 dB</output></label>
+    <div class="clock" id="clock">00:00:00</div>
+    <button class="icon-btn" id="lockBtn" title="Show mode: lock editing (Ctrl/Cmd+L)"><svg><use href="#i-lock"/></svg></button>
+    <button class="icon-btn" id="settingsBtn" title="Settings"><svg><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-view="ann">Announcements</button>
+  <button class="tab" data-view="sched">Schedule <span class="count" id="schedCount"></span></button>
+  <button class="tab" data-view="log">As-run log</button>
+  <div class="spacer"></div>
+  <div class="tools" id="tools">
+    <button data-act="new-tts" title="A spoken announcement typed as text"><svg><use href="#i-text"/></svg>Spoken</button>
+    <button data-act="record" id="recBtn" title="Record an announcement with the mic"><svg><use href="#i-rec"/></svg><span>Record</span></button>
+    <button data-act="add-files" title="Import audio files"><svg><use href="#i-file"/></svg>Import</button>
+    <button data-act="calls" title="Make the usual show calls (30, 15, 5 minutes, beginners) at the right times"><svg><use href="#i-clock"/></svg>Show calls</button>
+  </div>
+</nav>
+
+<main class="view" id="annView">
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="annEmpty" hidden>
+    <svg class="big"><use href="#i-mic"/></svg>
+    <h2>No announcements yet</h2>
+    <p>Type one for text to speech, record one with the mic, or import audio files. Or let Selene Voice make the usual show calls for you.</p>
+    <div class="empty-btns"><button class="btn primary" data-act="new-tts">Type an announcement</button><button class="btn" data-act="record">Record one</button><button class="btn" data-act="calls">Make show calls</button></div>
+  </div>
+</main>
+<main class="view" id="schedView" hidden>
+  <div class="sched-h">
+    <div><b>Timed announcements</b><span class="muted"> play by themselves at the time of day. Turn the schedule off to hold them all.</span></div>
+    <label class="switch"><input type="checkbox" id="schedOn" checked><i></i><span>Schedule on</span></label>
+    <button class="btn" id="schedAdd"><svg><use href="#i-plus"/></svg>Add time</button>
+  </div>
+  <div class="sched" id="schedList"></div>
+</main>
+<main class="view" id="logView" hidden>
+  <div class="sched-h"><div><b>As-run log</b><span class="muted"> of everything that went out today, with how it was triggered.</span></div><button class="btn" id="logExport">Export CSV</button><button class="btn" id="logClear">Clear</button></div>
+  <div class="log" id="logList"></div>
+</main>
+
+<aside class="side" id="side">
+  <section class="panel mic-panel">
+    <div class="ph"><svg><use href="#i-mic"/></svg>Microphone<span class="spacer"></span><span class="mic-state" id="micState">off</span><button class="icon-btn small-only" id="micClose" title="Close"><svg><use href="#i-x"/></svg></button></div>
+    <select id="micSel" aria-label="Microphone input"></select>
+    <div class="hmeter"><i id="micH"></i></div>
+    <div class="row"><label>Gain</label><input type="range" id="micGain" min="-12" max="24" step="0.5" value="0"><output id="micGainOut">0 dB</output></div>
+    <div class="chips">
+      <button class="chip" id="hpfBtn" title="Cuts rumble and handling noise below 100 Hz">Low cut</button>
+      <button class="chip" id="presBtn" title="Lifts 3 kHz for clarity in a big room">Presence</button>
+      <button class="chip" id="compBtn" title="Evens out loud and quiet speech">Compressor</button>
+    </div>
+    <div class="row"><label>Chime first</label><select id="talkChime"></select></div>
+    <div class="row"><label>Duck under mic</label><input type="range" id="duckDb" min="0" max="30" step="1" value="14"><output id="duckOut">−14 dB</output></div>
+  </section>
+  <section class="panel insp" id="insp">
+    <div class="insp-empty" id="inspEmpty">
+      <div class="ph"><svg><use href="#i-edit"/></svg>Announcement</div>
+      <p class="muted">Click the pencil on an announcement to edit it. Click the card itself to play it.</p>
+      <div class="kbd-help">
+        <div><kbd>Space</kbd> hold to talk</div>
+        <div><kbd>1</kbd>–<kbd>9</kbd> play announcement</div>
+        <div><kbd>Esc</kbd> stop all</div>
+        <div><kbd>⌘T</kbd> latch mic</div>
+      </div>
+    </div>
+    <div id="inspBody" hidden></div>
+  </section>
+</aside>
+
+<footer class="saybar">
+  <div class="say-l"><svg><use href="#i-text"/></svg><span>Say now</span></div>
+  <input id="sayText" placeholder="Type an announcement, press Enter to say it now" spellcheck="true" autocomplete="off">
+  <select id="sayVoice" title="Voice"></select>
+  <select id="sayChime" title="Chime before"></select>
+  <button class="btn primary" id="sayBtn"><svg><use href="#i-play"/></svg>Say</button>
+  <button class="btn" id="saySave" title="Keep this as an announcement">Keep</button>
+</footer>
+
+<!-- phone / small iPad -->
+<div class="mbar-bottom">
+  <button class="mstop" id="mStopAll"><svg><use href="#i-stop"/></svg>Stop all</button>
+</div>
+
+<!-- dialogs -->
+<div class="modal" id="settings" hidden>
+  <div class="sheet wide">
+    <div class="sheet-h"><h2>Settings</h2><button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button></div>
+    <div class="sheet-b">
+      <div class="set-grid">
+        <div class="sg">
+          <h3>Audio</h3>
+          <div class="field"><label>Output</label><select id="outSel"></select></div>
+          <div class="field"><label>Announcements level</label><input type="range" id="annLevel" min="-30" max="6" step="0.5" value="0"><output id="annLevelOut">0 dB</output></div>
+          <div class="field"><label>Chime level</label><input type="range" id="chimeLevel" min="-30" max="6" step="0.5" value="-6"><output id="chimeLevelOut">−6 dB</output></div>
+          <div class="field"><label>Custom chime</label><div class="filebox"><span id="chimeFileName">None (built-in chimes)</span><button class="btn sm" id="chimeFilePick">Choose…</button><button class="btn sm" id="chimeFileClear">Clear</button></div></div>
+          <div class="field"><label>Talk button</label><select id="talkMode"><option value="hold">Hold to talk (push-to-talk)</option><option value="toggle">Click on, click off</option></select></div>
+          <div class="field"><label>When a new one starts</label><select id="interrupt"><option value="cut">Fade out what is playing</option><option value="queue">Wait for it to finish</option></select></div>
+          <p class="hint" id="webAudioHint" hidden>In the browser and on iPhone/iPad, speech uses the device's voices and plays on the device's own output.</p>
+        </div>
+        <div class="sg desk-only">
+          <h3>Control</h3>
+          <div class="field"><label>OSC in</label><label class="switch"><input type="checkbox" id="oscOn"><i></i><span>Listen</span></label><input type="number" id="oscPort" min="1024" max="65535" value="53200" class="num"><span class="hint" id="oscState">Off</span></div>
+          <div class="field"><label>Phone remote + HTTP</label><label class="switch"><input type="checkbox" id="remoteOn"><i></i><span>On</span></label><input type="number" id="remotePort" min="1024" max="65535" value="53210" class="num"><span class="hint" id="remoteState">Off</span></div>
+          <div class="remote-box" id="remoteBox" hidden><img id="remoteQr" alt=""><div><div class="hint">Scan with a phone or iPad on the same network. PIN <b id="remotePin"></b></div><div class="urls" id="remoteUrls"></div></div></div>
+          <details class="addr"><summary>OSC and HTTP commands (Companion, Selene Cue, QLab)</summary>
+            <table>
+              <tr><td><code>/voice/play/3</code></td><td>Play announcement 3 (or <code>/voice/play</code> with a number or name)</td></tr>
+              <tr><td><code>/voice/stop</code></td><td>Stop everything, close the mic</td></tr>
+              <tr><td><code>/voice/talk/on</code> · <code>/off</code> · <code>/toggle</code></td><td>Open or close the God mic (<code>/voice/talk</code> 1 or 0 also works)</td></tr>
+              <tr><td><code>/voice/say</code> "text"</td><td>Speak the text now</td></tr>
+              <tr><td><code>/voice/chime</code></td><td>Play the chime</td></tr>
+              <tr><td><code>/voice/schedule/on</code> · <code>/off</code></td><td>Hold or release the timed calls</td></tr>
+              <tr><td>HTTP</td><td><code>GET http://this-computer:53210/api/play/3?k=PIN</code> (also <code>/api/stop</code>, <code>/api/talk/on</code>, <code>/api/say?text=Hello</code>)</td></tr>
+            </table>
+          </details>
+          <h3>OSC out <span class="hint">sent when the mic or an announcement starts and ends (duck music in Selene Cue, mute a stage mic)</span></h3>
+          <div id="oscOutList" class="oscout"></div>
+          <button class="btn sm" id="oscOutAdd"><svg><use href="#i-plus"/></svg>Add message</button>
+        </div>
+      </div>
+      <div class="about" id="about"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="callsDlg" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><h2>Make show calls</h2><button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button></div>
+    <div class="sheet-b">
+      <p class="muted">Makes spoken announcements for the usual calls and puts them on the schedule for today. You can edit every word afterwards.</p>
+      <div class="field"><label>Show starts at</label><input type="time" id="callsStart"></div>
+      <div class="field"><label>Who they're for</label><select id="callsFor"><option value="audience">Audience (front of house)</option><option value="backstage">Company (backstage)</option></select></div>
+      <div class="calls-pick" id="callsPick"></div>
+      <div class="field"><label>Voice</label><select id="callsVoice"></select></div>
+      <div class="field"><label>Chime</label><select id="callsChime"></select></div>
+      <div class="sheet-f"><button class="btn" data-close>Cancel</button><button class="btn primary" id="callsMake">Make calls</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="recDlg" hidden>
+  <div class="sheet narrow">
+    <div class="sheet-h"><h2>Record an announcement</h2><button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button></div>
+    <div class="sheet-b">
+      <div class="field"><label>Name</label><input id="recName" placeholder="e.g. Please take your seats"></div>
+      <div class="rec-meter"><i id="recM"></i></div>
+      <div class="rec-time" id="recTime">0:00.0</div>
+      <p class="hint" id="recHint">Recording goes through the same low cut, presence and compressor as the live mic. It is not heard on the PA.</p>
+      <div class="sheet-f"><button class="btn" data-close>Cancel</button><button class="btn rec" id="recGo"><svg><use href="#i-rec"/></svg><span>Start recording</span></button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept="audio/*" multiple hidden>
+
+<script src="web-shim.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
