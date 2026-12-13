@@ -419,24 +419,73 @@
 
   function renderBanks() {
     $('#bankTabs').innerHTML = show.banks.map((b, i) => `<button class="${i === bankIdx ? 'on' : ''}" data-bank="${i}" title="${esc(b.name)}">${esc(b.name)}</button>`).join('');
+    $('#mnav').innerHTML = `<button data-mv="cues" class="${view === 'cues' ? 'on' : ''}">Cues</button>` +
+      show.banks.map((b, i) => `<button data-bank="${i}" class="${view === 'pads' && i === bankIdx ? 'on' : ''}">${esc(b.name)}</button>`).join('');
+    renderQuickPads();
+  }
+  // small waveform for pads, cached per file
+  const waveCache = new Map();
+  const padPreload = new Set();
+  function padWave(path) {
+    if (!path) return '';
+    if (waveCache.has(path)) return waveCache.get(path);
+    const peaks = engine.peaks.get(path);
+    if (!peaks) return '';
+    const n = peaks.length / 2, bars = 44, per = Math.max(1, Math.floor(n / bars));
+    const vals = [];
+    for (let b = 0; b < bars; b++) { let m = 0; for (let i = b * per; i < Math.min(n, (b + 1) * per); i++) m = Math.max(m, Math.abs(peaks[i * 2]), Math.abs(peaks[i * 2 + 1])); vals.push(m); }
+    const top = Math.max(...vals, 1e-4);
+    const svg = `<svg viewBox="0 0 ${bars * 3} 20" preserveAspectRatio="none">${vals.map((v, i) => { const h = Math.max(1.5, (v / top) * 20); return `<rect x="${i * 3}" y="${((20 - h) / 2).toFixed(2)}" width="2" height="${h.toFixed(2)}" rx=".6"/>`; }).join('')}</svg>`;
+    waveCache.set(path, svg);
+    return svg;
+  }
+  function padLen(p) {
+    const dur = p.file && engine.durations.get(p.file.path);
+    if (!dur) return null;
+    const end = p.outPoint > 0 ? Math.min(p.outPoint, dur) : dur;
+    return Math.max(0, end - (p.inPoint || 0));
+  }
+  const MODE_TXT = { oneshot: '1-shot', toggle: 'Toggle', hold: 'Hold', overlap: 'Overlap' };
+  function fmtShort(t) { if (t === Infinity) return '∞'; t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+  function padHtml(p, i, bi, cls = 'pad') {
+    const letter = String.fromCharCode(65 + (bi % 26));
+    if (!p.file && !p.name) return `<button class="${cls} empty-pad${p.id === selPad ? ' sel' : ''}" data-id="${p.id}" data-i="${i}"><span class="ptop"><span class="pid">${letter}${i + 1}</span>${p.key ? `<span class="pkey">${esc(p.key)}</span>` : ''}</span><span class="pempty">+ Add a sound</span></button>`;
+    const col = COLORS[p.color] || '#6b6e77';
+    const miss = p.file && missing.has(p.file.path);
+    const playing = padVoices.has(p.id);
+    const len = padLen(p);
+    const modeTxt = p.loop ? 'Loop' : MODE_TXT[p.mode];
+    return `<button class="${cls}${p.id === selPad ? ' sel' : ''}${playing ? ' playing' : ''}${p.loop ? ' looping' : ''}${miss ? ' missing' : ''}" data-id="${p.id}" data-i="${i}" style="--pc:${col}">
+        <span class="pedge"></span><span class="pfill"></span>
+        <span class="ptop"><span class="pid">${letter}${i + 1}</span>${p.key ? `<span class="pkey">${esc(p.key)}</span>` : ''}<span class="led"></span></span>
+        <span class="pname">${miss ? '⚠ ' : ''}${esc(p.name || (p.file ? stripExt(p.file.name) : ''))}</span>
+        <span class="pwave">${padWave(p.file && p.file.path)}</span>
+        <span class="pmeta"><span class="pmode">${playing ? (p.loop ? 'Loop' : 'Play') : modeTxt}</span><span class="ptime">${p.loop ? '∞' : len === null ? '' : fmtShort(len)}</span></span>
+      </button>`;
   }
   function renderPads() {
     const bank = show.banks[bankIdx];
     if (!bank) return;
     const grid = $('#padGrid');
     grid.style.setProperty('--cols', bank.cols || 4);
-    grid.innerHTML = bank.pads.map((p, i) => {
-      if (!p.file && !p.name) return `<button class="pad empty-pad${p.id === selPad ? ' sel' : ''}" data-id="${p.id}" data-i="${i}"><span>+ Drop a sound</span><span class="pkey" style="position:absolute;right:10px;bottom:8px">${esc(p.key)}</span></button>`;
-      const col = COLORS[p.color] || '';
-      const miss = p.file && missing.has(p.file.path);
-      const playing = padVoices.has(p.id);
-      const modeTxt = { oneshot: 'Restart', toggle: 'Toggle', hold: 'Hold', overlap: 'Overlap' }[p.mode] + (p.loop ? ' · loop' : '');
-      return `<button class="pad${p.id === selPad ? ' sel' : ''}${playing ? ' playing' : ''}${miss ? ' missing' : ''}" data-id="${p.id}" data-i="${i}" style="${col ? `--pc:${col}` : ''}">
-        <span class="pstripe"></span><span class="pfill"></span>
-        <span class="pname">${miss ? '⚠ ' : ''}${esc(p.name || (p.file ? stripExt(p.file.name) : ''))}</span>
-        <span class="pmeta"><span class="pmode">${modeTxt}</span>${p.key ? `<span class="pkey">${esc(p.key)}</span>` : ''}</span>
-      </button>`;
-    }).join('');
+    grid.innerHTML = bank.pads.map((p, i) => padHtml(p, i, bankIdx)).join('');
+    renderQuickPads();
+    // load this bank's sounds so waveforms and lengths show (and pads fire instantly)
+    for (const p of bank.pads) if (p.file && !padPreload.has(p.file.path) && !missing.has(p.file.path)) { padPreload.add(p.file.path); loadFile(p.file).then(scheduleRender, () => {}); }
+  }
+  // quick pads under the cue list (phone): first sounds of the effects bank
+  function quickBank() {
+    let bi = show.banks.findIndex((b) => /effect/i.test(b.name));
+    if (bi < 0) bi = show.banks.findIndex((b) => b.pads.some((p) => p.file));
+    return bi;
+  }
+  function renderQuickPads() {
+    const box = $('#quickPads'); if (!box) return;
+    const bi = quickBank();
+    const bank = show.banks[bi];
+    const pads = bank ? bank.pads.map((p, i) => [p, i]).filter(([p]) => p.file).slice(0, 4) : [];
+    box.hidden = !pads.length;
+    box.innerHTML = pads.length ? `<div class="qh">Quick pads · ${esc(bank.name)}</div><div class="qgrid">${pads.map(([p, i]) => padHtml(p, i, bi, 'pad qpad')).join('')}</div>` : '';
   }
 
   // live progress (60 fps): active list, cue progress bars, pad fills, meters, clock
@@ -447,7 +496,8 @@
     const toPct = (g) => Math.max(0, Math.min(100, ((20 * Math.log10(g || 1e-6)) + 60) / 60 * 100));
     $('#mL').style.height = toPct(l) + '%'; $('#mR').style.height = toPct(r) + '%';
     // clock
-    const d = new Date(); $('#clock').textContent = d.toTimeString().slice(0, 8);
+    const d = new Date(); const clk = d.toTimeString().slice(0, 8); $('#clock').textContent = clk;
+    const sub = `${clk} · ${show.cues.length} cue${show.cues.length === 1 ? '' : 's'}`; const ms = $('#mSub'); if (ms.textContent !== sub) ms.textContent = sub;
     // active list
     const items = [];
     for (const [id, run] of runs) {
@@ -464,6 +514,8 @@
       items.push({ id, kind: 'pad', num: p.key || 'Pad', name: p.name || (p.file ? stripExt(p.file.name) : 'Pad'), el: v.position(), total: v.loop ? Infinity : v.length, rem: v.remaining(), status: v.state === 'paused' ? 'paused' : 'running' });
     }
     renderActive(items);
+    document.body.classList.toggle('has-active', items.length > 0);
+    $('#mPause').classList.toggle('on', $('#pauseBtn').classList.contains('on'));
     lastItems = items;
     // cue rows
     for (const it of items) {
@@ -471,8 +523,12 @@
         const row = $(`.cue[data-id="${it.id}"] .prog`);
         if (row) row.style.width = (it.total === Infinity ? 100 : it.total > 0 ? Math.min(100, it.el / it.total * 100) : 0) + '%';
       } else {
-        const pf = $(`.pad[data-id="${it.id}"] .pfill`);
-        if (pf) pf.style.width = (it.total === Infinity ? 100 : Math.min(100, it.el / it.total * 100)) + '%';
+        for (const pe of $$(`.pad[data-id="${it.id}"]`)) {
+          const pf = pe.querySelector('.pfill');
+          if (pf) pf.style.width = (it.total === Infinity ? 100 : Math.min(100, it.el / it.total * 100)) + '%';
+          const pt = pe.querySelector('.ptime');
+          if (pt) pt.textContent = it.rem === Infinity ? '∞' : '−' + fmtShort(it.rem);
+        }
       }
     }
     // inspector waveform playhead
@@ -487,6 +543,7 @@
     const key = items.map((i) => i.kind + i.id + i.status).join('|');
     if (key !== lastActiveKey) {
       lastActiveKey = key;
+      $('.active-h').textContent = items.length ? `Active · ${items.length}` : 'Playing';
       if (!items.length) { box.innerHTML = '<div class="active-none">Nothing playing</div>'; return; }
       box.innerHTML = items.map((i) => `<div class="ac ac-${i.kind} ${i.status}" data-kind="${i.kind}" data-id="${i.id}">
         <span class="num">${esc(i.num)}</span><span class="nm">${esc(i.name)}</span>
@@ -882,6 +939,21 @@
     for (const p of paths) loadFile({ path: p }).then(scheduleRender);
   });
   $('#bankTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-bank]'); if (!b) return; bankIdx = +b.dataset.bank; selPad = null; renderPads(); renderBanks(); renderInspector(); });
+  $('#mnav').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mv === 'cues') { setView('cues'); return; }
+    bankIdx = +b.dataset.bank; selPad = null; setView('pads'); renderPads(); renderBanks();
+  });
+  $('#quickPads').addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.pad'); if (!el) return;
+    const pad = padById(el.dataset.id); if (!pad || !pad.file) return;
+    triggerPadDown(pad);
+    const up = () => { padUp(pad); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointerup', up);
+  });
+  $('#quickPads').addEventListener('contextmenu', (e) => e.preventDefault());
+  $$('[data-proxy]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.proxy).click()));
+  $('#mVol').addEventListener('input', (e) => { const m = $('#masterVol'); m.value = e.target.value; m.dispatchEvent(new Event('input')); });
   $('#addBank').addEventListener('click', () => edit(() => { show.banks.push(newBank(show.banks.length + 1)); bankIdx = show.banks.length - 1; selPad = null; }));
 
   // ---------- active list buttons ----------
@@ -965,6 +1037,8 @@
     $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.view === v));
     $('#cuesView').hidden = v !== 'cues'; $('#padsView').hidden = v !== 'pads';
     $('#cueTools').hidden = v !== 'cues'; $('#padTools').hidden = v !== 'pads';
+    document.body.classList.toggle('view-cues', v === 'cues'); document.body.classList.toggle('view-pads', v === 'pads');
+    renderBanks();
     renderInspector();
   }
   $$('.tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.view)));
@@ -983,7 +1057,7 @@
   $('#fadeAllBtn').addEventListener('click', fadeAll);
   $('#stopAllBtn').addEventListener('click', () => stopAll());
   $('#lockBtn').addEventListener('click', () => setLocked(!locked));
-  $('#masterVol').addEventListener('input', (e) => { const v = +e.target.value; engine.setMaster(v); $('#masterOut').textContent = fmtDb(v); show.settings.master = v; markDirty(); });
+  $('#masterVol').addEventListener('input', (e) => { const v = +e.target.value; engine.setMaster(v); $('#masterOut').textContent = fmtDb(v); $('#mVol').value = v; $('#mVolOut').textContent = fmtDb(v); show.settings.master = v; markDirty(); });
   $('#showName').addEventListener('input', (e) => { if (locked) return; liveEdit('name', () => { show.name = e.target.value || 'Untitled show'; }); document.title = `${show.name} • · Selene Cue`; });
   $('#showName').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
 
@@ -1210,7 +1284,7 @@
     undo.length = 0; redo.length = 0; missing.clear();
     selCue = null; selPad = null; bankIdx = 0;
     playhead = show.cues[0]?.id || null;
-    engine.setMaster(show.settings.master || 0); $('#masterVol').value = show.settings.master || 0; $('#masterOut').textContent = fmtDb(show.settings.master || 0);
+    engine.setMaster(show.settings.master || 0); $('#masterVol').value = show.settings.master || 0; $('#masterOut').textContent = fmtDb(show.settings.master || 0); $('#mVol').value = show.settings.master || 0; $('#mVolOut').textContent = fmtDb(show.settings.master || 0);
     engine.setPadBus(show.settings.padVolume || 0);
     renderAll();
     resolveShowFiles();

@@ -37,6 +37,7 @@
       this.meterBuf = new Float32Array(1024);
       this.buffers = new Map(); // path -> Promise<AudioBuffer>
       this.peaks = new Map();   // path -> Float32Array (min/max pairs)
+      this.durations = new Map(); // path -> seconds
       this.voices = new Set();
       this.sinkId = '';
     }
@@ -60,14 +61,14 @@
       if (!this.buffers.has(path)) {
         const p = window.sc.readFile(path)
           .then((ab) => this.ctx.decodeAudioData(ab))
-          .then((buf) => { this.peaks.set(path, Engine.computePeaks(buf, 1600)); return buf; });
+          .then((buf) => { this.peaks.set(path, Engine.computePeaks(buf, 1600)); this.durations.set(path, buf.duration); return buf; });
         p.catch(() => this.buffers.delete(path));
         this.buffers.set(path, p);
       }
       return this.buffers.get(path);
     }
     loaded(path) { return this.buffers.has(path); }
-    forget(path) { this.buffers.delete(path); this.peaks.delete(path); }
+    forget(path) { this.buffers.delete(path); this.peaks.delete(path); this.durations.delete(path); }
 
     static computePeaks(buf, n) {
       const out = new Float32Array(n * 2);
