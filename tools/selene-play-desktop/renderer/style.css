@@ -291,3 +291,118 @@ body.mac .menu:not(.ctx) { left: 84px; }
 /* a dialog or menu must win over the window-drag area of the top bar (Mac title bar), or it can't be clicked */
 .modal, .modal *, .menu, .menu * { -webkit-app-region: no-drag; }
 body:has(.modal:not([hidden])) .topbar, body:has(.modal:not([hidden])) .topbar *, body:has(.menu:not([hidden])) .topbar, body:has(.menu:not([hidden])) .topbar * { -webkit-app-region: no-drag; }
+
+/* ---------- iPad (touch, wider than a phone): finger-sized controls, room for the status bar ---------- */
+@media (pointer: coarse) and (min-width: 761px) {
+  html, body { font-size: 14px; }
+  .topbar { padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 6px)); padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .playbtn { width: 104px; height: 84px; }
+  .tbtns { grid-template-columns: 96px 92px; }
+  .tbtn { font-size: 13px; }
+  .talk { height: 76px; width: 84px; }
+  .meter { height: 76px; }
+  .now-title { font-size: 19px; }
+  .now-wave { height: 32px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .side-h { height: 46px; }
+  .mini { height: 32px; padding: 0 12px; font-size: 13px; }
+  .li { padding: 11px 10px; }
+  .li-name { font-size: 15px; }
+  .srow { padding-top: 6px; padding-bottom: 6px; }
+  .srow { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .srow span { overflow: hidden; text-overflow: ellipsis; }
+  .srow input[type=time] { width: 112px; font-size: 13px; padding: 6px 4px; }
+  .list-h { height: 62px; }
+  .list-name { font-size: 19px; }
+  .tog, .addbtn { height: 40px; padding: 0 14px; font-size: 14px; }
+  .tog svg, .addbtn svg { width: 16px; height: 16px; }
+  .thead { height: 32px; }
+  .tr { height: 54px; }
+  .tr .t-title { font-size: 15.5px; }
+  .tr .t-artist { font-size: 14px; }
+  .tr .t-x { width: 36px; height: 36px; opacity: .55; font-size: 20px; }
+  .thead, .tr { grid-template-columns: 40px 22px minmax(140px, 2.2fr) minmax(100px, 1.4fr) 62px 68px 40px; }
+  .card { padding: 12px 14px 14px; }
+  .row { min-height: 40px; grid-template-columns: 104px minmax(0, 1fr) 56px; }
+  .chk { padding-top: 9px; font-size: 14px; }
+  .chk input, .srow input[type=checkbox] { width: 20px; height: 20px; }
+  select { height: 38px; font-size: 14px; }
+  .switch { width: 46px; height: 28px; }
+  .switch i::after { width: 22px; height: 22px; left: 3px; top: 3px; }
+  .switch input:checked + i::after { transform: translateX(18px); }
+  input[type=range] { height: 28px; }
+  .menu button { padding: 12px 14px; font-size: 15px; }
+  .tracks, .mix { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+}
+/* iPad portrait: brand and buttons on one line, the transport across the whole width below */
+@media (pointer: coarse) and (min-width: 761px) and (max-width: 1100px) {
+  .topbar { grid-template-columns: 1fr auto; grid-template-areas: "brand right" "transport transport"; row-gap: 10px; }
+  .brand { grid-area: brand; } .right { grid-area: right; } .transport { grid-area: transport; }
+  .appname { display: block; }
+  .clockbox { display: block; }
+  .right .master { display: flex; }
+  .talk { height: 44px; width: auto; flex-direction: row; padding: 0 14px; gap: 8px; }
+  .talk-dot { width: 18px; height: 18px; }
+  .talk-dot::after { inset: 3px; }
+  .meter { height: 44px; }
+  .t-gain { display: block; }
+  .thead, .tr { grid-template-columns: 38px 22px minmax(120px, 2fr) minmax(90px, 1.3fr) 58px 64px 40px; }
+  .mix .card { flex: 1 0 230px; }
+  :root { --side: 236px; }
+  .list-info { display: none; }
+  .list-name { max-width: 60%; }
+}
+
+/* ---------- Settings on iPad and iPhone ---------- */
+@media (pointer: coarse) and (min-width: 761px) {
+  .sheet { width: min(720px, 92vw); max-height: 88vh; }
+  .sheet-h { padding: 14px 16px 12px 22px; }
+  .sheet-h h2 { font-size: 19px; }
+  .sheet-b { padding: 16px 22px 22px; }
+  .group { padding: 14px 16px; }
+  .group h3 { font-size: 12px; }
+  .group .row { min-height: 48px; grid-template-columns: 230px minmax(0, 1fr) auto; font-size: 15px; }
+  .group .row input[type=number] { height: 40px; width: 110px; font-size: 15px; }
+  .group .row input[type=checkbox] { width: 24px; height: 24px; }
+  .hint { font-size: 13.5px; }
+}
+@media (max-width: 760px) {
+  .modal { place-items: stretch; background: var(--bg); }
+  .sheet { width: 100%; max-width: none; max-height: none; height: 100%; border: 0; border-radius: 0; }
+  .sheet-h { padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 10px 18px; background: var(--panel); }
+  .sheet-h h2 { font-size: 20px; }
+  .sheet-h .icon-btn { width: 44px; height: 44px; }
+  .sheet-h .icon-btn svg { width: 24px; height: 24px; }
+  .sheet-b { padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 24px); -webkit-overflow-scrolling: touch; }
+  .group { padding: 14px; }
+  .group h3 { font-size: 12px; margin-bottom: 10px; }
+  .group .row { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; font-size: 16px; white-space: normal; gap: 6px 12px; }
+  .group .row label { line-height: 1.25; }
+  .group .row select { grid-column: 1 / 3; height: 46px; font-size: 16px; }
+  .group .row select:only-of-type { width: 100%; }
+  .group .row input[type=number] { height: 44px; width: 100px; font-size: 16px; }
+  .group .row input[type=checkbox] { width: 26px; height: 26px; justify-self: end; }
+  .group .row .val { grid-column: 1 / 3; }
+  .hint { font-size: 14px; }
+  .about { padding-bottom: 8px; }
+}
+/* phone: finger-sized controls in the Mix & ducking and Playlists tabs */
+@media (max-width: 760px) {
+  .mix .row { min-height: 46px; grid-template-columns: 112px minmax(0, 1fr) 58px; font-size: 15px; }
+  .mix .row select { height: 44px; font-size: 16px; }
+  .mix .chk { font-size: 15px; padding-top: 10px; }
+  .mix .chk input, .srow input[type=checkbox] { width: 22px; height: 22px; }
+  .mix input[type=range] { height: 30px; }
+  .switch { width: 50px; height: 30px; }
+  .switch i { border-radius: 15px; }
+  .switch i::after { width: 24px; height: 24px; left: 3px; top: 3px; }
+  .switch input:checked + i::after { transform: translateX(20px); }
+  .mini { height: 34px; padding: 0 12px; font-size: 13px; }
+  .li-name { font-size: 16px; }
+  .srow { grid-template-columns: 26px minmax(0, 1fr) auto; min-height: 50px; font-size: 15px; }
+  .srow input[type=time] { width: 128px; font-size: 15px; padding: 8px 6px; }
+  .shint { font-size: 13px; }
+  .shint input { width: 52px; font-size: 14px; padding: 4px; }
+  .menu button { padding: 13px 14px; font-size: 16px; }
+}
