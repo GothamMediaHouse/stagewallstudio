@@ -714,3 +714,23 @@ body.no-bigmeter .bigmeter { display: none !important; }
   .bigmeter { gap: 2px; padding-bottom: 6px; }
 }
 @media (max-width: 700px) { .bm-scale { display: none; } }
+/* phone: icon page bar like iPad (Matt: "rather there be an icon look"); banks and cue lists switch on their own page */
+@media (max-width: 700px) {
+  .pagebar > .mnav { display: none !important; }
+  .pagebar > button { display: flex; }
+  .pagebar { padding: 2px 8px calc(2px + env(safe-area-inset-bottom)); justify-content: space-around; }
+  .pagebar button { min-width: 0; flex: 1; height: 50px; font-size: 11px; }
+  .pagebar svg { width: 22px; height: 22px; }
+  #libCues, #libPads { display: none !important; }
+  #padTools { flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  #padTools::-webkit-scrollbar { display: none; }
+  #padTools #bankTabs, .tools .banks { display: flex !important; gap: 6px; margin-right: 4px; }
+  #padTools .banks button { height: 34px; padding: 0 14px; font-size: 13px; font-weight: 600; border-radius: 8px; }
+  #listTabs:not([hidden]) { display: flex !important; flex: 1 1 100%; order: -1; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  #listTabs button { height: 30px; }
+}
+@media (max-width: 700px) {
+  #padTools { flex: 1 1 0; }
+  #listTabs:not([hidden]) { display: none !important; }
+  #listTabs:not([hidden]):has(> button:nth-child(3)) { display: flex !important; }
+}
