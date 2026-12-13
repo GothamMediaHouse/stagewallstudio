@@ -645,3 +645,5 @@ body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { body { grid-template-columns: minmax(0, 1fr) var(--side, 300px); } }
 .tools { min-width: 0; }
 @media (max-width: 700px) { .tabs > .tools { flex: 1 1 0; min-width: 0; } }
+.group .row input[type=range] { min-width: 0; }
+@media (max-width: 700px) { .group .row > label { width: auto; flex: 0 1 46%; } .group .row output { width: 52px; flex: none; } }

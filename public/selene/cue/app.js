@@ -1562,7 +1562,8 @@
     if (window.sc.remoteStart) { $('#remotePort').value = prefs.remote?.port || 53110; showRemoteInfo(); } else $('#remoteGroup').hidden = true;
     $('#aboutVer').textContent = `Selene Cue ${info.version}`;
     try {
-      await navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {});
+      // device names need one mic permission; skip it in the iPhone/iPad app (it would switch the audio session to record and stop Spotify)
+      if (!window.__seleneNative) await navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {});
       const all = await navigator.mediaDevices.enumerateDevices();
       const devs = all.filter((d) => d.kind === 'audiooutput');
       const opt = (d, cur) => { const v = d.deviceId === 'default' ? '' : d.deviceId; return `<option value="${esc(v)}" ${v === (cur || '') ? 'selected' : ''}>${esc(d.label || 'Output')}</option>`; };
