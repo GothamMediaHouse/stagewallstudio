@@ -184,7 +184,8 @@
   };
 
   // iPhone/iPad: play through the ringer/silent switch like a music app, and keep the screen awake during a show
-  try { if (navigator.audioSession && !window.__seleneNative) navigator.audioSession.type = 'playback'; } catch {}
+  // also inside the native iOS app: WebKit plays Web Audio in its own process, so the app's AVAudioSession category alone does not get past the silent switch
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   let wakeLock = null;
   const keepAwake = async () => { try { if (navigator.wakeLock && !document.hidden && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} };
   document.addEventListener('visibilitychange', keepAwake);
