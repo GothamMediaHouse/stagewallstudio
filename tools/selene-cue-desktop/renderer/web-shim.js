@@ -83,10 +83,10 @@
     const v = await idb('files', 'readonly', (st) => st.get(id));
     return v ? v.blob : null;
   }
+  const fileRefs = (s) => { const out = []; const cs = [...(s.cues || []), ...(s.lists || []).flatMap((l) => l.cues || [])]; for (const c of cs) { if (c.file) out.push(c.file); for (const f of c.files || []) out.push(f); } for (const b of s.banks || []) for (const p of b.pads || []) if (p.file) out.push(p.file); return out; };
   function usedPaths(show) {
     const out = new Set();
-    for (const c of show.cues || []) if (c.file && c.file.path) out.add(c.file.path);
-    for (const b of show.banks || []) for (const p of b.pads || []) if (p.file && p.file.path) out.add(p.file.path);
+    for (const f of fileRefs(show)) if (f.path) out.add(f.path);
     return [...out].filter((p) => p.startsWith('idb:'));
   }
   async function exportShow(show) {
@@ -119,7 +119,7 @@
       map[oldPath] = storeFile(file);
     }
     const fix = (o) => { if (o && o.file && map[o.file.path]) o.file.path = map[o.file.path]; };
-    (show.cues || []).forEach(fix); (show.banks || []).forEach((b) => (b.pads || []).forEach(fix));
+    fileRefs(show).forEach((f) => { if (map[f.path]) f.path = map[f.path]; });
     const key = uid();
     await idb('shows', 'readwrite', (st) => st.put({ name: show.name, saved: Date.now(), show }, key));
     localStorage.setItem('selenecue-last', key);

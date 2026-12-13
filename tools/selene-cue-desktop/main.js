@@ -115,6 +115,10 @@ function buildMenu() {
       { label: 'New Stop Cue', accelerator: 'CmdOrCtrl+3', click: cmd('new-stop') },
       { label: 'New Wait Cue', accelerator: 'CmdOrCtrl+4', click: cmd('new-wait') },
       { label: 'New Note', accelerator: 'CmdOrCtrl+5', click: cmd('new-note') },
+      { label: 'New Group Cue', accelerator: 'CmdOrCtrl+6', click: cmd('new-group') },
+      { label: 'New Playlist Cue', accelerator: 'CmdOrCtrl+7', click: cmd('new-playlist') },
+      { type: 'separator' },
+      { label: 'New Cue List', accelerator: 'CmdOrCtrl+Shift+N', click: cmd('new-list') },
       { type: 'separator' },
       { label: 'Preview Selected Cue', accelerator: 'V', registerAccelerator: false, click: cmd('preview') },
     ] },
@@ -181,14 +185,14 @@ ipcMain.handle('show:save', async (_e, { path: p, show, saveAs }) => {
   const dir = path.dirname(target);
   const withRel = JSON.parse(JSON.stringify(show));
   const rel = (f) => { if (f && f.path && !f.path.startsWith('lib:')) f.rel = path.relative(dir, f.path).split(path.sep).join('/'); };
-  (withRel.cues || []).forEach((c) => rel(c.file));
-  (withRel.banks || []).forEach((b) => (b.pads || []).forEach((pd) => rel(pd.file)));
+  fileRefs(withRel).forEach(rel);
   const tmp = target + '.tmp';
   await fs.promises.writeFile(tmp, JSON.stringify(withRel, null, 2));
   await fs.promises.rename(tmp, target);
   addRecent(target);
   return target;
 });
+const fileRefs = (s) => { const out = []; const cs = [...(s.cues || []), ...(s.lists || []).flatMap((l) => l.cues || [])]; for (const c of cs) { if (c.file) out.push(c.file); for (const f of c.files || []) out.push(f); } for (const b of s.banks || []) for (const p of b.pads || []) if (p.file) out.push(p.file); return out; };
 ipcMain.handle('show:resolve', (_e, { showPath, file }) => {
   // Find an audio file: absolute path first, then relative to the show, then same name next to the show
   if (!file) return null;
@@ -225,12 +229,10 @@ ipcMain.handle('show:collect', async (_e, { show }) => {
     f.path = copied.get(f.path);
   };
   const copy = JSON.parse(JSON.stringify(show));
-  for (const c of copy.cues || []) await copyOne(c.file);
-  for (const b of copy.banks || []) for (const pd of b.pads || []) await copyOne(pd.file);
+  for (const f of fileRefs(copy)) await copyOne(f);
   const target = path.join(dir, `${copy.name || 'Show'}.selene`);
   const rel = (f) => { if (f && f.path && !f.path.startsWith('lib:')) f.rel = path.relative(dir, f.path).split(path.sep).join('/'); };
-  (copy.cues || []).forEach((c) => rel(c.file));
-  (copy.banks || []).forEach((b) => (b.pads || []).forEach((pd) => rel(pd.file)));
+  fileRefs(copy).forEach(rel);
   await fs.promises.writeFile(target, JSON.stringify(copy, null, 2));
   addRecent(target);
   return { path: target, show: copy, count: copied.size };

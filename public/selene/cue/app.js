@@ -18,7 +18,7 @@
   };
   const fmtDb = (db) => (db <= -60 ? '−∞' : `${db > 0 ? '+' : ''}${(+db).toFixed(1)}`) + ' dB';
   const COLORS = { '': null, amber: '#c9a34a', blue: '#5677b8', violet: '#7d6bb5', rose: '#b5607e', teal: '#3f9c94', green: '#3f9e73', red: '#b9524f', grey: '#7a7f89' };
-  const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note' };
+  const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note', group: 'Group', playlist: 'Playlist' };
   const PAD_KEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
 
   const engine = new Engine();
@@ -26,7 +26,7 @@
   let prefs = { outputId: '', midi: {}, osc: { on: false, port: 53100 } };
 
   // ---------- show model ----------
-  function newPad(i) { return { id: uid(), name: '', file: null, color: '', mode: 'oneshot', loop: false, volume: 0, pan: 0, fadeIn: 0, fadeOut: 0.3, inPoint: 0, outPoint: 0, key: PAD_KEYS[i] || '', midi: null, choke: '' }; }
+  function newPad(i) { return { id: uid(), name: '', file: null, color: '', mode: 'oneshot', loop: false, volume: 0, pan: 0, fadeIn: 0, fadeOut: 0.3, inPoint: 0, outPoint: 0, key: PAD_KEYS[i] || '', midi: null, choke: '', duck: 0 }; }
   function newBank(n) { return { id: uid(), name: `Bank ${n}`, cols: 4, pads: Array.from({ length: 16 }, (_, i) => newPad(i)) }; }
   // Built-in sound libraries (renderer/library): made for Selene Cue, free to use in any show
   let LIB = {};
@@ -38,22 +38,33 @@
   }
   function newShow() {
     const banks = Object.keys(LIB).map(libBank).filter(Boolean);
+    const cues = [];
     return {
       app: 'selene-cue', version: 1, name: 'Untitled show',
       settings: { stopAllFade: 0.5, fadeAllTime: 3, goGuard: 0.3, defaultFade: 3, padVolume: 0, master: 0 },
-      cues: [], banks: banks.length ? banks : [newBank(1)],
+      cues, lists: [{ id: uid(), name: 'Main', cues }], curList: 0, banks: banks.length ? banks : [newBank(1)],
     };
   }
   function newCue(type, extra = {}) {
     const c = { id: uid(), number: '', name: '', type, color: '', notes: '', preWait: 0, cont: 'none' };
-    if (type === 'audio') Object.assign(c, { file: null, volume: 0, pan: 0, inPoint: 0, outPoint: 0, loop: false, fadeIn: 0, fadeOut: 0, curve: 'smooth' });
+    if (type === 'audio') Object.assign(c, { file: null, volume: 0, pan: 0, inPoint: 0, outPoint: 0, loop: false, fadeIn: 0, fadeOut: 0, curve: 'smooth', xfade: 0, duck: 0 });
     if (type === 'fade') Object.assign(c, { target: '', level: -60, duration: show.settings.defaultFade, curve: 'smooth', stopWhenDone: true });
     if (type === 'stop') Object.assign(c, { target: '', fade: 0 });
     if (type === 'wait') Object.assign(c, { duration: 5 });
+    if (type === 'group') Object.assign(c, { members: [] });
+    if (type === 'playlist') Object.assign(c, { files: [], shuffle: false, loop: false, volume: 0, gap: 0, xfade: 0, duck: 0 });
     return Object.assign(c, extra);
   }
 
   let show = newShow();
+  // several cue lists per show: show.lists holds them all, show.cues is the one on screen
+  const listHeads = new Map(); // list id -> its standby cue, so each list keeps its place
+  function normalizeLists() {
+    if (!Array.isArray(show.lists) || !show.lists.length) show.lists = [{ id: uid(), name: 'Main', cues: show.cues || [] }];
+    show.curList = Math.max(0, Math.min(show.lists.length - 1, show.curList | 0));
+    show.cues = show.lists[show.curList].cues;
+  }
+  normalizeLists();
   let showPath = null;
   let dirty = false;
   let selCue = null;    // cue id
@@ -92,13 +103,16 @@
   function doUndo() { if (!undo.length || locked) return; redo.push(JSON.stringify(show)); show = JSON.parse(undo.pop()); afterModelSwap(); markDirty(); }
   function doRedo() { if (!redo.length || locked) return; undo.push(JSON.stringify(show)); show = JSON.parse(redo.pop()); afterModelSwap(); markDirty(); }
   function afterModelSwap() {
+    normalizeLists();
     if (!show.cues.find((c) => c.id === selCue)) selCue = null;
     if (!show.cues.find((c) => c.id === playhead)) playhead = show.cues[0]?.id || null;
     bankIdx = Math.min(bankIdx, show.banks.length - 1);
     renderAll();
   }
 
-  const cueById = (id) => show.cues.find((c) => c.id === id);
+  const allCues = () => show.lists.flatMap((l) => l.cues);
+  const cueById = (id) => (id ? allCues().find((c) => c.id === id) : undefined);
+  const listOf = (id) => (show.lists.find((l) => l.cues.some((c) => c.id === id)) || { cues: show.cues }).cues;
   const cueIndex = (id) => show.cues.findIndex((c) => c.id === id);
   const allPads = () => show.banks.flatMap((b) => b.pads);
   const padById = (id) => allPads().find((p) => p.id === id);
@@ -108,6 +122,8 @@
     if (c.type === 'fade') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Fade ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'} to ${c.level <= -60 ? 'silence' : fmtDb(c.level)}`; }
     if (c.type === 'stop') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Stop ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'}`; }
     if (c.type === 'wait') return `Wait ${c.duration}s`;
+    if (c.type === 'group') return `Group of ${(c.members || []).length} cue${(c.members || []).length === 1 ? '' : 's'}`;
+    if (c.type === 'playlist') return `Playlist · ${(c.files || []).length} song${(c.files || []).length === 1 ? '' : 's'}`;
     return 'Note';
   }
   function nextNumber() {
@@ -140,7 +156,22 @@
     if (c.type === 'fade') return c.duration;
     if (c.type === 'wait') return c.duration;
     if (c.type === 'stop') return c.fade || 0;
+    if (c.type === 'playlist') {
+      if (c.loop) return Infinity;
+      let t = 0; for (const f of c.files || []) { const d = durations.get(f.path); if (!d) return null; t += d + (c.gap || 0); }
+      return t;
+    }
+    if (c.type === 'group') {
+      let t = 0; for (const id of c.members || []) { const m = cueById(id); if (!m || m.type === 'group') continue; const l = cueLength(m); if (l === null) return null; t = Math.max(t, (m.preWait || 0) + l); }
+      return t;
+    }
     return 0;
+  }
+  function showFileRefs() {
+    const out = [];
+    for (const c of allCues()) { if (c.file) out.push(c.file); for (const f of c.files || []) out.push(f); }
+    for (const p of allPads()) if (p.file) out.push(p.file);
+    return out;
   }
 
   // ---------- loading audio ----------
@@ -159,7 +190,7 @@
   }
   async function resolveShowFiles() {
     // find every file (absolute, or next to the show), then decode them all so GO is instant
-    const files = [...show.cues.map((c) => c.file), ...allPads().map((p) => p.file)].filter(Boolean);
+    const files = showFileRefs();
     for (const f of files) {
       const found = await window.sc.resolve({ showPath, file: f });
       if (found && found !== f.path) f.path = found;
@@ -189,7 +220,7 @@
     for (const t of due) { try { t.fn(); } catch (e) { console.error(e); } }
   }, 4);
 
-  function nextCueAfter(c) { const i = cueIndex(c.id); return i >= 0 ? show.cues[i + 1] || null : null; }
+  function nextCueAfter(c) { if (!c) return null; const l = listOf(c.id); const i = l.findIndex((x) => x.id === c.id); return i >= 0 ? l[i + 1] || null : null; }
 
   let lastGo = 0;
   function go() {
@@ -240,7 +271,7 @@
   }
 
   function targetsOf(c) {
-    if (c.target === '*') return [...runs.values()].filter((r) => r.cue.id !== c.id && r.cue.type === 'audio');
+    if (c.target === '*') return [...runs.values()].filter((r) => r.cue.id !== c.id && (r.cue.type === 'audio' || r.cue.type === 'playlist'));
     const r = runs.get(c.target);
     return r ? [r] : [];
   }
@@ -251,7 +282,8 @@
       const buf = await loadFile(c.file);
       if (!buf) { toast(`Can't find ${c.file.name}`, true); finishCue(c, run); return; }
       if (runs.get(c.id) !== run || run.stopped) return;
-      const v = engine.play(buf, { inPoint: c.inPoint, outPoint: c.outPoint, loop: c.loop, volume: c.volume, pan: c.pan, fadeIn: c.fadeIn, fadeOut: c.fadeOut, curve: c.curve, bus: 'cues' }, { id: c.id, kind: 'cue' });
+      if (c.xfade > 0 && !run.preview) crossfadeOthers(c, c.xfade);
+      const v = engine.play(buf, { inPoint: c.inPoint, outPoint: c.outPoint, loop: c.loop, volume: c.volume, pan: c.pan, fadeIn: Math.max(c.fadeIn || 0, c.xfade || 0), fadeOut: c.fadeOut, curve: c.curve, bus: c.duck < 0 ? 'fg' : 'cues' }, { id: c.id, kind: 'cue' });
       run.voices.add(v);
       run.total = v.loop ? Infinity : v.length;
       v.onEnd = () => { run.voices.delete(v); if (!run.voices.size) finishCue(c, run); };
@@ -274,7 +306,46 @@
     } else if (c.type === 'wait') {
       run.total = c.duration;
       schedule(c.duration, () => finishCue(c, run), c.id, 'wait');
+    } else if (c.type === 'group') {
+      // a group starts all of its cues at the same moment
+      for (const id of c.members || []) { const m = cueById(id); if (m && m.id !== c.id && m.type !== 'group') fireCue(m, { preview: run.preview }); }
+      run.total = 0;
+      finishCue(c, run);
+    } else if (c.type === 'playlist') {
+      const files = (c.files || []).filter(Boolean);
+      if (!files.length) { finishCue(c, run); return; }
+      if (c.xfade > 0 && !run.preview) crossfadeOthers(c, c.xfade);
+      const order = () => { const o = files.map((_, i) => i); if (c.shuffle) for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+      run.order = order(); run.idx = -1;
+      run.next = async (first) => {
+        if (runs.get(c.id) !== run || run.stopped) return;
+        run.idx++;
+        if (run.idx >= run.order.length) { if (!c.loop) { if (!run.voices.size) finishCue(c, run); return; } run.order = order(); run.idx = 0; }
+        const f = files[run.order[run.idx]];
+        const buf = await loadFile(f);
+        if (runs.get(c.id) !== run || run.stopped) return;
+        if (!buf) { toast(`Can't find ${f.name}`, true); run.next(); return; }
+        const v = engine.play(buf, { volume: c.volume || 0, fadeIn: first ? Math.max(0, c.xfade || 0) : 0, bus: c.duck < 0 ? 'fg' : 'cues' }, { id: c.id, kind: 'cue' });
+        run.voices.add(v); run.track = stripExt(f.name); run.total = v.length;
+        v.onEnd = () => {
+          run.voices.delete(v);
+          if (runs.get(c.id) !== run || run.stopped || run.skipping) { if (!run.voices.size && !run.skipping) finishCue(c, run); return; }
+          if (c.gap > 0) schedule(c.gap, () => run.next(), c.id, 'gap'); else run.next();
+        };
+        if (pausedAll) v.pause();
+        scheduleRender();
+      };
+      run.next(true);
     }
+  }
+  function crossfadeOthers(c, t) {
+    for (const [id, r] of runs) if (id !== c.id && !r.preview && (r.cue.type === 'audio' || r.cue.type === 'playlist') && r.status !== 'waiting') stopCue(id, t);
+  }
+  function skipSong(id) {
+    const run = runs.get(id); if (!run || !run.next) return;
+    run.skipping = true;
+    for (const v of [...run.voices]) v.stop(0.4);
+    setTimeout(() => { run.skipping = false; run.next(); }, 450);
   }
 
   function stopCue(id, fade = 0) {
@@ -367,6 +438,7 @@
 
   // ---------- rendering ----------
   function renderAll() {
+    renderLists();
     $('#showName').value = show.name;
     document.title = `${show.name}${dirty ? ' •' : ''} · Selene Cue`;
     renderCues(); renderStandby(); renderPads(); renderBanks(); renderInspector();
@@ -379,6 +451,8 @@
   }
   function targetText(c) {
     if (c.type === 'audio') return c.file ? esc(c.file.name) : '<span style="color:var(--dim)">No file</span>';
+    if (c.type === 'group') { const ms = (c.members || []).map(cueById).filter(Boolean); return ms.length ? esc(ms.map((m) => m.number || m.name || defaultName(m)).join(', ')) : '<span style="color:var(--dim)">Pick cues</span>'; }
+    if (c.type === 'playlist') { const fs = c.files || []; return fs.length ? esc(fs.slice(0, 3).map((f) => stripExt(f.name)).join(', ') + (fs.length > 3 ? ` +${fs.length - 3}` : '')) + (c.shuffle ? ' · shuffle' : '') + (c.loop ? ' · loop' : '') : '<span style="color:var(--dim)">Add songs</span>'; }
     if (c.type === 'fade' || c.type === 'stop') {
       if (c.target === '*') return 'Everything playing';
       const t = cueById(c.target); return t ? esc(cueLabel(t)) : '<span style="color:var(--dim)">Pick a cue</span>';
@@ -419,7 +493,7 @@
 
   function renderBanks() {
     $('#bankTabs').innerHTML = show.banks.map((b, i) => `<button class="${i === bankIdx ? 'on' : ''}" data-bank="${i}" title="${esc(b.name)}">${esc(b.name)}</button>`).join('');
-    $('#mnav').innerHTML = `<button data-mv="cues" class="${view === 'cues' ? 'on' : ''}">Cues</button>` +
+    $('#mnav').innerHTML = (show.lists.length > 1 ? show.lists.map((l, i) => `<button data-mv="cues" data-list="${i}" class="${view === 'cues' && i === show.curList ? 'on' : ''}">${esc(l.name)}</button>`).join('') : `<button data-mv="cues" class="${view === 'cues' ? 'on' : ''}">Cues</button>`) +
       show.banks.map((b, i) => `<button data-bank="${i}" class="${view === 'pads' && i === bankIdx ? 'on' : ''}">${esc(b.name)}</button>`).join('');
     renderQuickPads();
   }
@@ -508,9 +582,9 @@
       const c = run.cue;
       let el = 0, total = run.total, rem;
       if (run.status === 'waiting') { total = c.preWait; el = Math.max(0, (pausedAll ? pausedAt : now) - (run.preEnd - c.preWait)); rem = total - el; }
-      else if (c.type === 'audio') { const v = [...run.voices][0]; if (v) { el = v.position(); total = v.loop ? Infinity : v.length; rem = v.remaining(); } else { rem = 0; } }
+      else if (c.type === 'audio' || c.type === 'playlist') { const v = [...run.voices][0]; if (v) { el = v.position(); total = v.loop ? Infinity : v.length; rem = v.remaining(); } else { rem = 0; } }
       else { el = Math.max(0, (pausedAll ? pausedAt : now) - run.startedAt); rem = Math.max(0, total - el); }
-      items.push({ id, kind: 'cue', num: c.number || '•', name: c.name || defaultName(c), el, total, rem, status: run.status });
+      items.push({ id, kind: 'cue', num: c.number || '•', name: (c.name || defaultName(c)) + (run.track ? ' · ' + run.track : ''), el, total, rem, status: run.status });
     }
     for (const [id, set] of padVoices) {
       const p = padById(id); const v = [...set][0];
@@ -518,6 +592,11 @@
       items.push({ id, kind: 'pad', num: p.key || 'Pad', name: p.name || (p.file ? stripExt(p.file.name) : 'Pad'), el: v.position(), total: v.loop ? Infinity : v.length, rem: v.remaining(), status: v.state === 'paused' ? 'paused' : 'running' });
     }
     renderActive(items);
+    // ducking: the deepest dip asked for by anything playing
+    let duck = 0;
+    for (const r of runs.values()) if (r.status === 'running' && r.cue.duck < 0 && !r.preview) duck = Math.min(duck, r.cue.duck);
+    for (const [id, set] of padVoices) { const p = padById(id); if (p && p.duck < 0 && set.size) duck = Math.min(duck, p.duck); }
+    if (duck !== lastDuck) { lastDuck = duck; engine.setDuck(duck); }
     document.body.classList.toggle('has-active', items.length > 0);
     nativeState(items.length > 0);
     $('#mPause').classList.toggle('on', $('#pauseBtn').classList.contains('on'));
@@ -552,6 +631,7 @@
     if (k !== lastNative) { lastNative = k; try { h.postMessage(st); } catch (e) { /* ignore */ } }
   }
   let lastItems = [];
+  let lastDuck = 0;
   let lastActiveKey = '';
   function renderActive(items) {
     const box = $('#activeList');
@@ -589,6 +669,7 @@
   const num = (name, v, step = 0.1, min = 0, max = 3600, unit = 's') => `<div class="pair"><input type="number" data-k="${name}" value="${+(+v).toFixed(3)}" step="${step}" min="${min}" max="${max}"><span class="unit">${unit}</span></div>`;
   const vol = (name, v, min = -60, max = 10) => `<div class="pair"><input type="range" data-k="${name}" data-num="1" min="${min}" max="${max}" step="0.5" value="${v}"><output>${fmtDb(v)}</output></div>`;
   const panCtl = (v) => `<div class="pair"><input type="range" data-k="pan" data-num="1" min="-1" max="1" step="0.05" value="${v}"><output>${v == 0 ? 'C' : v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)}</output></div>`;
+  const duckSel = (v) => `<select data-k="duck" data-num="1">${[[0, 'No'], [-6, 'Dip −6 dB'], [-12, 'Dip −12 dB'], [-18, 'Dip −18 dB'], [-30, 'Dip −30 dB']].map(([d, l]) => `<option value="${d}" ${(+v || 0) === d ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   function fileBox(f) {
     const miss = f && missing.has(f.path);
     return `<div class="filebox${miss ? ' missing' : ''}"><span title="${esc(f ? f.path : '')}">${f ? (miss ? '⚠ Missing: ' : '') + esc(f.name) : 'No file'}</span>
@@ -630,9 +711,25 @@
         h += `<div class="field"><label>Fade out at end</label>${num('fadeOut', c.fadeOut)}</div>`;
         h += `<div class="field"><label>Fade shape</label>${seg('curve', c.curve, [['smooth', 'Smooth'], ['linear', 'Linear']])}</div>`;
         h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="loop" ${c.loop ? 'checked' : ''}>Loop until stopped or faded</label></div>`;
+        h += `<div class="field"><label>Crossfade</label>${num('xfade', c.xfade || 0)}</div><p class="hint">Above 0, starting this cue fades out the music already playing over that time while this fades in.</p>`;
+        h += `<div class="field"><label>Dip other music</label>${duckSel(c.duck)}</div>`;
+      }
+      if (c.type === 'playlist') {
+        h += `<div class="field wide"><div class="pl-list">${(c.files || []).map((f, i) => `<div class="pl-row${missing.has(f.path) ? ' missing' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-name">${esc(stripExt(f.name))}</span><span class="pl-d">${durations.get(f.path) ? fmt(durations.get(f.path)) : ''}</span><button class="edit-only" data-act="pl-up" data-i="${i}" title="Move up">↑</button><button class="edit-only" data-act="pl-del" data-i="${i}" title="Remove">×</button></div>`).join('') || '<div class="pl-empty">No songs yet</div>'}</div></div>`;
+        h += `<div class="btnrow"><button class="ghost edit-only" data-act="pl-add">Add songs…</button>${runs.has(c.id) ? '<button class="ghost" data-act="pl-skip">Next song</button>' : ''}</div>`;
+        h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="shuffle" ${c.shuffle ? 'checked' : ''}>Shuffle</label></div>`;
+        h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="loop" ${c.loop ? 'checked' : ''}>Start over after the last song</label></div>`;
+        h += `<div class="field"><label>Volume</label>${vol('volume', c.volume || 0)}</div>`;
+        h += `<div class="field"><label>Gap between</label>${num('gap', c.gap || 0)}</div>`;
+        h += `<div class="field"><label>Crossfade in</label>${num('xfade', c.xfade || 0)}</div>`;
+        h += `<div class="field"><label>Dip other music</label>${duckSel(c.duck)}</div>`;
+      }
+      if (c.type === 'group') {
+        const pool = show.cues.filter((x) => x.id !== c.id && x.type !== 'note' && x.type !== 'group');
+        h += `<div class="field wide"><label style="margin-bottom:4px">Starts these cues together</label><div class="pl-list">${pool.map((x) => `<label class="check pl-row"><input type="checkbox" data-member="${x.id}" ${(c.members || []).includes(x.id) ? 'checked' : ''}>${esc(cueLabel(x))}</label>`).join('') || '<div class="pl-empty">Add other cues first</div>'}</div></div>`;
       }
       if (c.type === 'fade' || c.type === 'stop') {
-        const opts = show.cues.filter((x) => x.type === 'audio').map((x) => `<option value="${x.id}" ${x.id === c.target ? 'selected' : ''}>${esc(cueLabel(x))}</option>`).join('');
+        const opts = show.lists.map((l) => { const o = l.cues.filter((x) => x.type === 'audio' || x.type === 'playlist').map((x) => `<option value="${x.id}" ${x.id === c.target ? 'selected' : ''}>${esc(cueLabel(x))}</option>`).join(''); return show.lists.length > 1 ? `<optgroup label="${esc(l.name)}">${o}</optgroup>` : o; }).join('');
         h += `<div class="field"><label>${c.type === 'fade' ? 'Fade' : 'Stop'}</label><select data-k="target"><option value="">Pick a cue…</option><option value="*" ${c.target === '*' ? 'selected' : ''}>Everything playing</option>${opts}</select></div>`;
       }
       if (c.type === 'fade') {
@@ -661,6 +758,7 @@
       h += `<div class="field"><label>Fade in</label>${num('fadeIn', p.fadeIn)}</div>`;
       h += `<div class="field"><label>Fade out on stop</label>${num('fadeOut', p.fadeOut)}</div>`;
       h += `<div class="field"><label>Key</label><input type="text" data-k="key" maxlength="1" value="${esc(p.key)}" style="width:60px;text-transform:uppercase"></div>`;
+      h += `<div class="field"><label>Dip other music</label>${duckSel(p.duck)}</div>`;
       h += `<div class="field"><label>Choke group</label><input type="text" data-k="choke" value="${esc(p.choke)}" placeholder="e.g. music (pads in a group stop each other)"></div>`;
       h += `<div class="field"><label>MIDI</label><div class="learnbox"><span class="val">${p.midi ? midiText(p.midi) : '—'}</span><button class="learn" data-act="pad-learn">Learn</button>${p.midi ? '<button class="clear" data-act="pad-unlearn">Clear</button>' : ''}</div></div>`;
       h += `<div class="insp-h" style="margin-top:6px">Bank</div>`;
@@ -677,6 +775,7 @@
   // field edits
   $('#inspBody').addEventListener('input', (e) => {
     const el = e.target; const item = inspItem(); if (!item) return;
+    if (el.dataset.member) { edit(() => { const s = new Set(item.members || []); if (el.checked) s.add(el.dataset.member); else s.delete(el.dataset.member); item.members = show.cues.map((x) => x.id).filter((id) => s.has(id)); }); return; }
     if (el.dataset.bankK) { liveEdit('bank-' + el.dataset.bankK, () => { show.banks[bankIdx][el.dataset.bankK] = el.value; }); renderBanks(); return; }
     const k = el.dataset.k; if (!k) return;
     let v;
@@ -723,6 +822,10 @@
     if (act === 'preview') { engine.resume(); fireCue(item, { preview: true }); }
     if (act === 'playhead') { playhead = item.id; renderCues(); renderStandby(); }
     if (act === 'dup') duplicateCue();
+    if (act === 'pl-add' && !locked) { const ps = await window.sc.pickAudio(); if (ps.length) { edit(() => { item.files = [...(item.files || []), ...ps.map((p) => ({ path: p, name: baseName(p) }))]; }); for (const p of ps) loadFile({ path: p }).then(renderAll); } }
+    if (act === 'pl-del') edit(() => { item.files.splice(+b.dataset.i, 1); });
+    if (act === 'pl-up') { const i = +b.dataset.i; if (i > 0) edit(() => { const f = item.files.splice(i, 1)[0]; item.files.splice(i - 1, 0, f); }); }
+    if (act === 'pl-skip') skipSong(item.id);
     if (act === 'delete') deleteCue(item.id);
     if (act === 'fade-out') edit(() => { item.level = -60; item.stopWhenDone = true; });
     if (act === 'fade-dip') edit(() => { item.level = -12; item.stopWhenDone = false; });
@@ -884,6 +987,7 @@
     for (const p of paths) loadFile({ path: p }).then(scheduleRender);
   }
   function addCue(type) {
+    if (type === 'playlist') { window.sc.pickAudio().then((ps) => { edit(() => { const c = newCue('playlist', { number: numberAt(insertIndex()), files: ps.map((p) => ({ path: p, name: baseName(p) })) }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; }); for (const p of ps) loadFile({ path: p }).then(scheduleRender); }); return; }
     if (type === 'audio') { window.sc.pickAudio().then((ps) => { if (ps.length) addAudioCues(ps); else edit(() => { const c = newCue('audio', { number: nextNumber() }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; }); }); return; }
     edit(() => {
       const prev = cueById(selCue);
@@ -900,7 +1004,7 @@
     edit(() => {
       stopCue(id, 0);
       show.cues.splice(i, 1);
-      for (const c of show.cues) if (c.target === id) c.target = '';
+      for (const c of allCues()) { if (c.target === id) c.target = ''; if (c.members) c.members = c.members.filter((m) => m !== id); }
       const n = show.cues[i] || show.cues[i - 1];
       selCue = n ? n.id : null;
       if (playhead === id) playhead = n ? n.id : null;
@@ -956,7 +1060,7 @@
   $('#bankTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-bank]'); if (!b) return; bankIdx = +b.dataset.bank; selPad = null; renderPads(); renderBanks(); renderInspector(); });
   $('#mnav').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.mv === 'cues') { setView('cues'); return; }
+    if (b.dataset.mv === 'cues') { if (b.dataset.list) setList(+b.dataset.list); setView('cues'); return; }
     bankIdx = +b.dataset.bank; selPad = null; setView('pads'); renderPads(); renderBanks();
   });
   for (const qp of ['#quickPads', '#hotPads']) {
@@ -1057,11 +1161,73 @@
   $('#inspClose').addEventListener('click', () => document.body.classList.remove('insp-open'));
 
   // ---------- view / tabs ----------
+  // ---------- cue lists ----------
+  function renderLists() {
+    const n = show.lists.length;
+    $('#listTabs').innerHTML = show.lists.map((l, i) => `<button class="${i === show.curList ? 'on' : ''}" data-list="${i}" title="Double-click to rename">${esc(l.name)}${i === show.curList && n > 1 && !locked ? '<span class="x" data-del-list title="Delete this list">×</span>' : ''}</button>`).join('') +
+      (locked ? '' : '<button data-add-list title="Add another cue list (for a second act, a preshow, a different room…)">+ List</button>');
+  }
+  function setList(i) {
+    if (i === show.curList || !show.lists[i]) return;
+    listHeads.set(show.lists[show.curList].id, playhead);
+    show.curList = i; show.cues = show.lists[i].cues;
+    const h = listHeads.get(show.lists[i].id);
+    playhead = h !== undefined ? h : show.cues[0]?.id || null;
+    selCue = null;
+    renderAll(); renderStandby();
+  }
+  $('#listTabs').addEventListener('click', (e) => {
+    if (e.target.closest('[data-del-list]')) {
+      const i = show.curList; const l = show.lists[i];
+      for (const c of l.cues) stopCue(c.id, 0.3);
+      edit(() => { show.lists.splice(i, 1); show.curList = Math.max(0, i - 1); normalizeLists(); playhead = show.cues[0]?.id || null; selCue = null; });
+      toast(`Deleted ${l.name} (Undo brings it back)`); return;
+    }
+    if (e.target.closest('[data-add-list]')) { edit(() => { show.lists.push({ id: uid(), name: `List ${show.lists.length + 1}`, cues: [] }); }); setList(show.lists.length - 1); return; }
+    const b = e.target.closest('[data-list]'); if (b) setList(+b.dataset.list);
+  });
+  $('#listTabs').addEventListener('dblclick', (e) => {
+    const b = e.target.closest('[data-list]'); if (!b || locked) return;
+    const l = show.lists[+b.dataset.list]; b.textContent = l.name; b.contentEditable = 'true'; b.focus();
+    document.getSelection().selectAllChildren(b);
+    const done = () => { b.contentEditable = 'false'; const v = b.textContent.trim(); if (v && v !== l.name) edit(() => { l.name = v.slice(0, 40); }); else renderLists(); };
+    b.addEventListener('blur', done, { once: true });
+    b.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === 'Escape') { k.preventDefault(); b.blur(); } });
+  });
+
+  // ---------- copy / paste cues (also between shows) ----------
+  let clip = '';
+  function copyCue(cut) {
+    const c = cueById(selCue); if (!c) return '';
+    clip = JSON.stringify({ seleneCues: [c] });
+    try { localStorage.setItem('selene-clip', clip); } catch (e) { /* ignore */ }
+    toast(`${cut ? 'Cut' : 'Copied'} ${cueLabel(c)}`);
+    if (cut) deleteCue(c.id);
+    return clip;
+  }
+  function pasteCues(txt) {
+    let data; try { data = JSON.parse(txt || clip || localStorage.getItem('selene-clip') || ''); } catch (e) { return false; }
+    if (!data || !Array.isArray(data.seleneCues) || !data.seleneCues.length || locked) return false;
+    let at = insertIndex(), last = null;
+    edit(() => {
+      for (const src of data.seleneCues) {
+        const c = clone(src); c.id = uid(); c.number = c.type === 'note' ? '' : numberAt(at);
+        show.cues.splice(at++, 0, c); last = c;
+      }
+      if (last) { selCue = last.id; if (!playhead) playhead = last.id; }
+    });
+    for (const c of data.seleneCues) { if (c.file) loadFile(c.file).then(scheduleRender); for (const f of c.files || []) loadFile(f).then(scheduleRender); }
+    return true;
+  }
+  document.addEventListener('copy', (e) => { if (typing() || view !== 'cues' || !selCue) return; const t = copyCue(false); if (t) { e.clipboardData.setData('text/plain', t); e.preventDefault(); } });
+  document.addEventListener('cut', (e) => { if (typing() || view !== 'cues' || !selCue || locked) return; const t = copyCue(true); if (t) { e.clipboardData.setData('text/plain', t); e.preventDefault(); } });
+  document.addEventListener('paste', (e) => { if (typing() || view !== 'cues') return; if (pasteCues(e.clipboardData.getData('text/plain'))) e.preventDefault(); });
+
   function setView(v) {
     view = v;
     $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.view === v));
     $('#cuesView').hidden = v !== 'cues'; $('#padsView').hidden = v !== 'pads';
-    $('#cueTools').hidden = v !== 'cues'; $('#padTools').hidden = v !== 'pads';
+    $('#cueTools').hidden = v !== 'cues'; $('#padTools').hidden = v !== 'pads'; $('#listTabs').hidden = v !== 'cues';
     document.body.classList.toggle('view-cues', v === 'cues'); document.body.classList.toggle('view-pads', v === 'pads');
     renderBanks();
     renderInspector();
@@ -1303,8 +1469,10 @@
   function loadShow(s, p) {
     stopAll(0);
     show = Object.assign(newShow(), s);
+    if (!Array.isArray(s.lists) || !s.lists.length) { show.lists = null; show.curList = 0; } // older shows: one list from show.cues
     show.settings = Object.assign(newShow().settings, s.settings || {});
     if (!show.banks || !show.banks.length) show.banks = [newBank(1)];
+    normalizeLists(); listHeads.clear();
     showPath = p; dirty = false; $('#dirty').classList.remove('on');
     undo.length = 0; redo.length = 0; missing.clear();
     selCue = null; selPad = null; bankIdx = 0;
@@ -1352,6 +1520,11 @@
       case 'new-stop': setView('cues'); addCue('stop'); break;
       case 'new-wait': setView('cues'); addCue('wait'); break;
       case 'new-note': setView('cues'); addCue('note'); break;
+      case 'new-group': setView('cues'); addCue('group'); break;
+      case 'new-playlist': setView('cues'); addCue('playlist'); break;
+      case 'new-list': $('[data-add-list]')?.click(); break;
+      case 'copy-cue': setView('cues'); copyCue(false); break;
+      case 'paste-cue': setView('cues'); if (!pasteCues('')) toast('Nothing to paste'); break;
       case 'preview': if (selCue) fireCue(cueById(selCue), { preview: true }); break;
       case 'go': go(); break;
       case 'pause-all': pauseAll(); break;
@@ -1385,6 +1558,6 @@
     // audio starts on the first click or key (browsers keep it asleep until then)
     const wake = () => engine.resume();
     window.addEventListener('pointerdown', wake, { once: true }); window.addEventListener('keydown', wake, { once: true });
-    window.__sc = { get show() { return show; }, engine, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
+    window.__sc = { get show() { return show; }, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
   })();
 })();

@@ -604,3 +604,25 @@ code { color: #c8ceda; }
 }
 @media (min-width: 1100px) and (max-width: 1300px) { body { --side: 260px; } .topbar { grid-template-columns: minmax(130px, 170px) minmax(0, 1fr) auto; } .master { display: none; } }
 @media (min-width: 1100px) and (max-width: 1500px) { .right .clock { display: none; } }
+
+/* ================= essentials: lists, groups, playlists ================= */
+.ty-group { background: #8a909c; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h8v6H3zm10 0h8v6h-8zM3 13h8v6H3zm10 0h8v6h-8z'/%3E%3C/svg%3E"); }
+.ty-playlist { background: #8a909c; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm13 0V5h5v2h-3v9a3 3 0 1 1-2-2.8z'/%3E%3C/svg%3E"); }
+.listtabs { margin-left: 10px; display: flex; gap: 2px; align-items: center; }
+.listtabs button { height: 26px; padding: 0 10px; background: #16181d; border: 1px solid #2a2d34; border-radius: 6px; color: #8a909c; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; outline: none; }
+.listtabs button.on { background: #d9dde6; border-color: #d9dde6; color: #111318; font-weight: 600; }
+.listtabs button[contenteditable=true] { background: #0d0e11; color: #e6e8ec; border-color: #8a909c; min-width: 60px; }
+.listtabs .x { font-size: 14px; line-height: 1; opacity: .55; }
+.listtabs .x:hover { opacity: 1; }
+.listtabs [data-add-list] { border-style: dashed; background: transparent; }
+.pl-list { display: flex; flex-direction: column; border: 1px solid #2a2d34; border-radius: 7px; background: #0d0e11; max-height: 180px; overflow-y: auto; }
+.pl-row { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 8px; border-bottom: 1px solid #17191e; font-size: 12px; }
+.pl-row:last-child { border-bottom: 0; }
+.pl-row.missing .pl-name { color: #ff8a8d; }
+.pl-n { width: 18px; color: #5d626d; font: 11px var(--mono); }
+.pl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-d { color: #8a909c; font: 11px var(--mono); }
+.pl-row button { width: 22px; height: 22px; padding: 0; border-radius: 5px; background: transparent; border: 1px solid #2a2d34; color: #8a909c; }
+.pl-empty { padding: 10px; color: #5d626d; font-size: 12px; }
+@media (max-width: 700px) { .listtabs { display: none !important; } }
+@media (min-width: 1100px) { #inspBody .pl-list { max-height: 150px; } }

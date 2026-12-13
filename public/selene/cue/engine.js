@@ -22,8 +22,10 @@
       this.master = this.ctx.createGain();
       this.cueBus = this.ctx.createGain();
       this.padBus = this.ctx.createGain();
+      this.fgBus = this.ctx.createGain(); // cues that duck the music play here, so they don't duck themselves
       this.cueBus.connect(this.master);
       this.padBus.connect(this.master);
+      this.fgBus.connect(this.master);
       this.master.connect(this.ctx.destination);
       // stereo meters
       const split = this.ctx.createChannelSplitter(2);
@@ -54,6 +56,9 @@
     }
 
     setMaster(db) { this.master.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
+    busFor(name) { return name === 'pads' ? this.padBus : name === 'fg' ? this.fgBus : this.cueBus; }
+    // dip the music (cue bus) while an announcement or pad that ducks is playing
+    setDuck(db) { const g = dbToGain(db || 0); this.cueBus.gain.setTargetAtTime(g, this.now(), db < 0 ? 0.08 : 0.35); }
     setPadBus(db) { this.padBus.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
 
     load(path) {
@@ -128,8 +133,8 @@
       const ctx = engine.ctx;
       this.gain = ctx.createGain();
       this.pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      if (this.pan) { this.pan.pan.value = Math.max(-1, Math.min(1, opts.pan || 0)); this.gain.connect(this.pan); this.pan.connect(opts.bus === 'pads' ? engine.padBus : engine.cueBus); }
-      else this.gain.connect(opts.bus === 'pads' ? engine.padBus : engine.cueBus);
+      if (this.pan) { this.pan.pan.value = Math.max(-1, Math.min(1, opts.pan || 0)); this.gain.connect(this.pan); this.pan.connect(engine.busFor(opts.bus)); }
+      else this.gain.connect(engine.busFor(opts.bus));
     }
 
     get length() { return this.outPoint - this.inPoint; }

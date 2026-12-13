@@ -61,6 +61,7 @@
   <div id="mnav" class="mnav"></div>
   <button class="tab on" data-view="cues">Cue list</button>
   <button class="tab" data-view="pads">Sound pads</button>
+  <div id="listTabs" class="banks listtabs"></div>
   <div class="spacer"></div>
   <div id="cueTools" class="tools">
     <button data-new="audio" title="New audio cue (Cmd/Ctrl+1)"><i class="ty ty-audio"></i>Audio</button>
@@ -68,6 +69,8 @@
     <button data-new="stop" title="New stop cue (Cmd/Ctrl+3)"><i class="ty ty-stop"></i>Stop</button>
     <button data-new="wait" title="New wait cue (Cmd/Ctrl+4)"><i class="ty ty-wait"></i>Wait</button>
     <button data-new="note" title="New note (Cmd/Ctrl+5)"><i class="ty ty-note"></i>Note</button>
+    <button data-new="group" title="New group: starts several cues together (Cmd/Ctrl+6)"><i class="ty ty-group"></i>Group</button>
+    <button data-new="playlist" title="New playlist: plays songs one after another (Cmd/Ctrl+7)"><i class="ty ty-playlist"></i>Playlist</button>
     <button id="libCues" title="Add a sound from the built-in library"><i class="ty ty-lib"></i>Library</button>
   </div>
   <button id="editBtn" class="edit-toggle" title="Edit the selected cue or pad">Edit</button>
@@ -123,6 +126,10 @@
   <button data-m="save-as">Save as…</button>
   <button data-m="export">Export show (backup / AirDrop)…</button>
   <button data-m="import">Import show…</button>
+  <hr>
+  <button data-m="copy-cue">Copy cue</button>
+  <button data-m="paste-cue">Paste cue</button>
+  <button data-m="new-list">New cue list</button>
   <hr>
   <button data-m="add-files">Add sounds…</button>
   <button data-m="toggle-lock">Show mode (lock editing)</button>
