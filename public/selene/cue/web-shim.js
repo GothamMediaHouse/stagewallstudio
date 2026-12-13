@@ -185,7 +185,10 @@
 
   // iPhone/iPad: play through the ringer/silent switch like a music app, and keep the screen awake during a show
   // also inside the native iOS app: WebKit plays Web Audio in its own process, so the app's AVAudioSession category alone does not get past the silent switch
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  // Matt 2026-12-13: Spotify must keep playing, so "play over other apps" is the default ('auto' = how WebKit mixes);
+  // turning it off gives 'playback': plays with the Silent switch on and in the background, but stops Spotify
+  window.__applyAudioSession = () => { try { if (navigator.audioSession) navigator.audioSession.type = localStorage.getItem('selene-mix') === '0' ? 'playback' : 'auto'; } catch {} };
+  window.__applyAudioSession();
   let wakeLock = null;
   const keepAwake = async () => { try { if (navigator.wakeLock && !document.hidden && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} };
   document.addEventListener('visibilitychange', keepAwake);

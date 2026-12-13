@@ -165,6 +165,8 @@
         <div class="row"><label for="outDev">Output</label><select id="outDev"></select></div>
         <div class="row"><label>Channels</label><span id="outChans" class="val"></span></div>
         <div class="row" id="prevRow"><label for="prevDev">Preview / headphones</label><select id="prevDev"></select></div>
+        <div class="row web-only-row"><label for="mixOthers">Play over Spotify and other apps</label><input id="mixOthers" type="checkbox"></div>
+        <p class="hint web-only">On: Spotify keeps playing under Cue, but the Silent switch must be off and Cue stops if you leave the app. Off: Cue plays with Silent on and in the background, but stops Spotify.</p>
         <div class="row"><label for="bigMeterOn">Big level meters</label><input id="bigMeterOn" type="checkbox"></div>
         <div class="row"><label for="padVol">Pads volume</label><input id="padVol" type="range" min="-40" max="6" step="0.5"><output id="padVolOut"></output></div>
         <p class="hint desk-only">Pick the audio interface, sound card or Bluetooth speaker the show plays through. Cues and pads both go to it. Pair Bluetooth speakers in the computer's own settings first; they then show up here. Bluetooth runs about 0.2 s late, so use a cable for anything timed to a cue light or video.</p>

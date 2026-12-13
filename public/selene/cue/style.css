@@ -845,3 +845,4 @@ body.web #settings .row:has(#tcIn) { display: none; }
 @media (max-width: 700px) { .pb-vol { display: none; } }
 @media (min-width: 701px) and (max-width: 900px) { .pb-vol span { display: none; } .pb-vol input { width: 110px; } }
 @media (min-width: 1100px) and (max-width: 1300px) { .topbar { grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) auto; } }
+.web-only-row { display: none !important; } body.web .web-only-row { display: flex !important; }

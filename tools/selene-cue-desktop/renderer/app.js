@@ -1718,6 +1718,7 @@
   $('#micBtn').addEventListener('click', () => setMic(!micOn));
   $('#trigArm').addEventListener('change', (e) => setArmed(e.target.checked));
   $('#trigPill').addEventListener('click', () => { setArmed(false); toast('Triggers disarmed'); });
+  { const mo = $('#mixOthers'); if (mo) { mo.checked = localStorage.getItem('selene-mix') !== '0'; mo.addEventListener('change', (e) => { localStorage.setItem('selene-mix', e.target.checked ? '1' : '0'); if (window.__applyAudioSession) window.__applyAudioSession(); toast(e.target.checked ? 'Plays over Spotify. Keep the Silent switch off.' : 'Plays with Silent on and in the background. Stops Spotify.'); }); } }
   $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; prefs.bigMeterV = 1; savePrefs(); applyBigMeter(); });
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
