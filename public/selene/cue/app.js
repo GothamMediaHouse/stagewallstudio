@@ -515,6 +515,7 @@
     }
     renderActive(items);
     document.body.classList.toggle('has-active', items.length > 0);
+    nativeState(items.length > 0);
     $('#mPause').classList.toggle('on', $('#pauseBtn').classList.contains('on'));
     lastItems = items;
     // cue rows
@@ -536,6 +537,16 @@
     requestAnimationFrame(frame);
   }
 
+  // iPhone/iPad app: tell the native side what is playing (lock screen, Spotify ducking)
+  let lastNative = '';
+  function nativeState(playing) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.selene;
+    if (!h) return;
+    const c = cueById(playhead);
+    const st = { type: 'state', playing, standby: c ? `${c.number || ''} ${c.name || defaultName(c)}`.trim() : '', show: show.name };
+    const k = JSON.stringify(st);
+    if (k !== lastNative) { lastNative = k; try { h.postMessage(st); } catch (e) { /* ignore */ } }
+  }
   let lastItems = [];
   let lastActiveKey = '';
   function renderActive(items) {
@@ -1310,6 +1321,8 @@
       case 'open-path': if (await confirmDiscard()) window.sc.openShowPath(arg); break;
       case 'save': save(); break;
       case 'save-as': save(true); break;
+      case 'export': if (window.sc.exportShow) { toast('Packing the show and its sounds…'); const ok = await window.sc.exportShow(JSON.parse(JSON.stringify(show))); if (ok === false) toast('Could not export the show', true); } break;
+      case 'import': if (window.sc.importShow && await confirmDiscard()) window.sc.importShow(); break;
       case 'collect': {
         const r = await window.sc.collect({ show });
         if (r) { loadShow(r.show, r.path); toast(`Copied the show and ${r.count} sound${r.count === 1 ? '' : 's'} into one folder`); }

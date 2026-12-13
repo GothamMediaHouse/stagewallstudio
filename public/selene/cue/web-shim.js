@@ -75,6 +75,69 @@
     });
   }
 
+  // ---- export / import: one .selenepack file with the show and every sound it uses ----
+  const blobToB64 = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  async function fileBlob(p) {
+    const id = idOf(p); if (!id) return null;
+    if (tmp.has(id)) return tmp.get(id);
+    const v = await idb('files', 'readonly', (st) => st.get(id));
+    return v ? v.blob : null;
+  }
+  function usedPaths(show) {
+    const out = new Set();
+    for (const c of show.cues || []) if (c.file && c.file.path) out.add(c.file.path);
+    for (const b of show.banks || []) for (const p of b.pads || []) if (p.file && p.file.path) out.add(p.file.path);
+    return [...out].filter((p) => p.startsWith('idb:'));
+  }
+  async function exportShow(show) {
+    try {
+      const files = {};
+      for (const p of usedPaths(show)) {
+        const b = await fileBlob(p); if (!b) continue;
+        files[p] = { name: p.split('/').slice(1).join('/'), type: b.type || '', data: await blobToB64(b) };
+      }
+      const pack = JSON.stringify({ app: 'selene-cue-pack', version: 1, exported: new Date().toISOString(), show, files });
+      const fname = `${(show.name || 'Show').replace(/[\\/:*?"<>|]+/g, '-')}.selenepack`;
+      const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.selene;
+      if (h) { h.postMessage({ type: 'export', name: fname, data: pack }); return true; }
+      const file = new File([pack], fname, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: show.name }); return true; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      return true;
+    } catch (e) { if (e && e.name === 'AbortError') return true; console.warn('export', e); return false; }
+  }
+  const b64ToBlob = (s, type) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); };
+  async function loadPack(text) {
+    const pack = JSON.parse(text);
+    let show = pack.show;
+    if (pack.app === 'selene-cue') show = pack; // a plain show file
+    if (!show || show.app !== 'selene-cue') throw new Error('Not a Selene Cue show');
+    const map = {};
+    for (const [oldPath, f] of Object.entries(pack.files || {})) {
+      const blob = b64ToBlob(f.data, f.type || '');
+      const file = new File([blob], f.name || 'sound', { type: f.type || '' });
+      map[oldPath] = storeFile(file);
+    }
+    const fix = (o) => { if (o && o.file && map[o.file.path]) o.file.path = map[o.file.path]; };
+    (show.cues || []).forEach(fix); (show.banks || []).forEach((b) => (b.pads || []).forEach(fix));
+    const key = uid();
+    await idb('shows', 'readwrite', (st) => st.put({ name: show.name, saved: Date.now(), show }, key));
+    localStorage.setItem('selenecue-last', key);
+    emit('show:opened', { path: 'show:' + key, show });
+  }
+  function importShow() {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.selenepack,.selene,application/json';
+    inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = async () => { const f = inp.files[0]; inp.remove(); if (!f) return; try { await loadPack(await f.text()); } catch (e) { window.alert('That file could not be opened as a Selene Cue show.'); } };
+    inp.click();
+  }
+  // the iPhone/iPad app calls this for lock-screen and headphone buttons, and to open a .selenepack it was handed
+  window.seleneNative = (cmd, arg) => {
+    if (cmd === 'open-pack' && arg) { loadPack(arg).catch(() => window.alert('That file could not be opened as a Selene Cue show.')); return; }
+    emit('remote:cmd', { cmd });
+  };
+
   window.sc = {
     web: true,
     libraryIndex: () => fetch('library/library.json').then((r) => r.json()).catch(() => ({})),
@@ -110,6 +173,8 @@
     pathForFile: (f) => storeFile(f),
     oscListen: async () => ({ listening: false, error: 'Only in the Mac and Windows app' }),
     on: (ch, fn) => { (listeners[ch] = listeners[ch] || []).push(fn); },
+    exportShow,
+    importShow,
     // menu for the web version (the desktop app uses the real menu bar)
     menu: (cmd, arg) => emit('menu', cmd, arg),
   };
