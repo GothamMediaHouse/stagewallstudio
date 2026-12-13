@@ -46,3 +46,6 @@
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+
+/selene/cue/*
+  Cache-Control: no-cache
