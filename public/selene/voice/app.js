@@ -749,6 +749,7 @@
   $('#lockBtn').addEventListener('click', () => setLock(!locked));
   // phones / iPad portrait: the mic panel opens as a sheet from the meters
   $('#meters').addEventListener('click', () => { if (window.innerWidth < 1100) { select(null); document.body.classList.toggle('micedit'); } });
+  $('#setMic').addEventListener('click', () => { $('#settings').hidden = true; select(null); document.body.classList.add('micedit'); });
   $('#micClose').addEventListener('click', () => document.body.classList.remove('micedit'));
   $('#settingsBtn').addEventListener('click', openSettings);
   $('#showName').addEventListener('change', () => commit(() => { show.name = $('#showName').value.trim() || 'Untitled show'; }, { render: false }));

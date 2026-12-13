@@ -29,6 +29,8 @@ code { font: 12px var(--mono); color: var(--silver); }
 .spacer { flex: 1; }
 .web-only { display: none !important; }
 .small-only { display: none !important; }
+.narrow-only { display: none !important; }
+@media (max-width: 1099px) { .narrow-only { display: grid !important; } }
 body.web .web-only { display: grid !important; }
 body.web .desk-only { display: none !important; }
 
@@ -437,4 +439,30 @@ body.web #settings .sheet { width: min(560px, 100%); }
   #sayText { flex: 1 1 auto; }
   .saybar select { flex: none; max-width: 190px; }
   body.editing .side, body.micedit .side { max-height: 70vh; left: 0; right: 0; }
+}
+
+/* ---------- Settings on iPhone and iPad: grouped rows like iOS Settings, finger-sized ---------- */
+@media (pointer: coarse) {
+  #settings .sheet { width: min(660px, 100%); }
+  #settings .sheet-b { gap: 18px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #settings .set-grid { gap: 18px; }
+  #settings .sg { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+  #settings .sg h3 { margin: 0; padding: 14px 0 8px; font-size: 11.5px; }
+  #settings .sg .field { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; min-height: 56px; padding: 8px 0; gap: 12px; border-top: 1px solid var(--line); font-size: 15px; color: var(--text); }
+  #settings .sg h3 + .field { border-top: 0; }
+  #settings .sg .field > label:first-child { grid-column: auto; }
+  #settings .sg .field:has(> input[type=range]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) 56px; }
+  #settings .sg .field select, #settings .sg .field input:not([type=range]):not([type=checkbox]) { height: 44px; font-size: 16px; border-radius: 10px; width: 100%; }
+  #settings .sg .field output { font-size: 13px; }
+  #settings .sg .field input[type=range] { width: 100%; height: 30px; }
+  #settings .filebox { justify-content: flex-end; flex-wrap: wrap; }
+  #settings .filebox span { flex: 1 1 100%; text-align: right; color: var(--muted); font-size: 14px; }
+  #settings .filebox .btn { height: 36px; font-size: 14px; }
+  #settings .switch { justify-content: flex-end; font-size: 13px; }
+  #settings .switch span { display: none; }
+  #settings .switch i { width: 51px; height: 31px; border-radius: 16px; }
+  #settings .switch i::after { width: 27px; height: 27px; left: 2px; top: 2px; }
+  #settings .switch input:checked + i::after { transform: translateX(20px); }
+  #settings .sg .hint, #settings .sg p.hint { padding: 12px 0 14px; margin: 0; font-size: 13px; border-top: 1px solid var(--line); }
+  #settings .about { border: 0; padding: 0 4px; font-size: 13px; }
 }

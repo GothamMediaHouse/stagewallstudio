@@ -155,15 +155,16 @@
       <div class="set-grid">
         <div class="sg">
           <h3>Audio</h3>
+          <div class="field narrow-only"><label>Microphone</label><button class="btn" id="setMic">Input, gain, low cut…</button></div>
           <div class="field"><label>Output</label><select id="outSel"></select></div>
           <div class="field"><label>Announcements level</label><input type="range" id="annLevel" min="-30" max="6" step="0.5" value="0"><output id="annLevelOut">0 dB</output></div>
           <div class="field"><label>Chime level</label><input type="range" id="chimeLevel" min="-30" max="6" step="0.5" value="-6"><output id="chimeLevelOut">−6 dB</output></div>
           <div class="field"><label>Custom chime</label><div class="filebox"><span id="chimeFileName">None (built-in chimes)</span><button class="btn sm" id="chimeFilePick">Choose…</button><button class="btn sm" id="chimeFileClear">Clear</button></div></div>
-          <div class="field"><label>Talk button</label><select id="talkMode"><option value="hold">Hold to talk (push-to-talk)</option><option value="toggle">Click on, click off</option></select></div>
-          <div class="field"><label>When a new one starts</label><select id="interrupt"><option value="cut">Fade out what is playing</option><option value="queue">Wait for it to finish</option></select></div>
+          <div class="field"><label>Talk button</label><select id="talkMode"><option value="hold">Hold to talk</option><option value="toggle">Tap on, tap off</option></select></div>
+          <div class="field"><label>Announcement while one plays</label><select id="interrupt"><option value="cut">Fade out the old one</option><option value="queue">Wait, then play</option></select></div>
           <div class="field"><label>Duck Selene Cue + Play</label><label class="switch"><input type="checkbox" id="duckPlay" checked><i></i><span>Music dips under the mic and announcements</span></label></div>
           <div class="field desk-only"><label>Cue + Play run on</label><input id="duckPlayHost" value="127.0.0.1" placeholder="127.0.0.1 = this computer" style="max-width:200px"></div>
-          <p class="hint" id="webAudioHint" hidden>In the browser and on iPhone/iPad, speech uses the device's voices and plays on the device's own output.</p>
+          <p class="hint" id="webAudioHint" hidden>On iPhone and iPad, speech uses the device’s own voices and output.</p>
         </div>
         <div class="sg desk-only">
           <h3>Control</h3>
