@@ -633,12 +633,37 @@
   }
 
   // live progress (60 fps): active list, cue progress bars, pad fills, meters, clock
+  // big horizontal meters with peak hold (2 s) and a dB readout
+  const bmHold = [{ v: 0, t: 0 }, { v: 0, t: 0 }];
+  let bmWidth = 0;
+  function bigMeterFrame(l, r) {
+    const bar = $('#bmL')?.parentElement; if (!bar) return;
+    const w = bar.clientWidth; if (w && w !== bmWidth) { bmWidth = w; $('#bigMeter').style.setProperty('--bmw', w + 'px'); }
+    const t = performance.now();
+    [[l, 'L'], [r, 'R']].forEach(([g, k], i) => {
+      const db = 20 * Math.log10(g || 1e-6);
+      const pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+      $('#bm' + k).style.width = pct + '%';
+      const h = bmHold[i];
+      if (db >= h.v || t - h.t > 2000) { h.v = db; h.t = t; }
+      const pk = $('#bmP' + k); pk.style.left = `calc(${Math.max(0, Math.min(100, (h.v + 60) / 60 * 100))}% - 2px)`;
+      pk.classList.toggle('clip', h.v > -0.5);
+      const o = $('#bm' + k + 'v'); const txt = h.v < -59 ? '-inf' : h.v.toFixed(1);
+      if (o.textContent !== txt) o.textContent = txt;
+      o.classList.toggle('hot', h.v > -3);
+    });
+  }
+  function applyBigMeter() {
+    document.body.classList.toggle('no-bigmeter', prefs.bigMeter === false);
+    const cb = $('#bigMeterOn'); if (cb) cb.checked = prefs.bigMeter !== false;
+  }
   function frame() {
     const now = engine.now();
     // meters
     const [l, r] = engine.meterLevels();
     const toPct = (g) => Math.max(0, Math.min(100, ((20 * Math.log10(g || 1e-6)) + 60) / 60 * 100));
     $('#mL').style.height = toPct(l) + '%'; $('#mR').style.height = toPct(r) + '%';
+    if (prefs.bigMeter !== false) bigMeterFrame(l, r);
     // clock
     const d = new Date(); const clk = d.toTimeString().slice(0, 8); $('#clock').textContent = clk;
     const sub = `${clk} · ${show.cues.length} cue${show.cues.length === 1 ? '' : 's'}`; const ms = $('#mSub'); if (ms.textContent !== sub) ms.textContent = sub;
@@ -1595,6 +1620,8 @@
   $('#micBtn').addEventListener('click', () => setMic(!micOn));
   $('#trigArm').addEventListener('change', (e) => setArmed(e.target.checked));
   $('#trigPill').addEventListener('click', () => { setArmed(false); toast('Triggers disarmed'); });
+  $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; savePrefs(); applyBigMeter(); });
+  document.querySelector('.right .meter').addEventListener('click', () => { prefs.bigMeter = prefs.bigMeter === false; savePrefs(); applyBigMeter(); });
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
     $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
@@ -1701,6 +1728,7 @@
     if (info.platform === 'darwin') document.body.classList.add('mac');
     prefs = Object.assign(prefs, await window.sc.getPrefs());
     if (prefs.outputId) engine.setOutput(prefs.outputId);
+    applyBigMeter();
     if (prefs.osc?.on) window.sc.oscListen(prefs.osc).then((r) => { if (!r.listening) toast(`OSC: ${r.error}`, true); });
     setupMidi();
     if (prefs.remote?.on && window.sc.remoteStart) window.sc.remoteStart(prefs.remote).then((r) => { if (r.pin && r.pin !== prefs.remote.pin) { prefs.remote.pin = r.pin; savePrefs(); } if (r.error) toast(`Phone remote: ${r.error}`, true); });
