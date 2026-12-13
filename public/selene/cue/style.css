@@ -787,3 +787,51 @@ body.no-bigmeter .bigmeter { display: none !important; }
   .lib-actions { flex: 1 1 100%; } .lib-actions .lbtn { flex: 1; }
   .lwave { max-width: 120px; }
 }
+/* iPad landscape (1100-1300): inspector in two balanced columns that scroll down, nothing hidden off to the side */
+@media (min-width: 1100px) and (max-width: 1300px) {
+  body { --insp: 270px; }
+  #inspBody { column-width: auto; column-count: 2; column-fill: balance; height: auto; max-height: 100%; overflow-x: hidden; overflow-y: auto; }
+}
+/* iPad portrait: "Nothing playing" on one line */
+@media (min-width: 701px) and (max-width: 1099px) { .active-none { white-space: nowrap; } }
+/* ---------- Settings, redone as grouped lists (Matt 2026-12-13: fix on iPhone and iPad) ---------- */
+#settings.modal { padding: 24px; }
+#settings .sheet { width: min(680px, 100%); max-height: min(880px, 100%); height: auto; border-radius: 16px; background: #0f1114; border: 1px solid #262930; overflow: hidden; }
+#settings .sheet-h { padding: 18px 18px 12px; border-bottom: 0; }
+#settings .sheet-h h2 { font: 700 22px "SC Sora", sans-serif; color: #f1f2f5; }
+#settings .set-x { width: 34px; height: 34px; border-radius: 50%; background: #23262d; border: 0; color: #c9ccd3; }
+#settings .set-x svg { width: 16px; height: 16px; stroke: currentColor; }
+#settings .sheet-b { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); gap: 22px; -webkit-overflow-scrolling: touch; }
+#settings .group { border: 0; border-radius: 12px; background: #17191d; padding: 0; gap: 0; overflow: hidden; }
+#settings .group h3 { margin: 0; padding: 12px 16px 8px; font: 600 11.5px var(--mono); letter-spacing: .14em; color: #8a909c; background: #0f1114; }
+#settings .group .row { min-height: 52px; padding: 6px 16px; gap: 12px; border-top: 1px solid #23262d; flex-wrap: nowrap; }
+#settings .group h3 + .row { border-top: 0; }
+#settings .group .row > label { flex: 1 1 auto; width: auto; min-width: 0; color: #e6e8ec; font-size: 15px; }
+#settings .group .row select { flex: 0 1 auto; max-width: 58%; height: 36px; padding: 0 28px 0 10px; border: 0; border-radius: 8px; background: #23262d; color: #e6e8ec; font-size: 14px; text-align: right; }
+#settings .group .row input[type=number] { width: 84px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: #23262d; color: #e6e8ec; font: 15px var(--mono); text-align: right; }
+#settings .group .row input[type=range] { flex: 0 1 46%; max-width: 260px; accent-color: #d9dde6; }
+#settings .group .row output { width: 62px; color: #c9ccd3; }
+#settings .group .row .val { flex: 0 1 auto; text-align: right; color: #a3a8b3; font-size: 13px; }
+#settings .group .unit { color: #6d7380; margin-left: -6px; }
+#settings .group .row input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px; background: #2f333b; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+#settings .group .row input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.4); transition: transform .15s; }
+#settings .group .row input[type=checkbox]:checked { background: #3ecf8e; }
+#settings .group .row input[type=checkbox]:checked::after { transform: translateX(20px); }
+#settings .group .learn, #settings .group .clear { height: 34px; padding: 0 12px; border-radius: 8px; background: #23262d; border: 0; color: #e6e8ec; font-size: 13px; }
+#settings .hint { padding: 10px 16px 14px; border-top: 1px solid #23262d; font-size: 12.5px; line-height: 1.45; color: #7d828e; }
+#settings .hint + .hint { border-top: 0; padding-top: 0; }
+#settings .micmeter { flex: 0 0 80px; }
+#settings .about { text-align: center; color: #5d626d; font-size: 12px; }
+body.web #settings .group:has(#midiDevs), body.web #remoteGroup { display: none; }
+@media (max-width: 700px) {
+  #settings.modal { padding: 0; }
+  #settings .sheet { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); }
+  #settings .group .row > label { flex: 1 1 auto; }
+  #settings .group .row select { max-width: 55%; }
+  #settings .group .row input[type=range] { flex: 1 1 40%; }
+}
+#settings .group { flex: none; }
+body.web #settings .row:has(#outDev), body.web #prevRow { display: none; }
+@media (min-width: 701px) and (max-width: 1099px) { #cueTools, #padTools { min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1 1 0; justify-content: flex-end; } #cueTools::-webkit-scrollbar, #padTools::-webkit-scrollbar { display: none; } .tabs .spacer { display: none; } }
+#libCues, #libPads { display: none !important; }
+@media (min-width: 701px) and (max-width: 1099px) { #cueTools, #padTools { justify-content: flex-start; } .listtabs { flex: none; } .active { padding: 0 12px; } }

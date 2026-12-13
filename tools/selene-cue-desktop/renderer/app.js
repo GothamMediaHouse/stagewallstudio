@@ -1704,7 +1704,7 @@
   $('#micBtn').addEventListener('click', () => setMic(!micOn));
   $('#trigArm').addEventListener('change', (e) => setArmed(e.target.checked));
   $('#trigPill').addEventListener('click', () => { setArmed(false); toast('Triggers disarmed'); });
-  $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; savePrefs(); applyBigMeter(); });
+  $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; prefs.bigMeterV = 1; savePrefs(); applyBigMeter(); });
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
     $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
@@ -1811,6 +1811,8 @@
     if (info.platform === 'darwin') document.body.classList.add('mac');
     prefs = Object.assign(prefs, await window.sc.getPrefs());
     if (prefs.outputId) engine.setOutput(prefs.outputId);
+    // the small meter used to hide the big one by accident: turn it back on once
+    if (!prefs.bigMeterV) { prefs.bigMeter = true; prefs.bigMeterV = 1; savePrefs(); }
     applyBigMeter();
     if (prefs.osc?.on) window.sc.oscListen(prefs.osc).then((r) => { if (!r.listening) toast(`OSC: ${r.error}`, true); });
     setupMidi();
