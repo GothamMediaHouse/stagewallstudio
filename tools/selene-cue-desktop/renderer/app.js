@@ -634,7 +634,7 @@
 
   // live progress (60 fps): active list, cue progress bars, pad fills, meters, clock
   // big horizontal meters with peak hold (2 s) and a dB readout
-  const bmHold = [{ v: 0, t: 0 }, { v: 0, t: 0 }];
+  const bmHold = [{ v: -120, t: 0 }, { v: -120, t: 0 }];
   let bmWidth = 0;
   function bigMeterFrame(l, r) {
     const bar = $('#bmL')?.parentElement; if (!bar) return;
