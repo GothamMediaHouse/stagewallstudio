@@ -358,7 +358,7 @@ body.locked #libCues, body.locked #libPads { display: none; }
   #showName { font: 600 15px "SC Inter", sans-serif; padding: 0; border: 0; width: calc(100% - 14px); }
   .msub { display: block; width: 100%; font: 10.5px var(--mono); color: #6d7380; letter-spacing: .04em; }
   .brand #webMenuBtn { order: 3; border: 1px solid #262930; border-radius: 8px; width: 34px; height: 34px; }
-  .right { position: absolute; right: calc(12px + 40px + env(safe-area-inset-right)); top: calc(6px + env(safe-area-inset-top)); height: 34px; gap: 8px; }
+  .right { position: absolute; right: 52px; top: 6px; height: 34px; gap: 8px; }
   .right .clock, .right .master, #settingsBtn { display: none !important; }
   .right .meter { display: flex; height: 22px; align-self: center; }
   .right .mbar { width: 4px; border: 0; background: #1b1d22; }
