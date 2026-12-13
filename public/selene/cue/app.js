@@ -57,8 +57,11 @@
   const missing = new Set();   // file paths that can't be found
   const undo = [], redo = [];
 
+  let autoT = 0;
   function markDirty(snapshot = true) {
     dirty = true; $('#dirty').classList.add('on');
+    // iPhone / iPad: save on its own a moment after each change (there's no Save habit on a phone)
+    if (window.sc.web) { clearTimeout(autoT); autoT = setTimeout(async () => { const p = await window.sc.saveShow({ path: showPath, show, auto: true }); if (p) { showPath = p; dirty = false; $('#dirty').classList.remove('on'); } }, 1200); }
     if (snapshot) { /* snapshot taken before change by edit() */ }
   }
   function edit(fn, { render = true } = {}) {

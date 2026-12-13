@@ -89,8 +89,9 @@
     locate: () => pick(false).then((a) => a[0] || null),
     openShowDialog: openDialog,
     openShowPath: async (p) => { const k = p.replace(/^show:/, ''); const v = await idb('shows', 'readonly', (st) => st.get(k)); if (v) emit('show:opened', { path: p, show: v.show }); },
-    saveShow: async ({ path, show, saveAs }) => {
+    saveShow: async ({ path, show, saveAs, auto }) => {
       let key = path && path.startsWith('show:') && !saveAs ? path.slice(5) : null;
+      if (!key && auto) key = uid();
       if (!key) { const n = window.prompt('Save show as', show.name || 'Untitled show'); if (!n) return null; show.name = n; key = uid(); }
       await idb('shows', 'readwrite', (st) => st.put({ name: show.name, saved: Date.now(), show: JSON.parse(JSON.stringify(show)) }, key));
       localStorage.setItem('selenecue-last', key);
@@ -110,6 +111,13 @@
     // menu for the web version (the desktop app uses the real menu bar)
     menu: (cmd, arg) => emit('menu', cmd, arg),
   };
+
+  // iPhone/iPad: play through the ringer/silent switch like a music app, and keep the screen awake during a show
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  let wakeLock = null;
+  const keepAwake = async () => { try { if (navigator.wakeLock && !document.hidden && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} };
+  document.addEventListener('visibilitychange', keepAwake);
+  window.addEventListener('pointerdown', keepAwake);
 
   // open the last show when the app starts
   window.addEventListener('DOMContentLoaded', () => {
