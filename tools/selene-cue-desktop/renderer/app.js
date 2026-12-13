@@ -1282,6 +1282,13 @@
     });
   }
   $('#libCues').addEventListener('click', () => openLibrary(false));
+  $('#pagebar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-page]'); if (!b) return;
+    const pg = b.dataset.page;
+    if (pg === 'cues' || pg === 'pads') setView(pg);
+    else if (pg === 'lib') openLibrary(view === 'pads');
+    else if (pg === 'settings') openSettings();
+  });
   $('#libPads').addEventListener('click', () => openLibrary(true));
 
   // ---------- web menu + small screens ----------
@@ -1370,6 +1377,7 @@
   function setView(v) {
     view = v;
     $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.view === v));
+    $$('#pagebar [data-page]').forEach((t) => t.classList.toggle('on', t.dataset.page === v));
     $('#cuesView').hidden = v !== 'cues'; $('#padsView').hidden = v !== 'pads';
     $('#cueTools').hidden = v !== 'cues'; $('#padTools').hidden = v !== 'pads'; $('#listTabs').hidden = v !== 'cues';
     document.body.classList.toggle('view-cues', v === 'cues'); document.body.classList.toggle('view-pads', v === 'pads');
@@ -1621,7 +1629,6 @@
   $('#trigArm').addEventListener('change', (e) => setArmed(e.target.checked));
   $('#trigPill').addEventListener('click', () => { setArmed(false); toast('Triggers disarmed'); });
   $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; savePrefs(); applyBigMeter(); });
-  document.querySelector('.right .meter').addEventListener('click', () => { prefs.bigMeter = prefs.bigMeter === false; savePrefs(); applyBigMeter(); });
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
     $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
