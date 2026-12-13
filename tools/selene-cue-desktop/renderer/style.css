@@ -837,3 +837,11 @@ body.web #settings .row:has(#outDev), body.web #prevRow { display: none; }
 @media (min-width: 701px) and (max-width: 1099px) { #cueTools, #padTools { justify-content: flex-start; } .listtabs { flex: none; } .active { padding: 0 12px; } }
 .toast { pointer-events: none; }
 body.web #settings .row:has(#tcIn) { display: none; }
+/* master volume in the bottom bar (iPad + Mac); the phone keeps its VOL row */
+.pagebar { position: relative; }
+.pb-vol { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; font: 600 11px var(--mono); letter-spacing: .1em; color: #7d828e; }
+.pb-vol input { width: min(220px, 18vw); accent-color: #d9dde6; }
+.pb-vol output { width: 60px; font: 12px var(--mono); color: #c9ccd3; letter-spacing: 0; }
+@media (max-width: 700px) { .pb-vol { display: none; } }
+@media (min-width: 701px) and (max-width: 900px) { .pb-vol span { display: none; } .pb-vol input { width: 110px; } }
+@media (min-width: 1100px) and (max-width: 1300px) { .topbar { grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) auto; } }

@@ -1223,6 +1223,7 @@
   $('#prevBtn').addEventListener('click', () => stepHead(-1));
   $('#nextBtn').addEventListener('click', () => stepHead(1));
   $$('[data-proxy]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.proxy).click()));
+  $('#pbVol').addEventListener('input', (e) => { const m = $('#masterVol'); m.value = e.target.value; m.dispatchEvent(new Event('input')); });
   $('#mVol').addEventListener('input', (e) => { const m = $('#masterVol'); m.value = e.target.value; m.dispatchEvent(new Event('input')); });
   $('#addBank').addEventListener('click', () => edit(() => { show.banks.push(newBank(show.banks.length + 1)); bankIdx = show.banks.length - 1; selPad = null; }));
 
@@ -1481,7 +1482,7 @@
   $('#fadeAllBtn').addEventListener('click', fadeAll);
   $('#stopAllBtn').addEventListener('click', () => stopAll());
   $('#lockBtn').addEventListener('click', () => setLocked(!locked));
-  $('#masterVol').addEventListener('input', (e) => { const v = +e.target.value; engine.setMaster(v); $('#masterOut').textContent = fmtDb(v); $('#mVol').value = v; $('#mVolOut').textContent = fmtDb(v); show.settings.master = v; markDirty(); });
+  $('#masterVol').addEventListener('input', (e) => { const v = +e.target.value; engine.setMaster(v); $('#masterOut').textContent = fmtDb(v); $('#mVol').value = v; $('#mVolOut').textContent = fmtDb(v); $('#pbVol').value = v; $('#pbVolOut').textContent = fmtDb(v); show.settings.master = v; markDirty(); });
   $('#showName').addEventListener('input', (e) => { if (locked) return; liveEdit('name', () => { show.name = e.target.value || 'Untitled show'; }); document.title = `${show.name} • · Selene Cue`; });
   $('#showName').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
 
@@ -1751,7 +1752,7 @@
     undo.length = 0; redo.length = 0; missing.clear();
     selCue = null; selPad = null; bankIdx = 0;
     playhead = show.cues[0]?.id || null;
-    engine.setMaster(show.settings.master || 0); $('#masterVol').value = show.settings.master || 0; $('#masterOut').textContent = fmtDb(show.settings.master || 0); $('#mVol').value = show.settings.master || 0; $('#mVolOut').textContent = fmtDb(show.settings.master || 0);
+    engine.setMaster(show.settings.master || 0); $('#masterVol').value = show.settings.master || 0; $('#masterOut').textContent = fmtDb(show.settings.master || 0); $('#mVol').value = show.settings.master || 0; $('#mVolOut').textContent = fmtDb(show.settings.master || 0); $('#pbVol').value = show.settings.master || 0; $('#pbVolOut').textContent = fmtDb(show.settings.master || 0);
     engine.setPadBus(show.settings.padVolume || 0);
     renderAll();
     resolveShowFiles();
