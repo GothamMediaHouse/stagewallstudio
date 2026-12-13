@@ -492,6 +492,29 @@
     }
   }
 
+  // big horizontal meters with peak hold (2 s) and a dB readout (same as Selene Cue)
+  const bmHold = [{ v: -120, t: 0 }, { v: -120, t: 0 }];
+  let bmWidth = 0;
+  function bigMeterFrame(l, r) {
+    const bar = $('#bmL')?.parentElement; if (!bar) return;
+    const w = bar.clientWidth; if (w && w !== bmWidth) { bmWidth = w; $('#bigMeter').style.setProperty('--bmw', w + 'px'); }
+    const t = performance.now();
+    [[l, 'L'], [r, 'R']].forEach(([g, k], i) => {
+      const db = 20 * Math.log10(g || 1e-6);
+      $('#bm' + k).style.width = clamp((db + 60) / 60 * 100, 0, 100) + '%';
+      const h = bmHold[i];
+      if (db >= h.v || t - h.t > 2000) { h.v = db; h.t = t; }
+      const pk = $('#bmP' + k); pk.style.left = `calc(${clamp((h.v + 60) / 60 * 100, 0, 100)}% - 2px)`;
+      pk.classList.toggle('clip', h.v > -0.5);
+      const o = $('#bm' + k + 'v'); const txt = h.v < -59 ? '-inf' : h.v.toFixed(1);
+      if (o.textContent !== txt) o.textContent = txt;
+      o.classList.toggle('hot', h.v > -3);
+    });
+  }
+  function applyBigMeter() {
+    document.body.classList.toggle('no-bigmeter', prefs.bigMeter === false);
+    const cb = $('#bigMeterOn'); if (cb) cb.checked = prefs.bigMeter !== false;
+  }
   function liveTick() {
     const d = pb.deck; const t = d && d.track;
     if (t) {
@@ -509,6 +532,7 @@
     const lv = P.meterLevels();
     const pct = (v) => { const db = gainToDb(v); return clamp((db + 60) / 60, 0, 1) * 100; };
     $('#mL').style.height = pct(lv[0]) + '%'; $('#mR').style.height = pct(lv[1]) + '%';
+    if (prefs.bigMeter !== false) bigMeterFrame(lv[0], lv[1]);
     if (P.mic) $('#micFill').style.width = `${clamp((duck.mic + 80) / 80, 0, 1) * 100}%`; else $('#micFill').style.width = '0';
     window.requestAnimationFrame(liveTick);
   }
@@ -881,6 +905,7 @@
   $('#remotePort').onchange = (e) => { prefs.remotePort = clamp(+e.target.value || 53410, 1024, 65535); savePrefs(); if (prefs.remoteOn) startRemote(); };
   $('#remoteNewPin').onclick = () => { prefs.remotePin = String(1000 + Math.floor(Math.random() * 9000)); savePrefs(); startRemote(); };
   async function startOsc() { if (!sc.oscListen) return; const r = await sc.oscListen({ on: prefs.oscOn !== false, port: prefs.oscPort || 53400 }); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || ''; $('#oscState').classList.toggle('bad', !!r.error); }
+  $('#bigMeterOn').onchange = (e) => { prefs.bigMeter = e.target.checked; savePrefs(); applyBigMeter(); };
   $('#oscOn').onchange = (e) => { prefs.oscOn = e.target.checked; savePrefs(); startOsc(); };
   $('#oscPort').onchange = (e) => { prefs.oscPort = clamp(+e.target.value || 53400, 1024, 65535); savePrefs(); startOsc(); };
 
@@ -891,6 +916,7 @@
     document.body.classList.toggle('web', !!sc.web);
     $('#aboutVer').textContent = `Selene Play ${info.version || ''}`.trim();
     prefs = (await sc.getPrefs()) || {};
+    applyBigMeter();
     const saved = await sc.loadLibrary().catch(() => null);
     if (saved && saved.app === 'selene-play') {
       const d = DEF();

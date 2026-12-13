@@ -54,6 +54,11 @@
     <div class="clockbox"><div id="clock" class="clock">00:00:00</div><div id="schedLine" class="schedline"></div></div>
     <button id="settingsBtn" class="icon-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </div>
+  <div id="bigMeter" class="bigmeter" title="Output level, with the peak held for 2 seconds. Hide it in Settings.">
+    <div class="bm-row"><b>L</b><div class="bm-bar"><i id="bmL"></i><s id="bmPL"></s></div><output id="bmLv">-inf</output></div>
+    <div class="bm-row"><b>R</b><div class="bm-bar"><i id="bmR"></i><s id="bmPR"></s></div><output id="bmRv">-inf</output></div>
+    <div class="bm-scale"><b></b><div><span style="left:0%">-60</span><span style="left:20%">-48</span><span style="left:40%">-36</span><span style="left:60%">-24</span><span style="left:70%">-18</span><span style="left:80%">-12</span><span style="left:90%">-6</span><span style="left:95%">-3</span><span style="left:100%">0</span></div><output></output></div>
+  </div>
 </header>
 
 <nav class="ptabs">
@@ -159,6 +164,7 @@
       <div class="group">
         <h3>Volume</h3>
         <div class="row"><label for="evenTarget">Even out volume to</label><select id="evenTarget"><option value="-20">Quiet background (−20)</option><option value="-16">Normal (−16)</option><option value="-13">Loud (−13)</option></select></div>
+        <div class="row"><label for="bigMeterOn">Big level meters</label><input id="bigMeterOn" type="checkbox"></div>
         <div class="row"><label for="talkMode">Talk button</label><select id="talkMode"><option value="hold">Hold to talk</option><option value="latch">Press on, press off</option></select></div>
       </div>
       <div class="group" id="remoteGroup">
