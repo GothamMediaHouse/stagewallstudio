@@ -33,7 +33,7 @@
   let prefs = {
     micId: '', outputId: '', micGain: 0, hpf: true, presence: true, comp: true, talkChime: 'none', duckDb: 14,
     master: 0, annLevel: 0, chimeLevel: -6, talkMode: 'hold', interrupt: 'cut', sayVoice: '', sayChime: 'two', chimeFile: '',
-    osc: { on: true, port: 53300 }, oscOut: [], duckPlay: true, duckPlayHost: '127.0.0.1', remote: { on: false, port: 53310, pin: '' },
+    osc: { on: true, port: 53300 }, oscOut: [], duckPlay: true, duckPlayHost: '127.0.0.1', bigMeter: true, remote: { on: false, port: 53310, pin: '' },
   };
   let voices = []; // [{id, name, lang}]
   const durations = new Map(); // ann.id -> seconds
@@ -420,8 +420,29 @@
   // animation: meters, progress, clocks
   let micPk = -90, outPk = -90, micHold = 0, outHold = 0;
   const pct = (db) => Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+  // big horizontal meters: mic + L/R output, 2 s peak hold, dB readout (red near the top)
+  const bmHold = { M: { v: -120, t: 0 }, L: { v: -120, t: 0 }, R: { v: -120, t: 0 } };
+  let bmWidth = 0;
+  function bigMeterFrame(levels, t) {
+    const bar = $('#bmL').parentElement; const w = bar.clientWidth;
+    if (w && w !== bmWidth) { bmWidth = w; $('#bigMeter').style.setProperty('--bmw', w + 'px'); }
+    for (const [k, db] of levels) {
+      $('#bm' + k).style.width = pct(db) + '%';
+      const h = bmHold[k];
+      if (db >= h.v || t - h.t > 2000) { h.v = db; h.t = t; }
+      const pk = $('#bmP' + k); pk.style.left = `calc(${pct(h.v)}% - 2px)`; pk.classList.toggle('clip', h.v > -0.5);
+      const o = $('#bm' + k + 'v'); const txt = k === 'M' && !engine.mic ? 'off' : h.v < -59 ? '-inf' : h.v.toFixed(1);
+      if (o.textContent !== txt) o.textContent = txt;
+      o.classList.toggle('hot', h.v > -3);
+    }
+  }
+  function applyBigMeter() {
+    document.body.classList.toggle('no-bigmeter', prefs.bigMeter === false);
+    $('#bigMeterOn').checked = prefs.bigMeter !== false;
+  }
   function frame() {
     const ml = engine.micLevel(); const ol = engine.outLevel();
+    if (prefs.bigMeter !== false) { const [l, r] = engine.outLevels(); bigMeterFrame([['M', ml], ['L', l], ['R', r]], performance.now()); }
     const t = performance.now();
     if (ml > micPk || t > micHold) { micPk = ml; micHold = t + 1200; }
     if (ol > outPk || t > outHold) { outPk = ol; outHold = t + 1200; }
@@ -748,7 +769,8 @@
   $('#mStopAll').addEventListener('click', () => stopAll());
   $('#lockBtn').addEventListener('click', () => setLock(!locked));
   // phones / iPad portrait: the mic panel opens as a sheet from the meters
-  $('#meters').addEventListener('click', () => { if (window.innerWidth < 1100) { select(null); document.body.classList.toggle('micedit'); } });
+  const openMicSheet = () => { if (window.innerWidth < 1100) { select(null); document.body.classList.toggle('micedit'); } };
+  $('#meters').addEventListener('click', openMicSheet); $('#bigMeter').addEventListener('click', openMicSheet);
   $('#setMic').addEventListener('click', () => { $('#settings').hidden = true; select(null); document.body.classList.add('micedit'); });
   $('#micClose').addEventListener('click', () => document.body.classList.remove('micedit'));
   $('#settingsBtn').addEventListener('click', openSettings);
@@ -885,6 +907,7 @@
   }
   // OSC in
   const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53300 }; savePrefs(); const r = await sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
+  $('#bigMeterOn').addEventListener('change', (e) => { prefs.bigMeter = e.target.checked; savePrefs(); applyBigMeter(); });
   $('#duckPlay').addEventListener('change', (e) => { if (!e.target.checked && duckState) sendDuck(false); prefs.duckPlay = e.target.checked; savePrefs(); if (prefs.duckPlay && duckState) sendDuck(true); });
   $('#duckPlayHost').addEventListener('change', (e) => { if (duckState) sendDuck(false); prefs.duckPlayHost = e.target.value.trim() || '127.0.0.1'; savePrefs(); if (duckState) sendDuck(true); });
   $('#oscOn').addEventListener('change', oscApply); $('#oscPort').addEventListener('change', oscApply);
@@ -940,6 +963,7 @@
     $('#chimeLevel').value = prefs.chimeLevel; $('#chimeLevelOut').textContent = dbTxt(prefs.chimeLevel);
     $('#talkMode').value = prefs.talkMode; $('#interrupt').value = prefs.interrupt;
     $('#chimeFileName').textContent = prefs.chimeFile ? baseName(prefs.chimeFile) : 'None (built-in chimes)';
+    applyBigMeter();
     $('#duckPlay').checked = prefs.duckPlay !== false; $('#duckPlayHost').value = prefs.duckPlayHost || '127.0.0.1';
     $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53300;
     $('#remoteOn').checked = !!prefs.remote?.on; $('#remotePort').value = prefs.remote?.port || 53310;
@@ -958,7 +982,7 @@
     if (isWeb) { document.body.classList.add('web'); $('#webAudioHint').hidden = false; }
     prefs = Object.assign(prefs, await sc.getPrefs());
     engine.setMaster(prefs.master); engine.setAnnLevel(prefs.annLevel); engine.setChimeLevel(prefs.chimeLevel);
-    engine.duckDb = prefs.duckDb;
+    engine.duckDb = prefs.duckDb; applyBigMeter();
     engine.setMicOpts({ gainDb: prefs.micGain, hpf: prefs.hpf, presence: prefs.presence, comp: prefs.comp });
     if (prefs.outputId) engine.setOutput(prefs.outputId);
     voices = isWeb ? webVoices() : await sc.ttsVoices().catch(() => []);

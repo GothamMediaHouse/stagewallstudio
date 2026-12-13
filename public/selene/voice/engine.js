@@ -38,6 +38,9 @@
       this.talkGain = ctx.createGain(); this.talkGain.gain.value = 0; this.talkGain.connect(this.master);
 
       this.outMeter = this.analyser(); this.limiter.connect(this.outMeter);
+      // left and right output for the big meters
+      this.split = ctx.createChannelSplitter(2); this.limiter.connect(this.split);
+      this.outL = this.analyser(); this.outR = this.analyser(); this.split.connect(this.outL, 0); this.split.connect(this.outR, 1);
       this.micMeter = this.analyser();
       this.buf = new Float32Array(1024);
       this.mic = null; // { stream, source, nodes }
@@ -126,6 +129,7 @@
     }
     micLevel() { return this.mic ? this.level(this.micMeter) : -90; }
     outLevel() { return this.level(this.outMeter); }
+    outLevels() { return [this.level(this.outL), this.level(this.outR)]; }
 
     // ---------- files ----------
     decode(key, getArrayBuffer) {

@@ -2,7 +2,7 @@
   "name": "selene-voice",
   "private": true,
   "productName": "Selene Voice",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Announcer for shows: a God mic, recorded and spoken announcements, timed calls.",
   "main": "main.js",
   "author": "Gotham Media House",

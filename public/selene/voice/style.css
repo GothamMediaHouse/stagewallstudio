@@ -299,7 +299,7 @@ body.web #settings .sheet { width: min(560px, 100%); }
   body.editing .mic-panel { display: none; }
   body.micedit .side { display: flex; position: fixed; inset: auto 0 0 0; max-height: 78vh; z-index: 40; border: 0; border-top: 1px solid var(--line2); border-radius: 14px 14px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,.6); padding-bottom: env(safe-area-inset-bottom); }
   body.micedit .insp { display: none; }
-  .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand right" "tr tr"; padding: calc(10px + env(safe-area-inset-top)) 12px 12px; gap: 10px 12px; }
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand right" "tr tr" "bm bm"; padding: calc(10px + env(safe-area-inset-top)) 12px 12px; gap: 10px 12px; }
   .brand { grid-area: brand; padding-top: 0; align-self: center; }
   .right { grid-area: right; gap: 6px; }
   .transport { grid-area: tr; }
@@ -322,7 +322,7 @@ body.web #settings .sheet { width: min(560px, 100%); }
   .srow .s-days { display: none; }
 }
 @media (max-width: 700px) {
-  .topbar { grid-template-areas: "brand right" "tr tr"; }
+  .topbar { grid-template-areas: "brand right" "tr tr" "bm bm"; }
   .transport { display: grid; grid-template-columns: minmax(0, 1fr) 70px; grid-template-areas: "talk latch" "oa oa" "tb tb"; gap: 8px; }
   .talk { grid-area: talk; max-width: none; height: 84px; }
   .talk-l { font-size: 30px; }
@@ -467,3 +467,33 @@ body.web #settings .sheet { width: min(560px, 100%); }
   #settings .about { border: 0; padding: 0 4px; font-size: 13px; }
 }
 @media (pointer: coarse) { #settings #setMic { height: 44px; font-size: 15px; border-radius: 10px; } }
+
+/* ---------- big level meters (mic + L/R output) across the top ---------- */
+.bigmeter { grid-column: 1 / -1; display: grid; gap: 3px; padding: 2px 0 0; -webkit-app-region: no-drag; }
+body.no-bigmeter .bigmeter { display: none !important; }
+.bm-row, .bm-scale { display: grid; grid-template-columns: 30px minmax(0, 1fr) 54px; align-items: center; gap: 8px; }
+.bm-row b { font: 700 10.5px var(--mono); color: var(--muted); text-align: center; letter-spacing: .04em; }
+.bm-row.mic b { color: var(--silver); }
+.bm-bar { position: relative; height: 14px; background: #0a0b0d; border: 1px solid var(--line2); border-radius: 3px; overflow: hidden; }
+.bm-row.mic .bm-bar { height: 16px; }
+.bm-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(to right, #1f9d63 0%, #3ecf8e 70%, #e7c03e 85%, #e7a73e 95%, #e5484d 100%); background-size: var(--bmw, 1000px) 100%; }
+.bm-bar s { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: #fff; opacity: .85; }
+.bm-bar s.clip { background: #ff5a5f; }
+.bm-row output { font: 600 13px var(--mono); color: var(--text); text-align: right; }
+.bm-row output.hot { color: #ff8a8d; }
+.bm-scale > div { position: relative; height: 12px; }
+.bm-scale span { position: absolute; transform: translateX(-50%); font: 9.5px var(--mono); color: var(--dim); }
+.bm-scale span:first-child { transform: none; } .bm-scale span:last-child { transform: translateX(-100%); }
+/* the big strip replaces the small vertical meters; tapping it opens the mic panel on phones/iPad */
+body:not(.no-bigmeter) .meters { display: none; }
+@media (max-width: 1099px) {
+  .bigmeter { grid-area: bm; cursor: pointer; }
+  .bm-bar { height: 18px; } .bm-row.mic .bm-bar { height: 20px; }
+  .bm-row output { font-size: 14px; }
+}
+@media (max-width: 700px) {
+  .bigmeter { gap: 4px; }
+  .bm-bar { height: 15px; } .bm-row.mic .bm-bar { height: 18px; }
+  .bm-row, .bm-scale { grid-template-columns: 30px minmax(0, 1fr) 48px; gap: 6px; }
+  .bm-scale span:nth-child(8), .bm-scale span:nth-child(5) { display: none; }
+}

@@ -67,6 +67,12 @@
     <button class="icon-btn" id="lockBtn" title="Show mode: lock editing (Ctrl/Cmd+L)"><svg><use href="#i-lock"/></svg></button>
     <button class="icon-btn" id="settingsBtn" title="Settings"><svg><use href="#i-gear"/></svg></button>
   </div>
+  <div id="bigMeter" class="bigmeter" title="Mic and output levels. Turn off in Settings.">
+    <div class="bm-row mic"><b>MIC</b><div class="bm-bar"><i id="bmM"></i><s id="bmPM"></s></div><output id="bmMv">off</output></div>
+    <div class="bm-row"><b>L</b><div class="bm-bar"><i id="bmL"></i><s id="bmPL"></s></div><output id="bmLv">-inf</output></div>
+    <div class="bm-row"><b>R</b><div class="bm-bar"><i id="bmR"></i><s id="bmPR"></s></div><output id="bmRv">-inf</output></div>
+    <div class="bm-scale"><b></b><div><span style="left:0.00%">-60</span><span style="left:20.00%">-48</span><span style="left:40.00%">-36</span><span style="left:60.00%">-24</span><span style="left:70.00%">-18</span><span style="left:80.00%">-12</span><span style="left:90.00%">-6</span><span style="left:95.00%">-3</span><span style="left:100.00%">0</span></div><output></output></div>
+  </div>
 </header>
 
 <nav class="tabs">
@@ -160,6 +166,7 @@
           <div class="field"><label>Announcements level</label><input type="range" id="annLevel" min="-30" max="6" step="0.5" value="0"><output id="annLevelOut">0 dB</output></div>
           <div class="field"><label>Chime level</label><input type="range" id="chimeLevel" min="-30" max="6" step="0.5" value="-6"><output id="chimeLevelOut">−6 dB</output></div>
           <div class="field"><label>Custom chime</label><div class="filebox"><span id="chimeFileName">None (built-in chimes)</span><button class="btn sm" id="chimeFilePick">Choose…</button><button class="btn sm" id="chimeFileClear">Clear</button></div></div>
+          <div class="field"><label>Big level meters</label><label class="switch"><input type="checkbox" id="bigMeterOn" checked><i></i><span>Mic and L/R output across the top</span></label></div>
           <div class="field"><label>Talk button</label><select id="talkMode"><option value="hold">Hold to talk</option><option value="toggle">Tap on, tap off</option></select></div>
           <div class="field"><label>Announcement while one plays</label><select id="interrupt"><option value="cut">Fade old out</option><option value="queue">Wait, then play</option></select></div>
           <div class="field"><label>Duck Selene Cue + Play</label><label class="switch"><input type="checkbox" id="duckPlay" checked><i></i><span>Music dips under the mic and announcements</span></label></div>
