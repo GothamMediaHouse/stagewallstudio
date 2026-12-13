@@ -466,3 +466,4 @@ body.web #settings .sheet { width: min(560px, 100%); }
   #settings .sg .hint, #settings .sg p.hint { padding: 12px 0 14px; margin: 0; font-size: 13px; border-top: 1px solid var(--line); }
   #settings .about { border: 0; padding: 0 4px; font-size: 13px; }
 }
+@media (pointer: coarse) { #settings #setMic { height: 44px; font-size: 15px; border-radius: 10px; } }
