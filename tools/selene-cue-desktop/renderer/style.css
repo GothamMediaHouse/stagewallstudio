@@ -525,3 +525,4 @@ code { color: #c8ceda; }
 .cue.drop-before { box-shadow: inset 0 2px 0 #c8ceda; } .cue.drop-after { box-shadow: inset 0 -2px 0 #c8ceda; }
 .pad.drop { outline-color: #c8ceda; }
 .go { background: #1f9d63 !important; color: #04140c !important; }
+.go:disabled { background: #1a2a22 !important; color: #3d5a4b !important; box-shadow: none !important; }
