@@ -28,11 +28,20 @@
   // ---------- show model ----------
   function newPad(i) { return { id: uid(), name: '', file: null, color: '', mode: 'oneshot', loop: false, volume: 0, pan: 0, fadeIn: 0, fadeOut: 0.3, inPoint: 0, outPoint: 0, key: PAD_KEYS[i] || '', midi: null, choke: '' }; }
   function newBank(n) { return { id: uid(), name: `Bank ${n}`, cols: 4, pads: Array.from({ length: 16 }, (_, i) => newPad(i)) }; }
+  // Built-in sound libraries (renderer/library): made for Selene Cue, free to use in any show
+  let LIB = {};
+  function libBank(key) {
+    const lib = LIB[key]; if (!lib) return null;
+    const pads = Array.from({ length: Math.max(16, lib.pads.length) }, (_, i) => newPad(i));
+    lib.pads.forEach((lp, i) => Object.assign(pads[i], { name: lp.name, file: { path: 'lib:' + lp.file, name: lp.name }, mode: lp.mode, loop: lp.loop, color: lp.color, volume: lp.volume || 0, fadeOut: lp.loop ? 1 : 0.3 }));
+    return { id: uid(), name: lib.title, cols: lib.cols || 4, pads };
+  }
   function newShow() {
+    const banks = Object.keys(LIB).map(libBank).filter(Boolean);
     return {
       app: 'selene-cue', version: 1, name: 'Untitled show',
       settings: { stopAllFade: 0.5, fadeAllTime: 3, goGuard: 0.3, defaultFade: 3, padVolume: 0, master: 0 },
-      cues: [], banks: [newBank(1)],
+      cues: [], banks: banks.length ? banks : [newBank(1)],
     };
   }
   function newCue(type, extra = {}) {
@@ -421,7 +430,7 @@
       const col = COLORS[p.color] || '';
       const miss = p.file && missing.has(p.file.path);
       const playing = padVoices.has(p.id);
-      const modeTxt = { oneshot: 'One shot', toggle: 'Toggle', hold: 'Hold', overlap: 'Overlap' }[p.mode] + (p.loop ? ' · loop' : '');
+      const modeTxt = { oneshot: 'Restart', toggle: 'Toggle', hold: 'Hold', overlap: 'Overlap' }[p.mode] + (p.loop ? ' · loop' : '');
       return `<button class="pad${p.id === selPad ? ' sel' : ''}${playing ? ' playing' : ''}${miss ? ' missing' : ''}" data-id="${p.id}" data-i="${i}" style="${col ? `--pc:${col}` : ''}">
         <span class="pstripe"></span><span class="pfill"></span>
         <span class="pname">${miss ? '⚠ ' : ''}${esc(p.name || (p.file ? stripExt(p.file.name) : ''))}</span>
@@ -889,6 +898,47 @@
     }
   });
 
+  // ---------- library sheet ----------
+  function openSheet(title, html, wire) {
+    let m = $('#appSheet');
+    if (!m) { m = document.createElement('div'); m.id = 'appSheet'; m.className = 'modal'; document.body.appendChild(m); }
+    m.innerHTML = `<div class="sheet"><div class="sheet-h"><h2>${esc(title)}</h2><button class="icon-btn" data-x title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" fill="none"/></svg></button></div><div class="sheet-b">${html}</div></div>`;
+    m.hidden = false;
+    const close = () => { m.hidden = true; stopPreview(); };
+    m.onclick = (e) => { if (e.target === m || e.target.closest('[data-x]')) close(); };
+    wire(m, close);
+  }
+  let previewVoice = null;
+  function stopPreview() { if (previewVoice) { previewVoice.stop(0.1); previewVoice = null; } }
+  async function previewLib(path) {
+    stopPreview(); engine.resume();
+    try { const buf = await engine.load(path); previewVoice = engine.play(buf, { volume: 0, bus: 'pads' }, null); } catch { toast('Could not play that sound', true); }
+  }
+  function libraryList(addLabel) {
+    return Object.entries(LIB).map(([key, lib]) => `<div class="libgroup"><div class="libhead"><h3>${esc(lib.title)}</h3>${addLabel ? `<button class="ghost" data-addbank="${key}">${addLabel}</button>` : ''}</div>
+      <div class="liblist">${lib.pads.map((p) => `<div class="librow" data-path="lib:${esc(p.file)}" data-name="${esc(p.name)}" data-vol="${p.volume || 0}" data-loop="${p.loop ? 1 : 0}">
+        <button class="libplay" title="Listen">▶</button><span class="libname">${esc(p.name)}</span><span class="libsecs">${p.loop ? 'loop' : fmt(p.secs, false)}</span>${addLabel ? '' : '<button class="ghost libadd">Add</button>'}</div>`).join('')}</div></div>`).join('');
+  }
+  function openLibrary(forPads) {
+    if (!Object.keys(LIB).length) { toast('The sound library is not in this copy of the app', true); return; }
+    openSheet(forPads ? 'Sound library: add a bank of pads' : 'Sound library: add a cue', libraryList(forPads ? 'Add as a bank' : ''), (m, close) => {
+      m.addEventListener('click', (e) => {
+        const row = e.target.closest('.librow');
+        if (e.target.closest('.libplay') && row) { previewLib(row.dataset.path); return; }
+        const ab = e.target.closest('[data-addbank]');
+        if (ab) { if (locked) return toast('Show mode is on: unlock to edit'); edit(() => { const b = libBank(ab.dataset.addbank); show.banks.push(b); bankIdx = show.banks.length - 1; selPad = null; }); close(); return; }
+        if (e.target.closest('.libadd') && row) {
+          if (locked) return toast('Show mode is on: unlock to edit');
+          edit(() => { const c = newCue('audio', { number: numberAt(insertIndex()), name: row.dataset.name, file: { path: row.dataset.path, name: row.dataset.name }, volume: +row.dataset.vol, loop: row.dataset.loop === '1' }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; });
+          loadFile({ path: row.dataset.path }).then(scheduleRender);
+          toast(`Added ${row.dataset.name}`);
+        }
+      });
+    });
+  }
+  $('#libCues').addEventListener('click', () => openLibrary(false));
+  $('#libPads').addEventListener('click', () => openLibrary(true));
+
   // ---------- web menu + small screens ----------
   $('#webMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#webMenu').hidden = !$('#webMenu').hidden; });
   document.addEventListener('click', (e) => { if (!e.target.closest('#webMenu')) $('#webMenu').hidden = true; });
@@ -1220,6 +1270,8 @@
   // ---------- start ----------
   (async () => {
     info = await window.sc.info();
+    try { LIB = (await window.sc.libraryIndex()) || {}; } catch { LIB = {}; }
+    if (!dirty && !showPath && !show.cues.length) { show = newShow(); }
     if (info.platform === 'darwin') document.body.classList.add('mac');
     prefs = Object.assign(prefs, await window.sc.getPrefs());
     if (prefs.outputId) engine.setOutput(prefs.outputId);

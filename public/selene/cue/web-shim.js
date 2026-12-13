@@ -77,14 +77,16 @@
 
   window.sc = {
     web: true,
+    libraryIndex: () => fetch('library/library.json').then((r) => r.json()).catch(() => ({})),
     readFile: async (p) => {
+      if (p.startsWith('lib:')) { const r = await fetch('library/' + p.slice(4)); if (!r.ok) throw new Error('Missing'); return r.arrayBuffer(); }
       const id = idOf(p); if (!id) throw new Error('Not on this device');
       if (tmp.has(id)) return tmp.get(id).arrayBuffer();
       const v = await idb('files', 'readonly', (st) => st.get(id));
       if (!v) throw new Error('Missing');
       return v.blob.arrayBuffer();
     },
-    exists: async (p) => { const id = idOf(p); if (!id) return false; if (tmp.has(id)) return true; return !!(await idb('files', 'readonly', (st) => st.getKey(id))); },
+    exists: async (p) => { if (p.startsWith('lib:')) return true; const id = idOf(p); if (!id) return false; if (tmp.has(id)) return true; return !!(await idb('files', 'readonly', (st) => st.getKey(id))); },
     pickAudio: () => pick(true),
     locate: () => pick(false).then((a) => a[0] || null),
     openShowDialog: openDialog,

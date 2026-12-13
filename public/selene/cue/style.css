@@ -299,3 +299,15 @@ body.web .topbar { -webkit-app-region: none; }
 .tab, .tools button, .banks button { white-space: nowrap; flex: none; }
 .padgrid { overflow-y: auto; }
 @media (max-width: 1000px) { .padgrid { grid-auto-rows: minmax(84px, 1fr); } }
+
+.ty-lib { background: var(--teal); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h3v16H4zm5 0h3v16H9zm5.3.6l2.9-.8 4.2 15.4-2.9.8z'/%3E%3C/svg%3E"); }
+.libgroup { display: flex; flex-direction: column; gap: 6px; }
+.libhead { display: flex; align-items: center; justify-content: space-between; }
+.libhead h3 { margin: 0; font: 600 13px "SC Sora", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); }
+.liblist { display: flex; flex-direction: column; border: 1px solid var(--line); }
+.librow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--line); min-height: 44px; }
+.librow:last-child { border-bottom: 0; }
+.libplay { width: 34px; height: 30px; background: var(--panel2); border: 1px solid var(--line2); color: var(--teal); }
+.libname { flex: 1; } .libsecs { font: 12px var(--mono); color: var(--muted); }
+body.locked #libCues, body.locked #libPads { display: none; }
+@media (max-width: 560px) { .tools .banks button, .tools #addBank { font-size: 12px; padding: 0 8px; } }
