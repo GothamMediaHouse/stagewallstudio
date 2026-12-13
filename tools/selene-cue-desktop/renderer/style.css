@@ -835,3 +835,5 @@ body.web #settings .row:has(#outDev), body.web #prevRow { display: none; }
 @media (min-width: 701px) and (max-width: 1099px) { #cueTools, #padTools { min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1 1 0; justify-content: flex-end; } #cueTools::-webkit-scrollbar, #padTools::-webkit-scrollbar { display: none; } .tabs .spacer { display: none; } }
 #libCues, #libPads { display: none !important; }
 @media (min-width: 701px) and (max-width: 1099px) { #cueTools, #padTools { justify-content: flex-start; } .listtabs { flex: none; } .active { padding: 0 12px; } }
+.toast { pointer-events: none; }
+body.web #settings .row:has(#tcIn) { display: none; }
