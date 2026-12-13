@@ -626,3 +626,11 @@ code { color: #c8ceda; }
 .pl-empty { padding: 10px; color: #5d626d; font-size: 12px; }
 @media (max-width: 700px) { .listtabs { display: none !important; } }
 @media (min-width: 1100px) { #inspBody .pl-list { max-height: 150px; } }
+
+/* ================= routing: mic, outputs ================= */
+body.web .desk-only { display: none !important; }
+#micBtn.on { color: #111318; background: #d9dde6; border-color: #d9dde6; }
+#micBtn.on.talk { background: #3ecf8e; border-color: #3ecf8e; }
+.micmeter { flex: 1; height: 6px; background: #1b1d22; border-radius: 3px; overflow: hidden; }
+.micmeter i { display: block; height: 100%; width: 0; background: #3ecf8e; }
+@media (max-width: 700px) { #micBtn { display: none !important; } }

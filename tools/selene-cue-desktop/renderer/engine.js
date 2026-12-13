@@ -26,10 +26,19 @@
       this.cueBus.connect(this.master);
       this.padBus.connect(this.master);
       this.fgBus.connect(this.master);
-      this.master.connect(this.ctx.destination);
-      // stereo meters
+      // outputs: master is outputs 1-2; other pairs (3-4, 5-6…) get their own bus on a multi-channel interface
+      this.merger = this.ctx.createChannelMerger(32);
+      this.out = this.ctx.createGain(); // master volume, all channels
+      this.out.channelCountMode = 'explicit'; this.out.channelInterpretation = 'discrete';
+      const ms = this.ctx.createChannelSplitter(2);
+      this.master.connect(ms); ms.connect(this.merger, 0, 0); ms.connect(this.merger, 1, 1);
+      this.merger.connect(this.out);
+      this.out.connect(this.ctx.destination);
+      this.pairs = new Map(); // pair index -> gain node
+      this.configureChannels();
+      // stereo meters (outputs 1-2, after the master volume)
       const split = this.ctx.createChannelSplitter(2);
-      this.master.connect(split);
+      this.out.connect(split);
       this.meters = [0, 1].map((ch) => {
         const an = this.ctx.createAnalyser();
         an.fftSize = 1024;
@@ -50,13 +59,55 @@
     async setOutput(deviceId) {
       this.sinkId = deviceId || '';
       if (typeof this.ctx.setSinkId === 'function') {
-        try { await this.ctx.setSinkId(deviceId || ''); return true; } catch (e) { console.warn('setSinkId', e); return false; }
+        try { await this.ctx.setSinkId(deviceId || ''); this.configureChannels(); return true; } catch (e) { console.warn('setSinkId', e); return false; }
       }
       return false;
     }
+    configureChannels() {
+      const d = this.ctx.destination;
+      const n = Math.max(2, Math.min(32, d.maxChannelCount || 2));
+      try { d.channelCount = n; d.channelInterpretation = 'discrete'; } catch (e) { /* some browsers only allow stereo */ }
+      this.out.channelCount = Math.min(n, d.channelCount || 2);
+      this.channels = this.out.channelCount;
+      return this.channels;
+    }
+    pairBus(k) {
+      if (!this.pairs.has(k)) {
+        const g = this.ctx.createGain(); const sp = this.ctx.createChannelSplitter(2);
+        g.connect(sp); sp.connect(this.merger, 0, 2 * k); sp.connect(this.merger, 1, 2 * k + 1);
+        this.pairs.set(k, g);
+      }
+      return this.pairs.get(k);
+    }
 
-    setMaster(db) { this.master.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
-    busFor(name) { return name === 'pads' ? this.padBus : name === 'fg' ? this.fgBus : this.cueBus; }
+    setMaster(db) { this.out.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
+    busFor(name, pair) { if (pair > 0 && 2 * pair + 1 < this.channels) return this.pairBus(pair); return name === 'pads' ? this.padBus : name === 'fg' ? this.fgBus : this.cueBus; }
+
+    // live microphone (announcements): goes out undimmed, and can dip the music while someone talks
+    async startMic(deviceId, { volume = 0, out = 0 } = {}) {
+      this.stopMic();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      this.micStream = stream;
+      this.micSrc = this.ctx.createMediaStreamSource(stream);
+      this.micGain = this.ctx.createGain(); this.micGain.gain.value = dbToGain(volume);
+      this.micAn = this.ctx.createAnalyser(); this.micAn.fftSize = 1024; this.micBuf = new Float32Array(1024);
+      this.micSrc.connect(this.micAn);
+      this.micSrc.connect(this.micGain);
+      this.micGain.connect(this.busFor('fg', out));
+      return true;
+    }
+    stopMic() {
+      if (this.micStream) this.micStream.getTracks().forEach((t) => t.stop());
+      try { this.micGain && this.micGain.disconnect(); this.micSrc && this.micSrc.disconnect(); } catch (e) { /* ignore */ }
+      this.micStream = this.micSrc = this.micGain = this.micAn = null;
+    }
+    setMicVolume(db) { if (this.micGain) this.micGain.gain.setTargetAtTime(dbToGain(db), this.now(), 0.03); }
+    micLevel() { // dBFS peak, or -Infinity when off
+      if (!this.micAn) return -Infinity;
+      this.micAn.getFloatTimeDomainData(this.micBuf);
+      let p = 0; for (let i = 0; i < this.micBuf.length; i++) { const v = Math.abs(this.micBuf[i]); if (v > p) p = v; }
+      return 20 * Math.log10(p || 1e-6);
+    }
     // dip the music (cue bus) while an announcement or pad that ducks is playing
     setDuck(db) { const g = dbToGain(db || 0); this.cueBus.gain.setTargetAtTime(g, this.now(), db < 0 ? 0.08 : 0.35); }
     setPadBus(db) { this.padBus.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
@@ -133,8 +184,8 @@
       const ctx = engine.ctx;
       this.gain = ctx.createGain();
       this.pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      if (this.pan) { this.pan.pan.value = Math.max(-1, Math.min(1, opts.pan || 0)); this.gain.connect(this.pan); this.pan.connect(engine.busFor(opts.bus)); }
-      else this.gain.connect(engine.busFor(opts.bus));
+      if (this.pan) { this.pan.pan.value = Math.max(-1, Math.min(1, opts.pan || 0)); this.gain.connect(this.pan); this.pan.connect(engine.busFor(opts.bus, opts.out | 0)); }
+      else this.gain.connect(engine.busFor(opts.bus, opts.out | 0));
     }
 
     get length() { return this.outPoint - this.inPoint; }

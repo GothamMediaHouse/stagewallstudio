@@ -52,6 +52,7 @@
       <output id="masterOut">0 dB</output>
     </label>
     <div id="clock" class="clock">00:00:00</div>
+    <button id="micBtn" class="icon-btn desk-only" title="Live mic on/off (M)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke-width="1.8"/></svg></button>
     <button id="lockBtn" class="icon-btn" title="Show mode: locks editing (Cmd/Ctrl+L)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="2"/></svg></button>
     <button id="settingsBtn" class="icon-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </div>
@@ -147,6 +148,8 @@
       <div class="group amber">
         <h3>Sound output</h3>
         <div class="row"><label for="outDev">Output</label><select id="outDev"></select></div>
+        <div class="row"><label>Channels</label><span id="outChans" class="val"></span></div>
+        <div class="row" id="prevRow"><label for="prevDev">Preview / headphones</label><select id="prevDev"></select></div>
         <div class="row"><label for="padVol">Pads volume</label><input id="padVol" type="range" min="-40" max="6" step="0.5"><output id="padVolOut"></output></div>
         <p class="hint">Pick the audio interface, sound card or Bluetooth speaker the show plays through. Cues and pads both go to it. Pair Bluetooth speakers in the computer's own settings first; they then show up here. Bluetooth runs about 0.2 s late, so use a cable for anything timed to a cue light or video.</p>
         <p class="hint web-only">On iPhone and iPad the sound goes wherever the device sends it: pick a Bluetooth speaker or AirPlay in Control Center.</p>
@@ -167,6 +170,16 @@
         <div class="row"><label>Fade all</label><span class="val" id="midiFade">—</span><button class="learn" data-learn="fade">Learn</button><button class="clear" data-clear="fade">Clear</button></div>
         <div class="row"><label>Pause</label><span class="val" id="midiPause">—</span><button class="learn" data-learn="pause">Learn</button><button class="clear" data-clear="pause">Clear</button></div>
         <p class="hint">Press Learn, then the key or button on your controller. Pads learn their own note in the pad's settings. These stay on this computer.</p>
+      </div>
+      <div class="group teal desk-only" id="micGroup">
+        <h3>Live mic</h3>
+        <div class="row"><label for="micOn">Mic on (M)</label><input id="micOn" type="checkbox"><div class="micmeter"><i id="micMeter"></i></div></div>
+        <div class="row"><label for="micDev">Microphone</label><select id="micDev"></select></div>
+        <div class="row"><label for="micVol">Mic volume</label><input id="micVol" type="range" min="-40" max="12" step="0.5"><output id="micVolOut"></output></div>
+        <div class="row"><label for="micDuck">While someone talks</label><select id="micDuck"><option value="0">Leave the music alone</option><option value="-6">Dip the music −6 dB</option><option value="-12">Dip the music −12 dB</option><option value="-18">Dip the music −18 dB</option><option value="-30">Dip the music −30 dB</option></select></div>
+        <div class="row"><label for="micThr">Counts as talking above</label><input id="micThr" type="range" min="-70" max="-10" step="1"><output id="micThrOut"></output></div>
+        <div class="row" id="micOutRow"><label for="micOut">Output</label><select id="micOut"></select></div>
+        <p class="hint">For announcements: plug a mic into the computer or interface and it goes out through the show output. Use headphones or keep the mic away from the speakers to avoid feedback.</p>
       </div>
       <div class="group teal" id="remoteGroup">
         <h3>Phone &amp; iPad remote</h3>

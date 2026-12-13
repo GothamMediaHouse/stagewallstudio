@@ -283,7 +283,7 @@
       if (!buf) { toast(`Can't find ${c.file.name}`, true); finishCue(c, run); return; }
       if (runs.get(c.id) !== run || run.stopped) return;
       if (c.xfade > 0 && !run.preview) crossfadeOthers(c, c.xfade);
-      const v = engine.play(buf, { inPoint: c.inPoint, outPoint: c.outPoint, loop: c.loop, volume: c.volume, pan: c.pan, fadeIn: Math.max(c.fadeIn || 0, c.xfade || 0), fadeOut: c.fadeOut, curve: c.curve, bus: c.duck < 0 ? 'fg' : 'cues' }, { id: c.id, kind: 'cue' });
+      const v = (run.preview ? previewEngine() : engine).play(buf, { inPoint: c.inPoint, outPoint: c.outPoint, loop: c.loop, volume: c.volume, pan: c.pan, fadeIn: Math.max(c.fadeIn || 0, c.xfade || 0), fadeOut: c.fadeOut, curve: c.curve, bus: c.duck < 0 ? 'fg' : 'cues', out: run.preview ? 0 : c.out | 0 }, { id: c.id, kind: 'cue' });
       run.voices.add(v);
       run.total = v.loop ? Infinity : v.length;
       v.onEnd = () => { run.voices.delete(v); if (!run.voices.size) finishCue(c, run); };
@@ -325,7 +325,7 @@
         const buf = await loadFile(f);
         if (runs.get(c.id) !== run || run.stopped) return;
         if (!buf) { toast(`Can't find ${f.name}`, true); run.next(); return; }
-        const v = engine.play(buf, { volume: c.volume || 0, fadeIn: first ? Math.max(0, c.xfade || 0) : 0, bus: c.duck < 0 ? 'fg' : 'cues' }, { id: c.id, kind: 'cue' });
+        const v = (run.preview ? previewEngine() : engine).play(buf, { volume: c.volume || 0, fadeIn: first ? Math.max(0, c.xfade || 0) : 0, bus: c.duck < 0 ? 'fg' : 'cues', out: run.preview ? 0 : c.out | 0 }, { id: c.id, kind: 'cue' });
         run.voices.add(v); run.track = stripExt(f.name); run.total = v.length;
         v.onEnd = () => {
           run.voices.delete(v);
@@ -415,7 +415,7 @@
     const buf = await loadFile(pad.file);
     if (!buf) { toast(`Can't find ${pad.file.name}`, true); return; }
     if (pad.mode === 'hold' && !heldPads.has(pad.id)) return; // let go before it loaded
-    const v = engine.play(buf, { inPoint: pad.inPoint, outPoint: pad.outPoint, loop: pad.loop, volume: pad.volume, pan: pad.pan, fadeIn: pad.fadeIn, fadeOut: pad.mode === 'hold' ? 0 : 0, bus: 'pads' }, { id: pad.id, kind: 'pad' });
+    const v = engine.play(buf, { inPoint: pad.inPoint, outPoint: pad.outPoint, loop: pad.loop, volume: pad.volume, pan: pad.pan, fadeIn: pad.fadeIn, fadeOut: pad.mode === 'hold' ? 0 : 0, bus: 'pads', out: pad.out | 0 }, { id: pad.id, kind: 'pad' });
     if (!padVoices.has(pad.id)) padVoices.set(pad.id, new Set());
     padVoices.get(pad.id).add(v);
     v.onEnd = () => { const s = padVoices.get(pad.id); if (s) { s.delete(v); if (!s.size) padVoices.delete(pad.id); } scheduleRender(); };
@@ -596,6 +596,14 @@
     let duck = 0;
     for (const r of runs.values()) if (r.status === 'running' && r.cue.duck < 0 && !r.preview) duck = Math.min(duck, r.cue.duck);
     for (const [id, set] of padVoices) { const p = padById(id); if (p && p.duck < 0 && set.size) duck = Math.min(duck, p.duck); }
+    if (micOn) {
+      const lv = engine.micLevel(); const t = engine.now();
+      if (lv > (prefs.mic?.threshold ?? -40)) micHold = t + 0.8;
+      const talking = t < micHold;
+      if (talking && prefs.mic?.duck < 0) duck = Math.min(duck, prefs.mic.duck);
+      $('#micBtn').classList.toggle('talk', talking);
+      const mm = $('#micMeter'); if (mm && !$('#settings').hidden) mm.style.width = Math.max(0, Math.min(100, (lv + 60) / 60 * 100)) + '%';
+    }
     if (duck !== lastDuck) { lastDuck = duck; engine.setDuck(duck); }
     document.body.classList.toggle('has-active', items.length > 0);
     nativeState(items.length > 0);
@@ -632,6 +640,15 @@
   }
   let lastItems = [];
   let lastDuck = 0;
+  let micOn = false, micHold = 0;
+  async function setMic(on) {
+    if (on) {
+      try { await engine.resume(); await engine.startMic(prefs.mic?.deviceId || '', { volume: prefs.mic?.volume || 0, out: prefs.mic?.out | 0 }); micOn = true; toast('Live mic on'); }
+      catch (e) { micOn = false; toast(`Could not open the microphone: ${e.message || e.name}`, true); }
+    } else { engine.stopMic(); micOn = false; micHold = 0; }
+    $('#micBtn').classList.toggle('on', micOn); $('#micBtn').classList.remove('talk');
+    $('#micOn').checked = micOn;
+  }
   let lastActiveKey = '';
   function renderActive(items) {
     const box = $('#activeList');
@@ -669,6 +686,7 @@
   const num = (name, v, step = 0.1, min = 0, max = 3600, unit = 's') => `<div class="pair"><input type="number" data-k="${name}" value="${+(+v).toFixed(3)}" step="${step}" min="${min}" max="${max}"><span class="unit">${unit}</span></div>`;
   const vol = (name, v, min = -60, max = 10) => `<div class="pair"><input type="range" data-k="${name}" data-num="1" min="${min}" max="${max}" step="0.5" value="${v}"><output>${fmtDb(v)}</output></div>`;
   const panCtl = (v) => `<div class="pair"><input type="range" data-k="pan" data-num="1" min="-1" max="1" step="0.05" value="${v}"><output>${v == 0 ? 'C' : v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)}</output></div>`;
+  const outSel = (v) => { const n = Math.floor((engine.channels || 2) / 2); if (n < 2) return ''; return `<div class="field"><label>Output</label><select data-k="out" data-num="1">${Array.from({ length: n }, (_, k) => `<option value="${k}" ${(v | 0) === k ? 'selected' : ''}>${2 * k + 1}-${2 * k + 2}${k === 0 ? ' (main)' : ''}</option>`).join('')}</select></div>`; };
   const duckSel = (v) => `<select data-k="duck" data-num="1">${[[0, 'No'], [-6, 'Dip −6 dB'], [-12, 'Dip −12 dB'], [-18, 'Dip −18 dB'], [-30, 'Dip −30 dB']].map(([d, l]) => `<option value="${d}" ${(+v || 0) === d ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   function fileBox(f) {
     const miss = f && missing.has(f.path);
@@ -713,6 +731,7 @@
         h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="loop" ${c.loop ? 'checked' : ''}>Loop until stopped or faded</label></div>`;
         h += `<div class="field"><label>Crossfade</label>${num('xfade', c.xfade || 0)}</div><p class="hint">Above 0, starting this cue fades out the music already playing over that time while this fades in.</p>`;
         h += `<div class="field"><label>Dip other music</label>${duckSel(c.duck)}</div>`;
+        h += outSel(c.out);
       }
       if (c.type === 'playlist') {
         h += `<div class="field wide"><div class="pl-list">${(c.files || []).map((f, i) => `<div class="pl-row${missing.has(f.path) ? ' missing' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-name">${esc(stripExt(f.name))}</span><span class="pl-d">${durations.get(f.path) ? fmt(durations.get(f.path)) : ''}</span><button class="edit-only" data-act="pl-up" data-i="${i}" title="Move up">↑</button><button class="edit-only" data-act="pl-del" data-i="${i}" title="Remove">×</button></div>`).join('') || '<div class="pl-empty">No songs yet</div>'}</div></div>`;
@@ -723,6 +742,7 @@
         h += `<div class="field"><label>Gap between</label>${num('gap', c.gap || 0)}</div>`;
         h += `<div class="field"><label>Crossfade in</label>${num('xfade', c.xfade || 0)}</div>`;
         h += `<div class="field"><label>Dip other music</label>${duckSel(c.duck)}</div>`;
+        h += outSel(c.out);
       }
       if (c.type === 'group') {
         const pool = show.cues.filter((x) => x.id !== c.id && x.type !== 'note' && x.type !== 'group');
@@ -759,6 +779,7 @@
       h += `<div class="field"><label>Fade out on stop</label>${num('fadeOut', p.fadeOut)}</div>`;
       h += `<div class="field"><label>Key</label><input type="text" data-k="key" maxlength="1" value="${esc(p.key)}" style="width:60px;text-transform:uppercase"></div>`;
       h += `<div class="field"><label>Dip other music</label>${duckSel(p.duck)}</div>`;
+      h += outSel(p.out);
       h += `<div class="field"><label>Choke group</label><input type="text" data-k="choke" value="${esc(p.choke)}" placeholder="e.g. music (pads in a group stop each other)"></div>`;
       h += `<div class="field"><label>MIDI</label><div class="learnbox"><span class="val">${p.midi ? midiText(p.midi) : '—'}</span><button class="learn" data-act="pad-learn">Learn</button>${p.midi ? '<button class="clear" data-act="pad-unlearn">Clear</button>' : ''}</div></div>`;
       h += `<div class="insp-h" style="margin-top:6px">Bank</div>`;
@@ -1110,10 +1131,18 @@
     wire(m, close);
   }
   let previewVoice = null;
+  // previews (V key, Preview buttons, library) can go to headphones instead of the show output
+  let prevEng = null;
+  function previewEngine() {
+    if (!prefs.previewId || typeof AudioContext.prototype.setSinkId !== 'function') return engine;
+    if (!prevEng) { prevEng = new Engine(); prevEng.setOutput(prefs.previewId); }
+    prevEng.resume();
+    return prevEng;
+  }
   function stopPreview() { if (previewVoice) { previewVoice.stop(0.1); previewVoice = null; } }
   async function previewLib(path) {
     stopPreview(); engine.resume();
-    try { const buf = await engine.load(path); previewVoice = engine.play(buf, { volume: 0, bus: 'pads' }, null); } catch { toast('Could not play that sound', true); }
+    try { const buf = await engine.load(path); previewVoice = previewEngine().play(buf, { volume: 0, bus: 'pads' }, null); } catch { toast('Could not play that sound', true); }
   }
   function libraryList(addLabel) {
     return Object.entries(LIB).map(([key, lib]) => `<div class="libgroup"><div class="libhead"><h3>${esc(lib.title)}</h3>${addLabel ? `<button class="ghost" data-addbank="${key}">${addLabel}</button>` : ''}</div>
@@ -1252,6 +1281,7 @@
   $('#showName').addEventListener('input', (e) => { if (locked) return; liveEdit('name', () => { show.name = e.target.value || 'Untitled show'; }); document.title = `${show.name} • · Selene Cue`; });
   $('#showName').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
 
+  const isWeb = () => document.body.classList.contains('web');
   // ---------- keyboard ----------
   const typing = () => { const a = document.activeElement; return a && (a.matches('input[type=text],input[type=number],textarea,select') || a.isContentEditable); };
   document.addEventListener('keydown', (e) => {
@@ -1282,6 +1312,7 @@
       if (pad) { e.preventDefault(); triggerPadDown(pad); return; }
     }
     if (e.key === 'p' || e.key === 'P') { pauseAll(); return; }
+    if ((e.key === 'm' || e.key === 'M') && !isWeb()) { setMic(!micOn); return; }
     if (e.key === 'f' || e.key === 'F') { fadeAll(); return; }
     if ((e.key === 'v' || e.key === 'V') && selCue && view === 'cues') { fireCue(cueById(selCue), { preview: true }); }
   });
@@ -1438,13 +1469,34 @@
     $('#aboutVer').textContent = `Selene Cue ${info.version}`;
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {});
-      const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput');
-      $('#outDev').innerHTML = devs.map((d) => `<option value="${esc(d.deviceId === 'default' ? '' : d.deviceId)}" ${((d.deviceId === 'default' ? '' : d.deviceId) === (prefs.outputId || '')) ? 'selected' : ''}>${esc(d.label || 'Output')}</option>`).join('');
+      const all = await navigator.mediaDevices.enumerateDevices();
+      const devs = all.filter((d) => d.kind === 'audiooutput');
+      const opt = (d, cur) => { const v = d.deviceId === 'default' ? '' : d.deviceId; return `<option value="${esc(v)}" ${v === (cur || '') ? 'selected' : ''}>${esc(d.label || 'Output')}</option>`; };
+      $('#outDev').innerHTML = devs.map((d) => opt(d, prefs.outputId)).join('');
+      $('#prevDev').innerHTML = '<option value="">Same as the show</option>' + devs.filter((d) => d.deviceId !== 'default').map((d) => opt(d, prefs.previewId)).join('');
+      const ins = all.filter((d) => d.kind === 'audioinput');
+      $('#micDev').innerHTML = ins.map((d) => { const v = d.deviceId === 'default' ? '' : d.deviceId; return `<option value="${esc(v)}" ${v === (prefs.mic?.deviceId || '') ? 'selected' : ''}>${esc(d.label || 'Microphone')}</option>`; }).join('') || '<option value="">No microphone found</option>';
     } catch { $('#outDev').innerHTML = '<option value="">System output</option>'; }
+    $('#outChans').textContent = `${engine.channels || 2} channels${(engine.channels || 2) > 2 ? ': cues and pads can each pick an output pair' : ''}`;
+    $('#prevRow').hidden = typeof AudioContext.prototype.setSinkId !== 'function';
+    const mp = prefs.mic || {};
+    $('#micOn').checked = micOn; $('#micVol').value = mp.volume || 0; $('#micVolOut').textContent = fmtDb(mp.volume || 0);
+    $('#micDuck').value = String(mp.duck ?? -12); $('#micThr').value = mp.threshold ?? -40; $('#micThrOut').textContent = `${mp.threshold ?? -40} dB`;
+    const n = Math.floor((engine.channels || 2) / 2);
+    $('#micOut').innerHTML = Array.from({ length: n }, (_, k) => `<option value="${k}" ${(mp.out | 0) === k ? 'selected' : ''}>${2 * k + 1}-${2 * k + 2}</option>`).join(''); $('#micOutRow').hidden = n < 2;
   }
   function closeSettings() { $('#settings').hidden = true; cancelLearn(); }
   $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings' || e.target.closest('[data-close]')) closeSettings(); });
   $('#outDev').addEventListener('change', async (e) => { prefs.outputId = e.target.value; savePrefs(); const ok = await engine.setOutput(prefs.outputId); toast(ok ? 'Output changed' : 'Could not switch output', !ok); });
+  $('#prevDev').addEventListener('change', (e) => { prefs.previewId = e.target.value; savePrefs(); if (prevEng) prevEng.setOutput(prefs.previewId); toast(prefs.previewId ? 'Previews now play in the headphones output' : 'Previews play through the show output'); });
+  const micPref = (k, v) => { prefs.mic = Object.assign({ duck: -12, threshold: -40, volume: 0 }, prefs.mic || {}, { [k]: v }); savePrefs(); };
+  $('#micOn').addEventListener('change', (e) => setMic(e.target.checked));
+  $('#micDev').addEventListener('change', (e) => { micPref('deviceId', e.target.value); if (micOn) setMic(true); });
+  $('#micVol').addEventListener('input', (e) => { const v = +e.target.value; micPref('volume', v); engine.setMicVolume(v); $('#micVolOut').textContent = fmtDb(v); });
+  $('#micDuck').addEventListener('change', (e) => micPref('duck', +e.target.value));
+  $('#micThr').addEventListener('input', (e) => { micPref('threshold', +e.target.value); $('#micThrOut').textContent = `${e.target.value} dB`; });
+  $('#micOut').addEventListener('change', (e) => { micPref('out', +e.target.value); if (micOn) setMic(true); });
+  $('#micBtn').addEventListener('click', () => setMic(!micOn));
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
     $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
@@ -1558,6 +1610,6 @@
     // audio starts on the first click or key (browsers keep it asleep until then)
     const wake = () => engine.resume();
     window.addEventListener('pointerdown', wake, { once: true }); window.addEventListener('keydown', wake, { once: true });
-    window.__sc = { get show() { return show; }, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
+    window.__sc = { get show() { return show; }, get prefs() { return prefs; }, setMic, get micOn() { return micOn; }, renderInspector, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
   })();
 })();
