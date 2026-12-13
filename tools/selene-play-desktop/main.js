@@ -192,20 +192,40 @@ ipcMain.handle('prefs:set', (_e, v) => { const p = readPrefs(); p.app = v; write
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform }));
 ipcMain.handle('shell:reveal', (_e, p) => shell.showItemInFolder(p));
 
-// ---- OSC (UDP) for Companion / Stream Deck ----
+// ---- OSC (UDP) for Companion / Stream Deck, and Selene Voice ducking ----
+// Selene Voice sends /selene/duck <int 1|0> <float depth dB> <string source> to this port, repeating the 1 every second.
 let oscSock = null;
-function oscAddress(buf) { const end = buf.indexOf(0); const a = buf.toString('utf8', 0, end < 0 ? buf.length : end); return a.startsWith('/') ? a : null; }
+function oscPad(i) { return (i + 4) & ~3; }
+function oscParse(buf) {
+  // address, type tags, then int32 / float32 / string args (enough for Companion and Selene Voice)
+  const z = buf.indexOf(0); if (z < 1) return null;
+  const addr = buf.toString('utf8', 0, z); if (!addr.startsWith('/')) return null;
+  let i = oscPad(z); const args = [];
+  if (buf[i] === 0x2c) {
+    const tz = buf.indexOf(0, i); const tags = buf.toString('utf8', i + 1, tz); i = oscPad(tz);
+    for (const t of tags) {
+      if (i > buf.length) break;
+      if (t === 'i') { args.push(buf.readInt32BE(i)); i += 4; }
+      else if (t === 'f') { args.push(buf.readFloatBE(i)); i += 4; }
+      else if (t === 's') { const e = buf.indexOf(0, i); args.push(buf.toString('utf8', i, e)); i = oscPad(e); }
+      else if (t === 'T') args.push(1); else if (t === 'F') args.push(0);
+      else break;
+    }
+  }
+  return { addr, args };
+}
 ipcMain.handle('osc:listen', (_e, { on, port }) => new Promise((resolve) => {
   if (oscSock) { try { oscSock.close(); } catch {} oscSock = null; }
   if (!on) return resolve({ listening: false });
   const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-  sock.on('message', (msg) => {
+  sock.on('message', (msg, rinfo) => {
+    const from = `${rinfo.address}:${rinfo.port}`;
     if (msg.toString('utf8', 0, 7) === '#bundle') {
       let i = 16;
-      while (i + 4 <= msg.length) { const n = msg.readInt32BE(i); const a = oscAddress(msg.subarray(i + 4, i + 4 + n)); if (a) send('osc', a); i += 4 + n; }
+      while (i + 4 <= msg.length) { const n = msg.readInt32BE(i); const m = oscParse(msg.subarray(i + 4, i + 4 + n)); if (m) send('osc', m.addr, m.args, from); i += 4 + n; }
       return;
     }
-    const a = oscAddress(msg); if (a) send('osc', a);
+    const m = oscParse(msg); if (m) send('osc', m.addr, m.args, from);
   });
   sock.on('error', (err) => { resolve({ listening: false, error: err.code === 'EADDRINUSE' ? `Port ${port} is in use` : err.message }); try { sock.close(); } catch {} if (oscSock === sock) oscSock = null; });
   sock.bind(port, () => { oscSock = sock; resolve({ listening: true, port }); });

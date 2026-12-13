@@ -273,7 +273,9 @@
   }
 
   // ---------- ducking ----------
-  const duck = { talk: false, latched: false, osc: false, lastAbove: -1e9, mic: -Infinity, active: false };
+  // Several things can duck the music at once (Talk button, the mic, Companion, Selene Voice): it stays down
+  // while any of them is active, as far as the deepest one asks.
+  const duck = { talk: false, latched: false, osc: false, lastAbove: -1e9, mic: -Infinity, active: false, depth: 0, remote: new Map(), label: '' };
   function duckTick() {
     const now = performance.now();
     if (P.mic) {
@@ -281,14 +283,27 @@
       if (lib.duck.on && duck.mic > lib.duck.th) duck.lastAbove = now;
     }
     const micDuck = lib.duck.on && P.mic && now - duck.lastAbove < (lib.duck.rel || 2) * 1000;
-    const on = duck.talk || duck.latched || duck.osc || !!micDuck;
-    if (on !== duck.active) {
-      duck.active = on;
-      P.setDuck(on, lib.duck.depth, on ? 0.25 : 1.2);
+    const local = duck.talk || duck.latched || duck.osc || !!micDuck;
+    let depth = local ? lib.duck.depth : 0; let who = local ? '' : null;
+    for (const [k, r] of duck.remote) {
+      if (r.until < now) { duck.remote.delete(k); continue; } // no heartbeat for 3 s: a crashed sender never leaves the music down
+      if (who === null) who = r.name;
+      depth = Math.min(depth, r.depth);
+    }
+    const on = local || duck.remote.size > 0;
+    const label = on ? `Ducking ${depth} dB${who ? ` · ${who}` : ''}` : lib.duck.on ? 'Listening' : 'Off';
+    if (on !== duck.active || (on && depth !== duck.depth)) {
+      const was = duck.active;
+      duck.active = on; duck.depth = depth;
+      P.setDuck(on, depth, on ? 0.3 : 1.0);
       document.body.classList.toggle('ducked', on);
-      $('#duckState').textContent = on ? `Ducking ${lib.duck.depth} dB` : lib.duck.on ? 'Listening' : 'Off';
-      sendTick();
-    } else if (P.ducked && P.duckDepth !== lib.duck.depth && on) P.setDuck(true, lib.duck.depth, 0.2);
+      if (was !== on) sendTick();
+    }
+    if (label !== duck.label) { duck.label = label; $('#duckState').textContent = label; }
+  }
+  function remoteDuck(src, on, depthDb, name) {
+    if (on) duck.remote.set(src, { until: performance.now() + 3000, depth: -Math.abs(depthDb || 14), name });
+    else duck.remote.delete(src);
   }
   async function setMic() {
     if (!lib.duck.on) { P.closeMic(); $('#duckState').textContent = 'Off'; return; }
@@ -826,8 +841,13 @@
     }
   }
   sc.on('remote:cmd', remoteCmd);
-  sc.on('osc', (addr) => {
+  sc.on('osc', (addr, args = [], from = '') => {
     const a = String(addr).toLowerCase();
+    if (a === '/selene/duck') { // Selene Voice: int 1|0, float depth dB, string source; the 1 repeats every second
+      const src = String(args[2] || 'voice');
+      remoteDuck(`${src}@${from}`, Number(args[0]) === 1, Number(args[1]) || 14, src === 'voice' ? 'Selene Voice' : src);
+      return;
+    }
     const m = a.match(/^\/playlist\/(\d+)$/);
     if (m) { const l = lib.lists[+m[1] - 1]; if (l) remoteCmd({ cmd: 'play-list', id: l.id }); return; }
     if (a === '/volume/up' || a === '/volume/down') { remoteCmd({ cmd: 'vol', db: lib.master + (a.endsWith('up') ? 2 : -2) }); return; }
@@ -850,7 +870,7 @@
       $('#remoteQr').src = await sc.remoteQr(info.urls[0]);
       $('#remoteClients').textContent = info.clients ? `${info.clients} connected` : '';
     }
-    $('#oscOn').checked = !!prefs.oscOn; $('#oscPort').value = prefs.oscPort || 53400;
+    $('#oscOn').checked = prefs.oscOn !== false; $('#oscPort').value = prefs.oscPort || 53400;
   }
   async function startRemote() {
     if (!sc.remoteStart) return;
@@ -860,7 +880,7 @@
   $('#remoteOn').onchange = (e) => { prefs.remoteOn = e.target.checked; savePrefs(); startRemote(); };
   $('#remotePort').onchange = (e) => { prefs.remotePort = clamp(+e.target.value || 53410, 1024, 65535); savePrefs(); if (prefs.remoteOn) startRemote(); };
   $('#remoteNewPin').onclick = () => { prefs.remotePin = String(1000 + Math.floor(Math.random() * 9000)); savePrefs(); startRemote(); };
-  async function startOsc() { if (!sc.oscListen) return; const r = await sc.oscListen({ on: !!prefs.oscOn, port: prefs.oscPort || 53400 }); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || ''; $('#oscState').classList.toggle('bad', !!r.error); }
+  async function startOsc() { if (!sc.oscListen) return; const r = await sc.oscListen({ on: prefs.oscOn !== false, port: prefs.oscPort || 53400 }); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || ''; $('#oscState').classList.toggle('bad', !!r.error); }
   $('#oscOn').onchange = (e) => { prefs.oscOn = e.target.checked; savePrefs(); startOsc(); };
   $('#oscPort').onchange = (e) => { prefs.oscPort = clamp(+e.target.value || 53400, 1024, 65535); savePrefs(); startOsc(); };
 

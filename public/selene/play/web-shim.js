@@ -73,7 +73,10 @@
   };
 
   // the iPhone/iPad app calls this for lock-screen and headphone buttons
-  window.seleneNative = (cmd) => { if (['toggle', 'play', 'pause', 'next', 'stop'].includes(cmd)) emit('remote:cmd', { cmd }); };
+  window.seleneNative = (cmd, ...a) => {
+    if (cmd === 'osc') { emit('osc', a[0], a[1] || [], a[2] || 'native'); return; }
+    if (['toggle', 'play', 'pause', 'next', 'stop'].includes(cmd)) emit('remote:cmd', { cmd });
+  };
 
   // iPhone/iPad: play through the silent switch like a music app, and keep the screen awake while it plays
   try { if (navigator.audioSession && !window.__seleneNative) navigator.audioSession.type = 'playback'; } catch {}
