@@ -117,6 +117,7 @@ function buildMenu() {
       { label: 'New Note', accelerator: 'CmdOrCtrl+5', click: cmd('new-note') },
       { label: 'New Group Cue', accelerator: 'CmdOrCtrl+6', click: cmd('new-group') },
       { label: 'New Playlist Cue', accelerator: 'CmdOrCtrl+7', click: cmd('new-playlist') },
+      { label: 'New Control Cue', accelerator: 'CmdOrCtrl+8', click: cmd('new-control') },
       { type: 'separator' },
       { label: 'New Cue List', accelerator: 'CmdOrCtrl+Shift+N', click: cmd('new-list') },
       { type: 'separator' },
@@ -129,6 +130,7 @@ function buildMenu() {
       { label: 'Stop All', accelerator: 'Escape', registerAccelerator: false, click: cmd('stop-all') },
       { type: 'separator' },
       { label: 'Show Mode (lock editing)', accelerator: 'CmdOrCtrl+L', click: cmd('toggle-lock') },
+      { label: 'Arm / Disarm Time and Timecode Triggers', accelerator: 'CmdOrCtrl+T', click: cmd('arm-triggers') },
     ] },
     { label: 'View', submenu: [
       { label: 'Cue List', accelerator: 'CmdOrCtrl+Alt+1', click: cmd('view-cues') },
@@ -258,6 +260,33 @@ function oscAddress(buf) {
   const a = buf.toString('utf8', 0, end < 0 ? buf.length : end);
   return a.startsWith('/') ? a : null;
 }
+// ---------- sending: OSC over UDP, HTTP requests (control cues) ----------
+const pad4 = (b) => Buffer.concat([b, Buffer.alloc(4 - (b.length % 4))]);
+const oscStr = (s) => pad4(Buffer.from(String(s), 'utf8'));
+function oscEncode(address, args) {
+  const tags = ',' + (args || []).map((x) => x.t).join('');
+  const parts = [oscStr(address), oscStr(tags)];
+  for (const x of args || []) {
+    if (x.t === 'i') { const b = Buffer.alloc(4); b.writeInt32BE(x.v | 0); parts.push(b); }
+    else if (x.t === 'f') { const b = Buffer.alloc(4); b.writeFloatBE(+x.v); parts.push(b); }
+    else parts.push(oscStr(x.v));
+  }
+  return Buffer.concat(parts);
+}
+let oscOut = null;
+ipcMain.handle('osc:send', (_e, { host, port, address, args }) => new Promise((resolve) => {
+  if (!host || !port || !address || address[0] !== '/') return resolve({ error: 'Set the computer, port and an address starting with /' });
+  if (!oscOut) { oscOut = dgram.createSocket('udp4'); oscOut.on('error', () => {}); oscOut.bind(() => { try { oscOut.setBroadcast(true); } catch {} }); }
+  oscOut.send(oscEncode(address, args), +port, host, (err) => resolve(err ? { error: err.message } : { ok: true }));
+}));
+ipcMain.handle('http:send', async (_e, { url, method, body }) => {
+  try {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4000);
+    const r = await fetch(url, { method: method || 'GET', body: method && method !== 'GET' && body ? body : undefined, signal: ac.signal, headers: body ? { 'Content-Type': body.trim().startsWith('{') ? 'application/json' : 'text/plain' } : undefined });
+    clearTimeout(t);
+    return r.ok ? { ok: true, status: r.status } : { error: `The other computer answered ${r.status}` };
+  } catch (e) { return { error: e.name === 'AbortError' ? 'No answer (check the address and that it is on the same network)' : e.message }; }
+});
 ipcMain.handle('osc:listen', (_e, { on, port }) => new Promise((resolve) => {
   if (oscSock) { try { oscSock.close(); } catch {} oscSock = null; }
   if (!on) return resolve({ listening: false });

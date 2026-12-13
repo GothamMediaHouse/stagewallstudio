@@ -172,6 +172,10 @@
     reveal: async () => {},
     pathForFile: (f) => storeFile(f),
     oscListen: async () => ({ listening: false, error: 'Only in the Mac and Windows app' }),
+    httpSend: async ({ url, method, body }) => {
+      try { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4000); await fetch(url, { method: method || 'GET', mode: 'no-cors', body: method && method !== 'GET' && body ? body : undefined, signal: ac.signal }); clearTimeout(t); return { ok: true }; }
+      catch (e) { return { error: e.name === 'AbortError' ? 'No answer' : 'Could not reach it (on iPhone and iPad, some devices only accept requests from the Mac app)' }; }
+    },
     on: (ch, fn) => { (listeners[ch] = listeners[ch] || []).push(fn); },
     exportShow,
     importShow,

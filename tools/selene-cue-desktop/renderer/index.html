@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#15161a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: file:; connect-src 'self' http: https: ws: wss:">
 <title>Selene Cue</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -34,6 +34,7 @@
       <div class="sb-label">Standing by</div>
       <div class="sb-cue"><span id="sbNum">—</span><span id="sbName">Add cues to start</span></div>
       <div id="sbNotes" class="sb-notes"></div>
+      <button id="trigPill" class="trigpill" hidden title="Time and timecode triggers are armed. Click to disarm.">Triggers armed</button>
     </div>
     <div class="tbtns">
       <button id="prevBtn" class="tbtn nav" title="Standby the previous cue (Up arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg><span>Prev</span></button>
@@ -71,6 +72,7 @@
     <button data-new="wait" title="New wait cue (Cmd/Ctrl+4)"><i class="ty ty-wait"></i>Wait</button>
     <button data-new="note" title="New note (Cmd/Ctrl+5)"><i class="ty ty-note"></i>Note</button>
     <button data-new="group" title="New group: starts several cues together (Cmd/Ctrl+6)"><i class="ty ty-group"></i>Group</button>
+    <button data-new="control" title="New control cue: press a Companion button, fire a lighting cue, send OSC, HTTP or MIDI (Cmd/Ctrl+8)"><i class="ty ty-control"></i>Control</button>
     <button data-new="playlist" title="New playlist: plays songs one after another (Cmd/Ctrl+7)"><i class="ty ty-playlist"></i>Playlist</button>
     <button id="libCues" title="Add a sound from the built-in library"><i class="ty ty-lib"></i>Library</button>
   </div>
@@ -161,6 +163,12 @@
         <div class="row"><label for="goGuard">Ignore a second GO within</label><input id="goGuard" type="number" min="0" max="3" step="0.05"><span class="unit">s</span></div>
         <div class="row"><label for="defFade">New fade cues take</label><input id="defFade" type="number" min="0" max="60" step="0.1"><span class="unit">s</span></div>
         <p class="hint">These are saved with the show.</p>
+      </div>
+      <div class="group violet">
+        <h3>Triggers</h3>
+        <div class="row"><label for="trigArm">Arm time and timecode triggers</label><input id="trigArm" type="checkbox"></div>
+        <div class="row"><label>Incoming MIDI timecode</label><span id="tcIn" class="val">None coming in</span></div>
+        <p class="hint">Cues set to start at a time of day or at a timecode only fire while this is on. Timecode comes in as MTC from any MIDI input. Saved with the show.</p>
       </div>
       <div class="group violet">
         <h3>MIDI</h3>

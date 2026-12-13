@@ -18,7 +18,7 @@
   };
   const fmtDb = (db) => (db <= -60 ? '−∞' : `${db > 0 ? '+' : ''}${(+db).toFixed(1)}`) + ' dB';
   const COLORS = { '': null, amber: '#c9a34a', blue: '#5677b8', violet: '#7d6bb5', rose: '#b5607e', teal: '#3f9c94', green: '#3f9e73', red: '#b9524f', grey: '#7a7f89' };
-  const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note', group: 'Group', playlist: 'Playlist' };
+  const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note', group: 'Group', playlist: 'Playlist', control: 'Control' };
   const PAD_KEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
 
   const engine = new Engine();
@@ -41,7 +41,7 @@
     const cues = [];
     return {
       app: 'selene-cue', version: 1, name: 'Untitled show',
-      settings: { stopAllFade: 0.5, fadeAllTime: 3, goGuard: 0.3, defaultFade: 3, padVolume: 0, master: 0 },
+      settings: { stopAllFade: 0.5, fadeAllTime: 3, goGuard: 0.3, defaultFade: 3, padVolume: 0, master: 0, triggersArmed: false },
       cues, lists: [{ id: uid(), name: 'Main', cues }], curList: 0, banks: banks.length ? banks : [newBank(1)],
     };
   }
@@ -52,6 +52,7 @@
     if (type === 'stop') Object.assign(c, { target: '', fade: 0 });
     if (type === 'wait') Object.assign(c, { duration: 5 });
     if (type === 'group') Object.assign(c, { members: [] });
+    if (type === 'control') Object.assign(c, { preset: 'companion', host: '127.0.0.1', port: 8000, page: 1, row: 0, col: 0, eosList: 1, eosCue: '1', address: '/go', args: '', url: 'http://', method: 'GET', body: '', midiOut: '', midiType: 'note', midiCh: 1, midiNum: 60, midiVal: 127 });
     if (type === 'playlist') Object.assign(c, { files: [], shuffle: false, loop: false, volume: 0, gap: 0, xfade: 0, duck: 0 });
     return Object.assign(c, extra);
   }
@@ -122,6 +123,13 @@
     if (c.type === 'fade') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Fade ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'} to ${c.level <= -60 ? 'silence' : fmtDb(c.level)}`; }
     if (c.type === 'stop') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Stop ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'}`; }
     if (c.type === 'wait') return `Wait ${c.duration}s`;
+    if (c.type === 'control') {
+      if (c.preset === 'companion') return `Companion button ${c.page}/${c.row}/${c.col}`;
+      if (c.preset === 'eos') return `Lights: Eos cue ${c.eosList}/${c.eosCue}`;
+      if (c.preset === 'osc') return `OSC ${c.address}`;
+      if (c.preset === 'http') return `${c.method} request`;
+      if (c.preset === 'midi') return `MIDI ${c.midiType === 'cc' ? 'CC' : c.midiType === 'pc' ? 'program' : 'note'} ${c.midiNum}`;
+    }
     if (c.type === 'group') return `Group of ${(c.members || []).length} cue${(c.members || []).length === 1 ? '' : 's'}`;
     if (c.type === 'playlist') return `Playlist · ${(c.files || []).length} song${(c.files || []).length === 1 ? '' : 's'}`;
     return 'Note';
@@ -306,6 +314,10 @@
     } else if (c.type === 'wait') {
       run.total = c.duration;
       schedule(c.duration, () => finishCue(c, run), c.id, 'wait');
+    } else if (c.type === 'control') {
+      run.total = 0;
+      sendControl(c).then((err) => { if (err) toast(`${cueLabel(c)}: ${err}`, true); });
+      finishCue(c, run);
     } else if (c.type === 'group') {
       // a group starts all of its cues at the same moment
       for (const id of c.members || []) { const m = cueById(id); if (m && m.id !== c.id && m.type !== 'group') fireCue(m, { preview: run.preview }); }
@@ -338,6 +350,58 @@
       run.next(true);
     }
   }
+  // ---------- control cues: Companion, lighting desks, anything that speaks OSC, HTTP or MIDI ----------
+  const oscArgs = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).map((x) => (/^-?\d+$/.test(x) ? { t: 'i', v: +x } : /^-?\d*\.\d+$/.test(x) ? { t: 'f', v: +x } : { t: 's', v: x.replace(/^"|"$/g, '') }));
+  async function sendControl(c) {
+    try {
+      if (c.preset === 'companion') return await httpSend({ url: `http://${c.host}:${c.port || 8000}/api/location/${c.page | 0}/${c.row | 0}/${c.col | 0}/press`, method: 'POST' });
+      if (c.preset === 'http') return await httpSend({ url: c.url, method: c.method || 'GET', body: c.body || '' });
+      if (c.preset === 'eos') return await oscSend({ host: c.host, port: c.port || 8000, address: `/eos/cue/${c.eosList | 0 || 1}/${String(c.eosCue).trim()}/fire`, args: [] });
+      if (c.preset === 'osc') return await oscSend({ host: c.host, port: c.port, address: c.address, args: oscArgs(c.args) });
+      if (c.preset === 'midi') {
+        if (!midiAccess) return 'MIDI is not available';
+        const outs = [...midiAccess.outputs.values()];
+        const o = outs.find((x) => x.name === c.midiOut) || (!c.midiOut && outs[0]);
+        if (!o) return c.midiOut ? `${c.midiOut} is not plugged in` : 'No MIDI output found';
+        const ch = Math.max(0, Math.min(15, (c.midiCh | 0) - 1)), n = c.midiNum & 127, v = c.midiVal & 127;
+        if (c.midiType === 'cc') o.send([0xb0 | ch, n, v]);
+        else if (c.midiType === 'pc') o.send([0xc0 | ch, n]);
+        else { o.send([0x90 | ch, n, v || 127]); setTimeout(() => o.send([0x80 | ch, n, 0]), 120); }
+        return '';
+      }
+    } catch (e) { return e.message || String(e); }
+    return '';
+  }
+  async function oscSend(m) { if (!window.sc.oscSend) return 'OSC needs the Mac or Windows app'; const r = await window.sc.oscSend(m); return r && r.error ? r.error : ''; }
+  async function httpSend(m) { const r = await window.sc.httpSend(m); return r && r.error ? r.error : ''; }
+
+  // ---------- triggers: time of day, incoming MIDI timecode ----------
+  let mtc = { q: new Array(8).fill(0), secs: -1, at: 0, rate: 30 };
+  const tcSecs = (s, fps = 30) => { const m = String(s || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[:;.](\d{1,2}))?$/); if (!m) return null; return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) + (m[4] ? (+m[4]) / fps : 0); };
+  const fmtTc = (t, fps) => { const f = Math.floor((t % 1) * fps + 1e-6); t = Math.floor(t); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60, f].map((x) => String(x).padStart(2, '0')).join(':'); };
+  function onMtcTime(t) {
+    const prev = mtc.secs; mtc.secs = t; mtc.at = performance.now();
+    if (!show.settings.triggersArmed || prev < 0 || t <= prev || t - prev > 1) return;
+    for (const c of allCues()) if (c.trig === 'mtc') { const at = tcSecs(c.trigAt, mtc.rate); if (at !== null && prev < at && at <= t) fireCue(c); }
+  }
+  function onMtcQuarter(d) {
+    const piece = d >> 4; mtc.q[piece] = d & 0x0f;
+    if (piece !== 7) return;
+    const q = mtc.q; const rateCode = (q[7] >> 1) & 3; mtc.rate = [24, 25, 29.97, 30][rateCode];
+    const fr = q[0] | (q[1] << 4), s = q[2] | (q[3] << 4), m = q[4] | (q[5] << 4), h = q[6] | ((q[7] & 1) << 4);
+    onMtcTime(h * 3600 + m * 60 + s + (fr + 2) / Math.round(mtc.rate)); // quarter frames describe the time two frames ago
+  }
+  let lastClock = -1;
+  setInterval(() => {
+    const d = new Date(); const now = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+    const prev = lastClock; lastClock = now;
+    if (!show.settings.triggersArmed || prev < 0 || now <= prev || now - prev > 2) return;
+    for (const c of allCues()) if (c.trig === 'clock') { const at = tcSecs(c.trigAt); if (at !== null && prev < at && at <= now) fireCue(c); }
+    const tc = $('#tcIn'); if (tc) tc.textContent = mtc.secs >= 0 && performance.now() - mtc.at < 1500 ? `${fmtTc(mtc.secs, Math.round(mtc.rate))} (${mtc.rate} fps)` : 'None coming in';
+  }, 50);
+  function setArmed(on) { show.settings.triggersArmed = !!on; markDirty(); renderArm(); }
+  function renderArm() { const on = !!show.settings.triggersArmed; $('#trigPill').hidden = !on || !allCues().some((c) => c.trig); $('#trigArm').checked = on; }
+
   function crossfadeOthers(c, t) {
     for (const [id, r] of runs) if (id !== c.id && !r.preview && (r.cue.type === 'audio' || r.cue.type === 'playlist') && r.status !== 'waiting') stopCue(id, t);
   }
@@ -438,19 +502,21 @@
 
   // ---------- rendering ----------
   function renderAll() {
-    renderLists();
+    renderLists(); renderArm();
     $('#showName').value = show.name;
     document.title = `${show.name}${dirty ? ' •' : ''} · Selene Cue`;
     renderCues(); renderStandby(); renderPads(); renderBanks(); renderInspector();
   }
 
   function contLabel(c) {
+    if (c.trig && c.trigAt) return `<b>${c.trig === 'clock' ? '⏱' : 'TC'} ${esc(c.trigAt)}</b>`;
     if (c.cont === 'continue') return '<b>↳ with next</b>';
     if (c.cont === 'follow') return '<b>↳ then next</b>';
     return '';
   }
   function targetText(c) {
     if (c.type === 'audio') return c.file ? esc(c.file.name) : '<span style="color:var(--dim)">No file</span>';
+    if (c.type === 'control') return esc(c.preset === 'http' ? c.url : c.preset === 'midi' ? (c.midiOut || 'MIDI out') : `${c.host}:${c.port}`);
     if (c.type === 'group') { const ms = (c.members || []).map(cueById).filter(Boolean); return ms.length ? esc(ms.map((m) => m.number || m.name || defaultName(m)).join(', ')) : '<span style="color:var(--dim)">Pick cues</span>'; }
     if (c.type === 'playlist') { const fs = c.files || []; return fs.length ? esc(fs.slice(0, 3).map((f) => stripExt(f.name)).join(', ') + (fs.length > 3 ? ` +${fs.length - 3}` : '')) + (c.shuffle ? ' · shuffle' : '') + (c.loop ? ' · loop' : '') : '<span style="color:var(--dim)">Add songs</span>'; }
     if (c.type === 'fade' || c.type === 'stop') {
@@ -744,6 +810,24 @@
         h += `<div class="field"><label>Dip other music</label>${duckSel(c.duck)}</div>`;
         h += outSel(c.out);
       }
+      if (c.type === 'control') {
+        h += `<div class="field"><label>Send to</label>${seg('preset', c.preset, [['companion', 'Companion'], ['eos', 'Lights (Eos)'], ['osc', 'OSC'], ['http', 'HTTP'], ['midi', 'MIDI']])}</div>`;
+        const tx = (k, ph, w) => `<input type="text" data-k="${k}" value="${esc(c[k] ?? '')}" placeholder="${ph || ''}"${w ? ` style="width:${w}px"` : ''}>`;
+        const nm = (k, min, max) => `<input type="number" data-k="${k}" data-int="1" value="${c[k] | 0}" min="${min}" max="${max}" step="1" style="width:76px">`;
+        if (c.preset !== 'midi' && c.preset !== 'http') h += `<div class="field"><label>Computer</label><div class="pair">${tx('host', 'IP address, e.g. 192.168.1.50')}<span class="unit">port</span>${nm('port', 1, 65535)}</div></div>`;
+        if (c.preset === 'companion') h += `<div class="field"><label>Button</label><div class="pair"><span class="unit">page</span>${nm('page', 1, 99)}<span class="unit">row</span>${nm('row', 0, 99)}<span class="unit">col</span>${nm('col', 0, 99)}</div></div><p class="hint">Presses that button in Bitfocus Companion (Settings › HTTP API must be on; port 8000 by default). Use it to fire Showcaller apps, Stream Decks, lights or anything Companion controls.</p>`;
+        if (c.preset === 'eos') h += `<div class="field"><label>Cue</label><div class="pair"><span class="unit">list</span>${nm('eosList', 1, 999)}<span class="unit">cue</span>${tx('eosCue', '1', 80)}</div></div><p class="hint">Fires a cue on an ETC Eos family desk over OSC (turn on OSC UDP receive in the desk's Shell settings; port 8000 by default).</p>`;
+        if (c.preset === 'osc') h += `<div class="field"><label>Address</label>${tx('address', '/go')}</div><div class="field"><label>Values</label>${tx('args', 'e.g. 1 0.5 "text" (optional)')}</div>`;
+        if (c.preset === 'http') h += `<div class="field"><label>URL</label>${tx('url', 'http://192.168.1.50:8000/…')}</div><div class="field"><label>Method</label>${seg('method', c.method, [['GET', 'GET'], ['POST', 'POST'], ['PUT', 'PUT']])}</div>${c.method !== 'GET' ? `<div class="field wide"><textarea data-k="body" placeholder="Body (optional)">${esc(c.body || '')}</textarea></div>` : ''}`;
+        if (c.preset === 'midi') {
+          const outs = midiAccess ? [...midiAccess.outputs.values()].map((o) => o.name) : [];
+          if (c.midiOut && !outs.includes(c.midiOut)) outs.push(c.midiOut);
+          h += `<div class="field"><label>MIDI output</label><select data-k="midiOut"><option value="">First one found</option>${outs.map((n) => `<option ${n === c.midiOut ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+          h += `<div class="field"><label>Message</label>${seg('midiType', c.midiType, [['note', 'Note'], ['cc', 'Control change'], ['pc', 'Program']])}</div>`;
+          h += `<div class="field"><label>Channel</label><div class="pair">${nm('midiCh', 1, 16)}<span class="unit">${c.midiType === 'pc' ? 'program' : c.midiType === 'cc' ? 'controller' : 'note'}</span>${nm('midiNum', 0, 127)}${c.midiType !== 'pc' ? `<span class="unit">${c.midiType === 'cc' ? 'value' : 'velocity'}</span>${nm('midiVal', 0, 127)}` : ''}</div></div>`;
+        }
+        h += `<div class="btnrow"><button class="ghost" data-act="send-now">Send now (test)</button></div>`;
+      }
       if (c.type === 'group') {
         const pool = show.cues.filter((x) => x.id !== c.id && x.type !== 'note' && x.type !== 'group');
         h += `<div class="field wide"><label style="margin-bottom:4px">Starts these cues together</label><div class="pl-list">${pool.map((x) => `<label class="check pl-row"><input type="checkbox" data-member="${x.id}" ${(c.members || []).includes(x.id) ? 'checked' : ''}>${esc(cueLabel(x))}</label>`).join('') || '<div class="pl-empty">Add other cues first</div>'}</div></div>`;
@@ -762,6 +846,10 @@
       if (c.type === 'stop') h += `<div class="field"><label>Fade out over</label>${num('fade', c.fade)}</div>`;
       if (c.type === 'wait') h += `<div class="field"><label>Wait for</label>${num('duration', c.duration)}</div>`;
       if (c.type !== 'note') h += `<div class="field"><label>Pre-wait</label>${num('preWait', c.preWait)}</div>`;
+      if (c.type !== 'note') {
+        h += `<div class="field"><label>Also starts</label>${seg('trig', c.trig || '', [['', 'Only on GO'], ['clock', 'At a time of day'], ['mtc', 'At timecode']])}</div>`;
+        if (c.trig) h += `<div class="field"><label>${c.trig === 'clock' ? 'Time (24 h)' : 'Timecode'}</label><input type="text" data-k="trigAt" value="${esc(c.trigAt || '')}" placeholder="${c.trig === 'clock' ? '19:30:00' : '01:00:00:00'}"></div><p class="hint">Only while triggers are armed (Settings › Triggers, or the switch next to the clock).</p>`;
+      }
       h += `<div class="field"><label>Then</label>${seg('cont', c.cont, [['none', 'Wait for GO'], ['continue', 'Start next too'], ['follow', 'Next when done']])}</div>`;
       h += `<div class="btnrow">${c.type !== 'note' ? '<button class="ghost" data-act="preview">Preview</button>' : ''}<button class="ghost" data-act="playhead">Stand by here</button><span style="flex:1"></span><button class="ghost edit-only" data-act="dup">Duplicate</button><button class="ghost danger edit-only" data-act="delete">Delete</button></div>`;
     } else {
@@ -805,6 +893,7 @@
     else v = el.value;
     if (k === 'key') v = String(v).toUpperCase().slice(0, 1);
     if (el.type === 'number') v = Math.max(+el.min || 0, v);
+    if (el.dataset.int) v = Math.round(v);
     liveEdit(item.id + k, () => { item[k] = v; });
     // live updates for things you can hear
     if (k === 'volume' || k === 'pan') applyLive(item, k, v);
@@ -847,6 +936,7 @@
     if (act === 'pl-del') edit(() => { item.files.splice(+b.dataset.i, 1); });
     if (act === 'pl-up') { const i = +b.dataset.i; if (i > 0) edit(() => { const f = item.files.splice(i, 1)[0]; item.files.splice(i - 1, 0, f); }); }
     if (act === 'pl-skip') skipSong(item.id);
+    if (act === 'send-now') { const err = await sendControl(item); toast(err ? `Not sent: ${err}` : 'Sent', !!err); }
     if (act === 'delete') deleteCue(item.id);
     if (act === 'fade-out') edit(() => { item.level = -60; item.stopWhenDone = true; });
     if (act === 'fade-dip') edit(() => { item.level = -12; item.stopWhenDone = false; });
@@ -1331,7 +1421,7 @@
   async function setupMidi() {
     if (!navigator.requestMIDIAccess) { $('#midiDevs').textContent = 'Not available'; return; }
     try {
-      midiAccess = await navigator.requestMIDIAccess();
+      try { midiAccess = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { midiAccess = await navigator.requestMIDIAccess(); }
       const hook = () => {
         const ins = [...midiAccess.inputs.values()];
         ins.forEach((i) => { i.onmidimessage = onMidi; });
@@ -1341,7 +1431,11 @@
     } catch { $('#midiDevs').textContent = 'Not allowed'; }
   }
   function onMidi(ev) {
-    const [st, d1, d2] = ev.data; const t = st & 0xf0, ch = st & 0x0f;
+    const [st, d1, d2] = ev.data;
+    if (st === 0xf1) { onMtcQuarter(d1); return; }
+    if (st === 0xf0) { const x = ev.data; if (x[1] === 0x7f && x[3] === 0x01 && x[4] === 0x01 && x.length >= 10) { mtc.rate = [24, 25, 29.97, 30][(x[5] >> 5) & 3]; onMtcTime((x[5] & 0x1f) * 3600 + x[6] * 60 + x[7] + x[8] / Math.round(mtc.rate)); mtc.secs = -1; onMtcTime((x[5] & 0x1f) * 3600 + x[6] * 60 + x[7] + x[8] / Math.round(mtc.rate)); } return; }
+    if (st >= 0xf8) return;
+    const t = st & 0xf0, ch = st & 0x0f;
     let m = null, down = false;
     if (t === 0x90 && d2 > 0) { m = { type: 'note', num: d1, ch }; down = true; }
     else if (t === 0x80 || (t === 0x90 && d2 === 0)) { m = { type: 'note', num: d1, ch }; down = false; }
@@ -1497,6 +1591,8 @@
   $('#micThr').addEventListener('input', (e) => { micPref('threshold', +e.target.value); $('#micThrOut').textContent = `${e.target.value} dB`; });
   $('#micOut').addEventListener('change', (e) => { micPref('out', +e.target.value); if (micOn) setMic(true); });
   $('#micBtn').addEventListener('click', () => setMic(!micOn));
+  $('#trigArm').addEventListener('change', (e) => setArmed(e.target.checked));
+  $('#trigPill').addEventListener('click', () => { setArmed(false); toast('Triggers disarmed'); });
   $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
   for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
     $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
@@ -1573,6 +1669,8 @@
       case 'new-wait': setView('cues'); addCue('wait'); break;
       case 'new-note': setView('cues'); addCue('note'); break;
       case 'new-group': setView('cues'); addCue('group'); break;
+      case 'new-control': setView('cues'); addCue('control'); break;
+      case 'arm-triggers': setArmed(!show.settings.triggersArmed); toast(show.settings.triggersArmed ? 'Triggers armed' : 'Triggers disarmed'); break;
       case 'new-playlist': setView('cues'); addCue('playlist'); break;
       case 'new-list': $('[data-add-list]')?.click(); break;
       case 'copy-cue': setView('cues'); copyCue(false); break;
@@ -1610,6 +1708,6 @@
     // audio starts on the first click or key (browsers keep it asleep until then)
     const wake = () => engine.resume();
     window.addEventListener('pointerdown', wake, { once: true }); window.addEventListener('keydown', wake, { once: true });
-    window.__sc = { get show() { return show; }, get prefs() { return prefs; }, setMic, get micOn() { return micOn; }, renderInspector, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
+    window.__sc = { onMtcTime, sendControl, setArmed, get show() { return show; }, get prefs() { return prefs; }, setMic, get micOn() { return micOn; }, renderInspector, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
   })();
 })();

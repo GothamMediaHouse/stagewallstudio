@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('sc', {
   askUnsaved: () => ipcRenderer.invoke('app:ask-unsaved'),
   reveal: (p) => ipcRenderer.invoke('shell:reveal', p),
   oscListen: (o) => ipcRenderer.invoke('osc:listen', o),
+  oscSend: (m) => ipcRenderer.invoke('osc:send', m),
+  httpSend: (m) => ipcRenderer.invoke('http:send', m),
   remoteStart: (o) => ipcRenderer.invoke('remote:start', o),
   remoteStop: () => ipcRenderer.invoke('remote:stop'),
   remoteInfo: () => ipcRenderer.invoke('remote:info'),
