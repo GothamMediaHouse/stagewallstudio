@@ -17,7 +17,7 @@
     return `${m}:${ss}`;
   };
   const fmtDb = (db) => (db <= -60 ? '−∞' : `${db > 0 ? '+' : ''}${(+db).toFixed(1)}`) + ' dB';
-  const COLORS = { '': null, amber: '#FFB52E', blue: '#5b8def', violet: '#9b7bff', rose: '#f06292', teal: '#2ec4b6', green: '#3ecf8e', red: '#e5484d', grey: '#8a8f99' };
+  const COLORS = { '': null, amber: '#c9a34a', blue: '#5677b8', violet: '#7d6bb5', rose: '#b5607e', teal: '#3f9c94', green: '#3f9e73', red: '#b9524f', grey: '#7a7f89' };
   const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note' };
   const PAD_KEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
 
@@ -799,7 +799,7 @@
     for (let x = 0; x < w; x++) {
       const i = Math.floor(x / w * n);
       const mn = peaks[i * 2], mx = peaks[i * 2 + 1];
-      g.fillStyle = x < inX || x > outX ? '#3a3c43' : '#FFB52E';
+      g.fillStyle = x < inX || x > outX ? '#2e3138' : '#c8ceda';
       g.fillRect(x, mid - mx * mid * 0.95, 1, Math.max(1, (mx - mn) * mid * 0.95));
     }
     const box = wave.box;

@@ -480,3 +480,48 @@ body.locked #libCues, body.locked #libPads { display: none; }
   .active-h { white-space: nowrap; }
 }
 @media (min-width: 701px) and (max-width: 1400px) { .right .clock { display: none; } .master input { width: 90px; } }
+
+/* ================= one palette everywhere (v3) =================
+   neutral greys + silver for controls, green = playing / GO, yellow = standby, red = stop */
+:root { --bg: #0d0e11; --panel: #121418; --panel2: #16181d; --line: #1e2026; --line2: #2a2d34;
+  --text: #e6e8ec; --muted: #8a909c; --dim: #5d626d;
+  --amber: #c8ceda; --amber-d: #23262d; --standby: #e5c449; --green: #3ecf8e; --red: #e5484d; }
+.ty { background: #8a909c !important; }
+.ty-stop { background: #c46a6e !important; }
+.ty-lib { background: #8a909c !important; }
+.tab.on { border-bottom-color: #c8ceda; }
+.banks button.on { border-color: #c8ceda; color: #111318; background: #d9dde6; }
+.sb-label, #sbNum { color: var(--standby) !important; }
+.cue.ph { background: #16150f !important; box-shadow: inset 3px 0 0 var(--standby) !important; }
+.cue.ph .c-ph::before { border-left-color: var(--standby) !important; }
+.cue.ph .c-num { color: var(--standby) !important; }
+.cue.running .c-num { color: var(--green); }
+.cue .c-cont b { color: var(--muted); }
+input[type=range] { accent-color: #c8ceda !important; }
+input[type=checkbox] { accent-color: #c8ceda !important; }
+.seg button.on { background: #d9dde6 !important; color: #111318 !important; }
+.wave .h::after, .wave .h.out::after { background: #e6e8ec; }
+.wave .h::before { border-top-color: #e6e8ec; }
+.primary, .insp-close { background: #d9dde6 !important; color: #111318 !important; }
+.dirty { background: var(--standby); }
+.icon-btn.on { color: #111318; background: #d9dde6; border-color: #d9dde6; }
+.tbtn.on, .mbtns button.on { background: #2a2614; border-color: var(--standby); color: var(--standby); }
+.field input:focus, .field select:focus, .field textarea:focus, #showName:focus { border-color: #8a909c; }
+.inspector { border-top-color: #2a2d34; }
+.group { border-left-width: 1px; }
+.group h3 { color: #c8ceda; }
+.group.teal, .group.amber, .group.blue, .group.violet, .group.rose { --gc: #c8ceda; }
+.ac .num, .ac.ac-pad .num { color: var(--muted); }
+.ac.running .num { color: var(--green); }
+.ac .t.rem.warn { color: var(--standby); }
+.ac .bar i { background: var(--green); }
+.ac.paused .bar i { background: var(--standby); }
+code { color: #c8ceda; }
+.libhead h3 { color: #c8ceda; } .libplay { color: #e6e8ec; }
+.webmenu button:active, .webmenu button:hover { background: #23262d; color: #fff; }
+.rurl { color: #e6e8ec; }
+.learn.on { border-color: var(--standby); color: var(--standby); }
+.cuelist.drop-files { outline-color: #8a909c; background: rgba(255,255,255,.03); }
+.cue.drop-before { box-shadow: inset 0 2px 0 #c8ceda; } .cue.drop-after { box-shadow: inset 0 -2px 0 #c8ceda; }
+.pad.drop { outline-color: #c8ceda; }
+.go { background: #1f9d63 !important; color: #04140c !important; }
