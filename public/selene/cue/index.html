@@ -36,6 +36,8 @@
       <div id="sbNotes" class="sb-notes"></div>
     </div>
     <div class="tbtns">
+      <button id="prevBtn" class="tbtn nav" title="Standby the previous cue (Up arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg><span>Prev</span></button>
+      <button id="nextBtn" class="tbtn nav" title="Standby the next cue (Down arrow)"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg><span>Next</span></button>
       <button id="pauseBtn" class="tbtn" title="Pause or resume everything (P)"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><span>Pause</span></button>
       <button id="fadeAllBtn" class="tbtn" title="Fade out everything (F)"><svg viewBox="0 0 24 24"><path d="M3 6l18 12H3z" opacity=".9"/></svg><span>Fade all</span></button>
       <button id="stopAllBtn" class="tbtn stop" title="Stop everything (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><span>Stop all</span></button>
@@ -106,6 +108,7 @@
 <footer class="active">
   <div class="active-h">Playing</div>
   <div id="activeList" class="active-list"><div class="active-none">Nothing playing</div></div>
+  <div id="hotPads" class="hotpads" hidden></div>
 </footer>
 
 <div id="mtrans" class="mtrans">

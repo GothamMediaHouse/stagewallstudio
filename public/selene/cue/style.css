@@ -526,3 +526,81 @@ code { color: #c8ceda; }
 .pad.drop { outline-color: #c8ceda; }
 .go { background: #1f9d63 !important; color: #04140c !important; }
 .go:disabled { background: #1a2a22 !important; color: #3d5a4b !important; box-shadow: none !important; }
+
+/* ================= Console layout (desktop, Matt picked "A · Console" 2026-12-13) =================
+   big GO toolbar · full cue list · inspector along the bottom · active cues + hot pads on the right */
+.tbtn.nav { display: none; }
+.hotpads { display: none; }
+@media (min-width: 1100px) {
+  body { grid-template-columns: minmax(0, 1fr) var(--side, 300px); grid-template-rows: auto auto minmax(0, 1fr) var(--insp, 236px);
+    grid-template-areas: "top top" "tabs side" "view side" "insp side"; }
+  .topbar { grid-area: top; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) auto; gap: 14px; padding: 12px 14px; background: #121418; border-bottom: 1px solid #1e2026; }
+  body.mac .topbar { padding-left: 84px; }
+  .brand { align-self: start; padding-top: 2px; }
+  #showName { font-size: 14px; }
+  .tabs { grid-area: tabs; height: 38px; background: #0d0e11; }
+  .tab { height: 38px; }
+  .main { display: contents; }
+  .view { grid-area: view; min-width: 0; }
+  #padsView { grid-area: view; }
+  .inspector { grid-area: insp; border-left: 0; border-top: 1px solid #1e2026; background: #121418; overflow: hidden; }
+  .inspector .insp-empty { padding: 20px; text-align: left; }
+  #inspBody { display: block; height: 100%; padding: 12px 16px 6px; column-width: 300px; column-gap: 26px; column-fill: auto; overflow-x: auto; overflow-y: hidden; }
+  #inspBody > * { break-inside: avoid; margin-bottom: 10px; }
+  #inspBody > .insp-h { margin-bottom: 12px; }
+  #inspBody .wave { height: 84px; break-after: avoid; } #inspBody .wave-times { break-before: avoid; } #inspBody .filebox { break-after: avoid; }
+  .insp-close, .edit-toggle { display: none !important; }
+
+  /* toolbar: GO · standby · prev/next/pause/fade + STOP ALL */
+  .transport { gap: 14px; min-width: 0; }
+  .go { width: 150px; height: 74px; font-size: 32px; border-radius: 10px; background: linear-gradient(180deg, #25b072, #1a8b58) !important; color: #fff !important; box-shadow: inset 0 1px 0 #ffffff30, 0 0 0 1px #0b3a26 !important; letter-spacing: .06em; }
+  .go:disabled { background: #1a2a22 !important; color: #3d5a4b !important; }
+  .standby { flex: 1; width: auto; border: 0; background: transparent; padding: 2px 6px; gap: 4px; }
+  .sb-label { font-size: 10px; }
+  .sb-cue { font: 600 22px "SC Sora", sans-serif; color: #fff; }
+  .sb-notes { font-size: 12px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tbtns { display: grid; grid-template-columns: 78px 78px 96px; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .tbtn { width: auto; flex-direction: row; gap: 6px; font-size: 12px; color: #c9ccd3; border-radius: 6px; background: #1c1e24; border-color: #2a2d34; }
+  .tbtn svg { width: 12px; height: 12px; }
+  .tbtn.nav { display: flex; }
+  #prevBtn { grid-area: 1 / 1; } #nextBtn { grid-area: 1 / 2; } #pauseBtn { grid-area: 2 / 1; } #fadeAllBtn { grid-area: 2 / 2; }
+  #stopAllBtn { grid-area: 1 / 3 / 3 / 4; flex-direction: column; font-weight: 700; font-size: 13px; letter-spacing: .04em; border-radius: 8px; background: #2a1a1a; border-color: #5a2a28; color: #f08a84; }
+  #stopAllBtn svg { width: 16px; height: 16px; }
+  .right { gap: 10px; }
+  .right .meter { height: 64px; }
+  .mbar { width: 6px; border: 0; background: #1b1d22; border-radius: 1px; }
+  .master input { width: 96px; }
+  .right .clock { display: block; font-size: 20px; color: #e6e8ec; }
+
+  /* cue list */
+  .cuehead { height: 26px; background: #121418; letter-spacing: .1em; }
+  .cue { height: 36px; }
+  .cue:nth-child(even) { background: #101114; }
+  .cue .c-name { font-size: 13.5px; }
+  .cue.running { background: transparent; }
+  .cue .prog { background: rgba(62,207,142,.11); border-right: 2px solid #3ecf8e; }
+  .cue:not(.running) .prog { border-right: 0; }
+  .cue.sel::after { border-color: #c8ceda55; }
+
+  /* right sidebar: active cues + hot pads */
+  .active { grid-area: side; display: flex; flex-direction: column; min-height: 0; max-height: none; border-top: 0; border-left: 1px solid #1e2026; background: #101114; padding: 12px; gap: 10px; }
+  .active-h { padding: 0; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #5d626d; font-weight: 600; font-family: "SC Inter", sans-serif; }
+  .active-list { flex: 1; min-height: 0; padding: 0; gap: 8px; }
+  .active-none { color: #5d626d; font-size: 12px; padding: 4px 0; }
+  .ac { grid-template-columns: auto minmax(0, 1fr) 28px 28px; grid-template-areas: "num nm p s" "bar bar bar bar" "el el rem rem"; height: auto; gap: 6px 8px; padding: 9px 10px; background: #14161a; border: 1px solid #23262d; border-radius: 8px; }
+  .ac .num { grid-area: num; } .ac .nm { grid-area: nm; color: #fff; font-weight: 500; }
+  .ac .bar { grid-area: bar; height: 3px; } .ac .el { grid-area: el; text-align: left; font-size: 11px; } .ac .rem { grid-area: rem; font-size: 12px; }
+  .ac button[data-act=pause] { grid-area: p; } .ac button[data-act=stop] { grid-area: s; color: #f08a84; }
+  .ac.running { border-color: #2b4a3b; }
+  .hotpads { display: block; }
+  .hotpads[hidden] { display: none !important; }
+  .hotpads .qh { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #5d626d; font-weight: 600; margin-bottom: 8px; }
+  .hotpads .qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .hotpads .qpad { min-height: 46px; height: 46px; padding: 6px 8px 6px 11px; border-radius: 8px; justify-content: center; }
+  .hotpads .qpad .pwave, .hotpads .qpad .pmeta, .hotpads .qpad .pid, .hotpads .qpad .led { display: none; }
+  .hotpads .qpad .ptop { position: absolute; right: 7px; top: 6px; }
+  .hotpads .qpad .pname { font-size: 12px; padding-right: 22px; -webkit-line-clamp: 2; }
+  .mtrans, .quickpads, .mnav { display: none !important; }
+}
+@media (min-width: 1100px) and (max-width: 1300px) { body { --side: 260px; } .topbar { grid-template-columns: minmax(130px, 170px) minmax(0, 1fr) auto; } .master { display: none; } }
+@media (min-width: 1100px) and (max-width: 1500px) { .right .clock { display: none; } }

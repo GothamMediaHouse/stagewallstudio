@@ -486,6 +486,10 @@
     const pads = bank ? bank.pads.map((p, i) => [p, i]).filter(([p]) => p.file).slice(0, 4) : [];
     box.hidden = !pads.length;
     box.innerHTML = pads.length ? `<div class="qh">Quick pads · ${esc(bank.name)}</div><div class="qgrid">${pads.map(([p, i]) => padHtml(p, i, bi, 'pad qpad')).join('')}</div>` : '';
+    const hot = $('#hotPads'); if (!hot) return;
+    const hp = bank ? bank.pads.map((p, i) => [p, i]).filter(([p]) => p.file).slice(0, 8) : [];
+    hot.hidden = !hp.length;
+    hot.innerHTML = hp.length ? `<div class="qh">Hot pads · ${esc(bank.name)}</div><div class="qgrid">${hp.map(([p, i]) => padHtml(p, i, bi, 'pad qpad')).join('')}</div>` : '';
   }
 
   // live progress (60 fps): active list, cue progress bars, pad fills, meters, clock
@@ -955,14 +959,24 @@
     if (b.dataset.mv === 'cues') { setView('cues'); return; }
     bankIdx = +b.dataset.bank; selPad = null; setView('pads'); renderPads(); renderBanks();
   });
-  $('#quickPads').addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.pad'); if (!el) return;
-    const pad = padById(el.dataset.id); if (!pad || !pad.file) return;
-    triggerPadDown(pad);
-    const up = () => { padUp(pad); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointerup', up);
-  });
-  $('#quickPads').addEventListener('contextmenu', (e) => e.preventDefault());
+  for (const qp of ['#quickPads', '#hotPads']) {
+    $(qp).addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.pad'); if (!el) return;
+      const pad = padById(el.dataset.id); if (!pad || !pad.file) return;
+      engine.resume(); triggerPadDown(pad);
+      const up = () => { padUp(pad); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointerup', up);
+    });
+    $(qp).addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  function stepHead(dir) {
+    if (!show.cues.length) return;
+    let i = cueIndex(playhead); if (i < 0) i = dir > 0 ? -1 : show.cues.length;
+    i = Math.max(0, Math.min(show.cues.length - 1, i + dir));
+    playhead = selCue = show.cues[i].id; renderCues(); renderStandby(); renderInspector(); scrollToCue(playhead);
+  }
+  $('#prevBtn').addEventListener('click', () => stepHead(-1));
+  $('#nextBtn').addEventListener('click', () => stepHead(1));
   $$('[data-proxy]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.proxy).click()));
   $('#mVol').addEventListener('input', (e) => { const m = $('#masterVol'); m.value = e.target.value; m.dispatchEvent(new Event('input')); });
   $('#addBank').addEventListener('click', () => edit(() => { show.banks.push(newBank(show.banks.length + 1)); bankIdx = show.banks.length - 1; selPad = null; }));
