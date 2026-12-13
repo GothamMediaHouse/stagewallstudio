@@ -10,6 +10,8 @@
   const fmt = (s) => { if (!isFinite(s)) return '–'; s = Math.max(0, s); const m = Math.floor(s / 60); return `${m}:${pad2(Math.floor(s % 60))}`; };
   const fmtT = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
   const todayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  // show a stored "HH:MM" the way this device shows times (1:30 PM or 13:30)
+  const fmtClock = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   const dbTxt = (v) => (v <= -40 ? '−∞' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} dB`);
 
   const sc = window.sc;
@@ -391,7 +393,7 @@
     if (!current) { $('#oaBar').style.width = '0'; }
     if (!talking && !current) $('#oaTime').textContent = '';
     const nx = nextScheduled();
-    $('#oaNext').innerHTML = nx ? `Next <b>${nx.time}</b> ${esc(annLabel(nx.a))} <span class="muted">in ${fmtIn(nx.in)}</span>` : (show.schedule.length && !show.scheduleOn ? '<span class="muted">Schedule held</span>' : '');
+    $('#oaNext').innerHTML = nx ? `Next <b>${fmtClock(nx.time)}</b> ${esc(annLabel(nx.a))} <span class="muted">in ${fmtIn(nx.in)}</span>` : (show.schedule.length && !show.scheduleOn ? '<span class="muted">Schedule held</span>' : '');
   }
   const fmtIn = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}h ${pad2(Math.floor((s % 3600) / 60))}m` : `${Math.floor(s / 60)}:${pad2(Math.floor(s % 60))}`);
 
@@ -596,7 +598,7 @@
   function addMin(hhmm, m) { const [h, mm] = hhmm.split(':').map(Number); const t = (((h * 60 + mm + m) % 1440) + 1440) % 1440; return `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`; }
   function renderCallsPick() {
     const st = $('#callsStart').value || '19:30';
-    $('#callsPick').innerHTML = CALLS[$('#callsFor').value].map((c, i) => `<label><input type="checkbox" data-i="${i}" checked><b>${addMin(st, c.m)}</b><span>${esc(c.name)}<small>“${esc(c.text)}”</small></span></label>`).join('');
+    $('#callsPick').innerHTML = CALLS[$('#callsFor').value].map((c, i) => `<label><input type="checkbox" data-i="${i}" checked><b>${fmtClock(addMin(st, c.m))}</b><span>${esc(c.name)}<small>“${esc(c.text)}”</small></span></label>`).join('');
   }
   $('#callsStart').addEventListener('input', renderCallsPick);
   $('#callsFor').addEventListener('change', renderCallsPick);
@@ -897,7 +899,7 @@
     sendRemote.t = setTimeout(() => {
       const nx = nextScheduled();
       sc.remoteState({ name: show.name, talking, latched, playing: current ? { num: current.a.num, name: annLabel(current.a) } : null,
-        anns: show.announcements.map((a) => ({ num: a.num, name: annLabel(a), kind: a.kind, color: a.color, group: a.group })), next: nx ? { time: nx.time, name: annLabel(nx.a) } : null });
+        anns: show.announcements.map((a) => ({ num: a.num, name: annLabel(a), kind: a.kind, color: a.color, group: a.group })), next: nx ? { time: fmtClock(nx.time), name: annLabel(nx.a) } : null });
     }, 60);
   }
 

@@ -346,3 +346,31 @@ body.web #settings .sheet { width: min(560px, 100%); }
   .lrow .v { display: none; }
   .orow { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- phones: sheets are full screen, header under the status bar, actions pinned at the bottom ---------- */
+@media (max-width: 700px) {
+  .modal { padding: 0; place-items: stretch; background: var(--bg); }
+  .sheet, .sheet.wide, .sheet.narrow, body.web #settings .sheet { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+  .sheet-h { padding: calc(10px + env(safe-area-inset-top)) 12px 10px 16px; background: var(--panel); }
+  .sheet-h h2 { font-size: 18px; }
+  .sheet-h .icon-btn { width: 40px; height: 40px; }
+  .sheet-b { flex: 1; padding: 16px 16px 0; gap: 14px; -webkit-overflow-scrolling: touch; }
+  .sheet-b > p.muted { margin: 0; font-size: 14px; }
+  .field, .sg .field { grid-template-columns: 1fr; gap: 6px; font-size: 13px; }
+  .field input:not([type=range]):not([type=checkbox]), .field select, .field textarea { height: 46px; font-size: 16px; padding: 0 12px; border-radius: 10px; }
+  .field textarea { height: auto; min-height: 120px; padding: 10px 12px; }
+  .field input[type=time] { font: 600 20px var(--mono); }
+  .sheet-f { position: sticky; bottom: 0; margin: 4px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); z-index: 2; }
+  .sheet-f .btn { flex: 1; height: 50px; font-size: 16px; border-radius: 10px; }
+  .calls-pick { gap: 8px; }
+  .calls-pick label { grid-template-columns: 26px 86px minmax(0, 1fr); padding: 12px; border-radius: 10px; font-size: 15px; align-items: center; }
+  .calls-pick label > span { grid-column: 3; }
+  .calls-pick input { width: 22px; height: 22px; accent-color: var(--silver); margin: 0; }
+  .calls-pick b { font-size: 15px; }
+  .calls-pick small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; margin-top: 2px; }
+  .field:has(> input[type=range]) { grid-template-columns: minmax(0, 1fr) auto; }
+  .field:has(> input[type=range]) > label { grid-column: 1 / -1; }
+  .rec-time { font-size: 48px; }
+  .remote-box { flex-direction: column; align-items: flex-start; }
+  .orow { grid-template-columns: 1fr 1fr; }
+}
