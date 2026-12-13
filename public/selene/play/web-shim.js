@@ -79,7 +79,7 @@
   };
 
   // iPhone/iPad: play through the silent switch like a music app, and keep the screen awake while it plays
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; // also inside the iOS app: Web Audio runs in WebKit's own process, so the native session alone isn't enough } catch {}
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* also inside the iOS app: Web Audio runs in WebKit's own process, so the native session alone isn't enough */ } catch {}
   let wakeLock = null;
   const keepAwake = async () => { try { if (navigator.wakeLock && !document.hidden && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} };
   document.addEventListener('visibilitychange', keepAwake);
