@@ -374,3 +374,67 @@ body.web #settings .sheet { width: min(560px, 100%); }
   .remote-box { flex-direction: column; align-items: flex-start; }
   .orow { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- iPad (touch, 701px and up): clear the status bar and home indicator, finger-sized controls ---------- */
+.topbar { padding-top: max(12px, calc(6px + env(safe-area-inset-top))); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+.saybar { padding-bottom: max(10px, env(safe-area-inset-bottom)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+@media (pointer: coarse) and (min-width: 701px) {
+  html, body { font-size: 14px; }
+  .topbar { gap: 12px 16px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .talk { height: 88px; width: 190px; }
+  .talk-l { font-size: 30px; }
+  .latch { width: 84px; font-size: 12px; }
+  .tbtns { width: 128px; gap: 8px; }
+  .tbtn { font-size: 14px; border-radius: 9px; }
+  .oa-now { font-size: 22px; }
+  .oa-next { font-size: 13px; }
+  .meters { height: 72px; cursor: pointer; }
+  .mbar { width: 10px; }
+  .master input { width: 130px; }
+  .tabs { height: 52px; }
+  .tab { height: 52px; font-size: 15px; padding: 0 16px; }
+  .tools { gap: 6px; }
+  .tools button { height: 38px; padding: 0 12px; font-size: 13.5px; border-radius: 8px; }
+  .tools svg { width: 15px; height: 15px; }
+  .cards { padding: 16px; gap: 18px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .card { min-height: 150px; padding: 13px 14px 12px 18px; border-radius: 12px; }
+  .c-top { font-size: 13px; }
+  .c-edit { width: 34px; height: 34px; margin: -6px -6px -6px 0; }
+  .c-edit svg { width: 16px; height: 16px; }
+  .c-name { font-size: 19px; }
+  .c-text { font-size: 13.5px; }
+  .c-meta { font-size: 13px; }
+  .add-card { min-height: 150px; font-size: 14px; border-radius: 12px; }
+  .group-h { font-size: 11px; }
+  .saybar { gap: 10px; }
+  #sayText { height: 48px; font-size: 16px; border-radius: 10px; }
+  .saybar select { height: 48px; font-size: 15px; border-radius: 10px; }
+  .saybar .btn { height: 48px; font-size: 15px; padding: 0 20px; border-radius: 10px; }
+  .side { --side: 330px; }
+  .panel { padding: 16px; gap: 12px; }
+  .side select, .side input:not([type=range]) { height: 42px; font-size: 15px; }
+  .chip { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; }
+  .row, .field { font-size: 13.5px; }
+  .field input:not([type=range]):not([type=checkbox]), .field select { height: 42px; font-size: 15px; }
+  .seg button { height: 36px; padding: 0 14px; font-size: 14px; }
+  .colors button { width: 28px; height: 28px; }
+  .btn { height: 38px; padding: 0 14px; font-size: 14px; }
+  .srow { padding: 12px 10px; }
+  .srow input[type=time], .srow select { height: 42px; }
+  .s-days button { width: 26px; height: 32px; font-size: 12px; }
+  .sheet-f .btn { height: 44px; font-size: 15px; }
+}
+/* iPad portrait (touch, 701–1099px): bigger cards in 3 columns, mic sheet from the meters */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1099px) {
+  .transport { gap: 12px; }
+  .talk { flex: none; width: 200px; max-width: none; }
+  .meters .vm:last-child { display: flex; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .saybar { flex-wrap: nowrap; }
+  #sayText { flex: 1 1 auto; }
+  .saybar select { flex: none; max-width: 190px; }
+  body.editing .side, body.micedit .side { max-height: 70vh; left: 0; right: 0; }
+}
