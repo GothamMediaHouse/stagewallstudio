@@ -1,0 +1,1376 @@
+// Selene Cue: cue list, sound pads, inspector, MIDI, OSC.
+/* global SCEngine, window, document, navigator */
+(() => {
+  const { Engine, dbToGain } = window.SCEngine;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const baseName = (p) => (p || '').split(/[\\/]/).pop();
+  const stripExt = (n) => n.replace(/\.[^.]+$/, '');
+  const fmt = (s, tenths = true) => {
+    if (s === Infinity) return '∞';
+    if (!isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s / 60), sec = s - m * 60;
+    const ss = tenths ? sec.toFixed(1).padStart(4, '0') : String(Math.floor(sec)).padStart(2, '0');
+    return `${m}:${ss}`;
+  };
+  const fmtDb = (db) => (db <= -60 ? '−∞' : `${db > 0 ? '+' : ''}${(+db).toFixed(1)}`) + ' dB';
+  const COLORS = { '': null, amber: '#FFB52E', blue: '#5b8def', violet: '#9b7bff', rose: '#f06292', teal: '#2ec4b6', green: '#3ecf8e', red: '#e5484d', grey: '#8a8f99' };
+  const TYPE_LABEL = { audio: 'Audio', fade: 'Fade', stop: 'Stop', wait: 'Wait', note: 'Note' };
+  const PAD_KEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
+
+  const engine = new Engine();
+  let info = { version: '', platform: '' };
+  let prefs = { outputId: '', midi: {}, osc: { on: false, port: 53100 } };
+
+  // ---------- show model ----------
+  function newPad(i) { return { id: uid(), name: '', file: null, color: '', mode: 'oneshot', loop: false, volume: 0, pan: 0, fadeIn: 0, fadeOut: 0.3, inPoint: 0, outPoint: 0, key: PAD_KEYS[i] || '', midi: null, choke: '' }; }
+  function newBank(n) { return { id: uid(), name: `Bank ${n}`, cols: 4, pads: Array.from({ length: 16 }, (_, i) => newPad(i)) }; }
+  // Built-in sound libraries (renderer/library): made for Selene Cue, free to use in any show
+  let LIB = {};
+  function libBank(key) {
+    const lib = LIB[key]; if (!lib) return null;
+    const pads = Array.from({ length: Math.max(16, lib.pads.length) }, (_, i) => newPad(i));
+    lib.pads.forEach((lp, i) => Object.assign(pads[i], { name: lp.name, file: { path: 'lib:' + lp.file, name: lp.name }, mode: lp.mode, loop: lp.loop, color: lp.color, volume: lp.volume || 0, fadeOut: lp.loop ? 1 : 0.3 }));
+    return { id: uid(), name: lib.title, cols: lib.cols || 4, pads };
+  }
+  function newShow() {
+    const banks = Object.keys(LIB).map(libBank).filter(Boolean);
+    return {
+      app: 'selene-cue', version: 1, name: 'Untitled show',
+      settings: { stopAllFade: 0.5, fadeAllTime: 3, goGuard: 0.3, defaultFade: 3, padVolume: 0, master: 0 },
+      cues: [], banks: banks.length ? banks : [newBank(1)],
+    };
+  }
+  function newCue(type, extra = {}) {
+    const c = { id: uid(), number: '', name: '', type, color: '', notes: '', preWait: 0, cont: 'none' };
+    if (type === 'audio') Object.assign(c, { file: null, volume: 0, pan: 0, inPoint: 0, outPoint: 0, loop: false, fadeIn: 0, fadeOut: 0, curve: 'smooth' });
+    if (type === 'fade') Object.assign(c, { target: '', level: -60, duration: show.settings.defaultFade, curve: 'smooth', stopWhenDone: true });
+    if (type === 'stop') Object.assign(c, { target: '', fade: 0 });
+    if (type === 'wait') Object.assign(c, { duration: 5 });
+    return Object.assign(c, extra);
+  }
+
+  let show = newShow();
+  let showPath = null;
+  let dirty = false;
+  let selCue = null;    // cue id
+  let playhead = null;  // cue id
+  let selPad = null;    // pad id
+  let view = 'cues';
+  let bankIdx = 0;
+  let locked = false;
+  const durations = new Map(); // file path -> seconds
+  const missing = new Set();   // file paths that can't be found
+  const undo = [], redo = [];
+
+  let autoT = 0;
+  function markDirty(snapshot = true) {
+    dirty = true; $('#dirty').classList.add('on');
+    // iPhone / iPad: save on its own a moment after each change (there's no Save habit on a phone)
+    if (window.sc.web) { clearTimeout(autoT); autoT = setTimeout(async () => { const p = await window.sc.saveShow({ path: showPath, show, auto: true }); if (p) { showPath = p; dirty = false; $('#dirty').classList.remove('on'); } }, 1200); }
+    if (snapshot) { /* snapshot taken before change by edit() */ }
+  }
+  function edit(fn, { render = true } = {}) {
+    if (locked) { toast('Show mode is on: unlock to edit (Cmd/Ctrl+L)'); return; }
+    undo.push(JSON.stringify(show)); if (undo.length > 200) undo.shift(); redo.length = 0;
+    fn();
+    markDirty();
+    if (render) renderAll();
+  }
+  // coalesce rapid edits (sliders/typing) into one undo step
+  let lastSnapAt = 0, lastSnapKey = '';
+  function liveEdit(key, fn) {
+    if (locked) return;
+    const now = Date.now();
+    if (key !== lastSnapKey || now - lastSnapAt > 1200) { undo.push(JSON.stringify(show)); if (undo.length > 200) undo.shift(); redo.length = 0; }
+    lastSnapAt = now; lastSnapKey = key;
+    fn(); markDirty();
+  }
+  function doUndo() { if (!undo.length || locked) return; redo.push(JSON.stringify(show)); show = JSON.parse(undo.pop()); afterModelSwap(); markDirty(); }
+  function doRedo() { if (!redo.length || locked) return; undo.push(JSON.stringify(show)); show = JSON.parse(redo.pop()); afterModelSwap(); markDirty(); }
+  function afterModelSwap() {
+    if (!show.cues.find((c) => c.id === selCue)) selCue = null;
+    if (!show.cues.find((c) => c.id === playhead)) playhead = show.cues[0]?.id || null;
+    bankIdx = Math.min(bankIdx, show.banks.length - 1);
+    renderAll();
+  }
+
+  const cueById = (id) => show.cues.find((c) => c.id === id);
+  const cueIndex = (id) => show.cues.findIndex((c) => c.id === id);
+  const allPads = () => show.banks.flatMap((b) => b.pads);
+  const padById = (id) => allPads().find((p) => p.id === id);
+  const cueLabel = (c) => (c ? `${c.number ? c.number + ' · ' : ''}${c.name || defaultName(c)}` : '');
+  function defaultName(c) {
+    if (c.type === 'audio') return c.file ? stripExt(c.file.name) : 'Audio (no file)';
+    if (c.type === 'fade') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Fade ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'} to ${c.level <= -60 ? 'silence' : fmtDb(c.level)}`; }
+    if (c.type === 'stop') { const t = c.target === '*' ? 'everything' : cueById(c.target); return `Stop ${t === 'everything' ? 'everything' : t ? (t.number || t.name || defaultName(t)) : '…'}`; }
+    if (c.type === 'wait') return `Wait ${c.duration}s`;
+    return 'Note';
+  }
+  function nextNumber() {
+    let max = 0;
+    for (const c of show.cues) { const n = parseFloat(c.number); if (isFinite(n) && n > max) max = n; }
+    return String(Math.floor(max) + 1);
+  }
+  // a number for a cue put in at index i: the next whole number at the end, or one between its neighbours
+  function numberAt(i) {
+    const nums = show.cues.map((c) => parseFloat(c.number));
+    let prev = -Infinity, next = Infinity;
+    for (let j = i - 1; j >= 0; j--) if (isFinite(nums[j])) { prev = nums[j]; break; }
+    for (let j = i; j < nums.length; j++) if (isFinite(nums[j])) { next = nums[j]; break; }
+    if (next === Infinity) return nextNumber();
+    const taken = new Set(show.cues.map((c) => c.number));
+    const base = prev === -Infinity ? 0 : prev;
+    for (const step of [1, 0.5, 0.1, 0.01]) {
+      const cand = +(Math.floor(base / step) * step + step).toFixed(2);
+      if (cand > base && cand < next && !taken.has(String(cand))) return String(cand);
+    }
+    return '';
+  }
+  function cueLength(c) {
+    if (c.type === 'audio') {
+      const d = c.file && durations.get(c.file.path);
+      if (!d) return null;
+      const out = c.outPoint > 0 ? Math.min(c.outPoint, d) : d;
+      return c.loop ? Infinity : Math.max(0, out - (c.inPoint || 0));
+    }
+    if (c.type === 'fade') return c.duration;
+    if (c.type === 'wait') return c.duration;
+    if (c.type === 'stop') return c.fade || 0;
+    return 0;
+  }
+
+  // ---------- loading audio ----------
+  async function loadFile(f) {
+    if (!f || !f.path) return null;
+    try {
+      const buf = await engine.load(f.path);
+      durations.set(f.path, buf.duration);
+      if (missing.delete(f.path)) scheduleRender();
+      return buf;
+    } catch (e) {
+      missing.add(f.path);
+      scheduleRender();
+      return null;
+    }
+  }
+  async function resolveShowFiles() {
+    // find every file (absolute, or next to the show), then decode them all so GO is instant
+    const files = [...show.cues.map((c) => c.file), ...allPads().map((p) => p.file)].filter(Boolean);
+    for (const f of files) {
+      const found = await window.sc.resolve({ showPath, file: f });
+      if (found && found !== f.path) f.path = found;
+      if (!found) missing.add(f.path);
+    }
+    renderAll();
+    for (const f of files) if (!missing.has(f.path)) await loadFile(f);
+    renderAll();
+  }
+  let renderQueued = false;
+  function scheduleRender() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; renderAll(); }); }
+
+  // ---------- playback: cues ----------
+  // runs: cueId -> { cue, status: 'waiting'|'running'|'paused', voices:Set, endsAt, startedAt, total, timers:[] }
+  const runs = new Map();
+  // ctx-time scheduler (keeps working when paused: tasks shift)
+  let tasks = []; // { at, fn, cueId, tag }
+  let pausedAll = false; let pausedAt = 0;
+  function schedule(delay, fn, cueId, tag) { const t = { at: engine.now() + delay, fn, cueId, tag }; tasks.push(t); return t; }
+  function cancelTasks(cueId) { tasks = tasks.filter((t) => t.cueId !== cueId); }
+  setInterval(() => {
+    if (pausedAll || !tasks.length) return;
+    const now = engine.now();
+    const due = tasks.filter((t) => t.at <= now + 0.002);
+    if (!due.length) return;
+    tasks = tasks.filter((t) => t.at > now + 0.002);
+    for (const t of due) { try { t.fn(); } catch (e) { console.error(e); } }
+  }, 4);
+
+  function nextCueAfter(c) { const i = cueIndex(c.id); return i >= 0 ? show.cues[i + 1] || null : null; }
+
+  let lastGo = 0;
+  function go() {
+    engine.resume();
+    const now = performance.now();
+    if (now - lastGo < (show.settings.goGuard || 0) * 1000) return;
+    lastGo = now;
+    if (pausedAll) { resumeAll(); }
+    const c = cueById(playhead);
+    flashGo();
+    if (!c) return;
+    // the playhead moves past the whole chain of auto-continue / auto-follow cues
+    let last = c;
+    while (last.cont !== 'none' && nextCueAfter(last)) last = nextCueAfter(last);
+    const after = nextCueAfter(last);
+    playhead = after ? after.id : null;
+    selCue = playhead || selCue;
+    fireCue(c);
+    renderCues(); renderStandby(); renderInspector();
+    scrollToCue(playhead);
+  }
+
+  function fireCue(c, { preview = false } = {}) {
+    if (!c) return;
+    if (c.type === 'note') { if (!preview && c.cont !== 'none') fireCue(nextCueAfter(c)); return; }
+    // firing a cue that is already running restarts it (stops the old one fast)
+    if (runs.has(c.id)) stopCue(c.id, 0.05);
+    const run = { cue: c, status: 'waiting', voices: new Set(), startedAt: engine.now(), total: c.preWait || 0, preview };
+    runs.set(c.id, run);
+    run.preEnd = engine.now() + (c.preWait || 0);
+    const action = () => {
+      if (runs.get(c.id) !== run) return;
+      run.status = 'running';
+      run.startedAt = engine.now();
+      startAction(c, run);
+      if (!preview && c.cont === 'continue') fireCue(nextCueAfter(c));
+    };
+    if (c.preWait > 0) schedule(c.preWait, action, c.id, 'prewait'); else action();
+    scheduleRender();
+  }
+
+  function finishCue(c, run) {
+    if (runs.get(c.id) !== run) return;
+    runs.delete(c.id);
+    cancelTasks(c.id);
+    if (!run.preview && !run.stopped && c.cont === 'follow') fireCue(nextCueAfter(c));
+    scheduleRender();
+  }
+
+  function targetsOf(c) {
+    if (c.target === '*') return [...runs.values()].filter((r) => r.cue.id !== c.id && r.cue.type === 'audio');
+    const r = runs.get(c.target);
+    return r ? [r] : [];
+  }
+
+  async function startAction(c, run) {
+    if (c.type === 'audio') {
+      if (!c.file) { finishCue(c, run); return; }
+      const buf = await loadFile(c.file);
+      if (!buf) { toast(`Can't find ${c.file.name}`, true); finishCue(c, run); return; }
+      if (runs.get(c.id) !== run || run.stopped) return;
+      const v = engine.play(buf, { inPoint: c.inPoint, outPoint: c.outPoint, loop: c.loop, volume: c.volume, pan: c.pan, fadeIn: c.fadeIn, fadeOut: c.fadeOut, curve: c.curve, bus: 'cues' }, { id: c.id, kind: 'cue' });
+      run.voices.add(v);
+      run.total = v.loop ? Infinity : v.length;
+      v.onEnd = () => { run.voices.delete(v); if (!run.voices.size) finishCue(c, run); };
+      if (pausedAll) v.pause();
+    } else if (c.type === 'fade') {
+      const targets = targetsOf(c);
+      const g = dbToGain(c.level);
+      run.total = c.duration;
+      run.fade = { targets, gain: g, endsAt: engine.now() + c.duration };
+      for (const r of targets) for (const v of r.voices) v.fadeTo(g, c.duration, c.curve);
+      schedule(c.duration, () => {
+        if (c.stopWhenDone && g === 0) for (const r of targets) stopCue(r.cue.id, 0);
+        finishCue(c, run);
+      }, c.id, 'fade');
+    } else if (c.type === 'stop') {
+      const ids = c.target === '*' ? [...runs.keys()].filter((id) => id !== c.id) : [c.target];
+      for (const id of ids) stopCue(id, c.fade || 0);
+      run.total = c.fade || 0;
+      schedule(c.fade || 0, () => finishCue(c, run), c.id, 'stop');
+    } else if (c.type === 'wait') {
+      run.total = c.duration;
+      schedule(c.duration, () => finishCue(c, run), c.id, 'wait');
+    }
+  }
+
+  function stopCue(id, fade = 0) {
+    const run = runs.get(id);
+    if (!run) return;
+    run.stopped = true;
+    cancelTasks(id);
+    if (run.voices.size) { for (const v of [...run.voices]) v.stop(fade); }
+    else { runs.delete(id); }
+    // make sure it leaves the list even if a voice never reports back
+    setTimeout(() => { if (runs.get(id) === run) { runs.delete(id); scheduleRender(); } }, fade * 1000 + 400);
+    scheduleRender();
+  }
+
+  function stopAll(fade = show.settings.stopAllFade) {
+    tasks = [];
+    for (const id of [...runs.keys()]) stopCue(id, fade);
+    stopAllPads(fade);
+    if (pausedAll) { pausedAll = false; $('#pauseBtn').classList.remove('on'); }
+    scheduleRender();
+  }
+  function fadeAll() {
+    const t = show.settings.fadeAllTime || 3;
+    tasks = tasks.filter((x) => x.tag !== 'prewait'); // nothing new starts
+    for (const [id, r] of runs) { if (r.status === 'waiting') { runs.delete(id); continue; } stopCue(id, t); }
+    stopAllPads(t);
+    toast(`Fading out everything over ${t}s`);
+  }
+  function pauseAll() {
+    if (pausedAll) return resumeAll();
+    pausedAll = true; pausedAt = engine.now();
+    for (const v of engine.voices) v.pause();
+    for (const r of runs.values()) if (r.status === 'running') r.status = 'paused';
+    $('#pauseBtn').classList.add('on');
+    scheduleRender();
+  }
+  function resumeAll() {
+    if (!pausedAll) return;
+    const shift = engine.now() - pausedAt;
+    for (const t of tasks) t.at += shift;
+    pausedAll = false;
+    for (const v of engine.voices) v.resumePlay();
+    for (const r of runs.values()) {
+      if (r.status === 'paused') r.status = 'running';
+      r.startedAt += shift; if (r.preEnd) r.preEnd += shift;
+      if (r.fade) { // finish the rest of a fade that was cut by the pause
+        r.fade.endsAt += shift;
+        const left = r.fade.endsAt - engine.now();
+        if (left > 0) for (const t of r.fade.targets) for (const v of t.voices) v.fadeTo(r.fade.gain, left, r.cue.curve);
+      }
+    }
+    $('#pauseBtn').classList.remove('on');
+    scheduleRender();
+  }
+
+  // ---------- playback: pads ----------
+  const padVoices = new Map(); // padId -> Set<Voice>
+  async function padDown(pad) {
+    if (!pad || !pad.file) return;
+    engine.resume();
+    hitPad(pad.id);
+    const playing = padVoices.get(pad.id);
+    const isPlaying = playing && [...playing].some((v) => v.state !== 'done');
+    if (pad.mode === 'toggle' && isPlaying) { stopPad(pad, pad.fadeOut); return; }
+    if (pad.mode === 'oneshot' && isPlaying) stopPad(pad, 0.02); // restart
+    if (pad.choke) for (const p of allPads()) if (p.id !== pad.id && p.choke === pad.choke) stopPad(p, Math.min(0.3, p.fadeOut || 0.05));
+    const buf = await loadFile(pad.file);
+    if (!buf) { toast(`Can't find ${pad.file.name}`, true); return; }
+    if (pad.mode === 'hold' && !heldPads.has(pad.id)) return; // let go before it loaded
+    const v = engine.play(buf, { inPoint: pad.inPoint, outPoint: pad.outPoint, loop: pad.loop, volume: pad.volume, pan: pad.pan, fadeIn: pad.fadeIn, fadeOut: pad.mode === 'hold' ? 0 : 0, bus: 'pads' }, { id: pad.id, kind: 'pad' });
+    if (!padVoices.has(pad.id)) padVoices.set(pad.id, new Set());
+    padVoices.get(pad.id).add(v);
+    v.onEnd = () => { const s = padVoices.get(pad.id); if (s) { s.delete(v); if (!s.size) padVoices.delete(pad.id); } scheduleRender(); };
+    scheduleRender();
+  }
+  const heldPads = new Set();
+  function padUp(pad) {
+    if (!pad) return;
+    heldPads.delete(pad.id);
+    if (pad.mode === 'hold') stopPad(pad, pad.fadeOut);
+  }
+  function stopPad(pad, fade = 0) {
+    const s = padVoices.get(pad.id);
+    if (!s) return;
+    for (const v of [...s]) v.stop(fade);
+  }
+  function stopAllPads(fade = 0) { for (const id of [...padVoices.keys()]) { const p = padById(id); if (p) stopPad(p, fade); else for (const v of padVoices.get(id)) v.stop(fade); } }
+  function hitPad(id) { const el = $(`.pad[data-id="${id}"]`); if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 90); } }
+  function triggerPadDown(pad) { heldPads.add(pad.id); padDown(pad); }
+
+  // ---------- rendering ----------
+  function renderAll() {
+    $('#showName').value = show.name;
+    document.title = `${show.name}${dirty ? ' •' : ''} · Selene Cue`;
+    renderCues(); renderStandby(); renderPads(); renderBanks(); renderInspector();
+  }
+
+  function contLabel(c) {
+    if (c.cont === 'continue') return '<b>↳ with next</b>';
+    if (c.cont === 'follow') return '<b>↳ then next</b>';
+    return '';
+  }
+  function targetText(c) {
+    if (c.type === 'audio') return c.file ? esc(c.file.name) : '<span style="color:var(--dim)">No file</span>';
+    if (c.type === 'fade' || c.type === 'stop') {
+      if (c.target === '*') return 'Everything playing';
+      const t = cueById(c.target); return t ? esc(cueLabel(t)) : '<span style="color:var(--dim)">Pick a cue</span>';
+    }
+    return '';
+  }
+  function renderCues() {
+    const list = $('#cueList');
+    $('#cueEmpty').hidden = show.cues.length > 0;
+    if (!playhead && show.cues.length && !runs.size) { /* leave at end after the last GO */ }
+    list.innerHTML = show.cues.map((c) => {
+      const len = cueLength(c);
+      const miss = c.type === 'audio' && c.file && missing.has(c.file.path);
+      const r = runs.get(c.id);
+      const cls = ['cue', c.type === 'note' ? 'note' : '', c.id === selCue ? 'sel' : '', c.id === playhead ? 'ph' : '', r ? r.status : ''].join(' ');
+      return `<div class="${cls}" data-id="${c.id}" draggable="${!locked}">
+        ${COLORS[c.color] ? `<span class="colorbar" style="background:${COLORS[c.color]}"></span>` : ''}
+        <span class="c-ph"></span>
+        <span class="c-num">${esc(c.number)}</span>
+        <span class="c-type"><i class="ty ty-${c.type}" title="${TYPE_LABEL[c.type]}"></i></span>
+        <span class="c-name">${esc(c.name || defaultName(c))}${c.notes ? `<small>${esc(c.notes)}</small>` : ''}</span>
+        <span class="c-target${miss ? ' missing' : ''}">${miss ? '⚠ Missing: ' : ''}${targetText(c)}</span>
+        <span class="c-pre">${c.preWait ? fmt(c.preWait) : ''}</span>
+        <span class="c-dur">${c.type === 'note' ? '' : len === null ? '…' : fmt(len)}</span>
+        <span class="c-cont">${contLabel(c)}</span>
+        <i class="prog"></i>
+      </div>`;
+    }).join('');
+  }
+  function renderStandby() {
+    const c = cueById(playhead);
+    $('#sbNum').textContent = c ? (c.number || '•') : '—';
+    $('#sbName').textContent = c ? (c.name || defaultName(c)) : (show.cues.length ? 'End of cue list' : 'Add cues to start');
+    $('#sbNotes').textContent = c ? c.notes || '' : '';
+    $('#goBtn').disabled = !c;
+  }
+  function scrollToCue(id) { const el = id && $(`.cue[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); }
+
+  function renderBanks() {
+    $('#bankTabs').innerHTML = show.banks.map((b, i) => `<button class="${i === bankIdx ? 'on' : ''}" data-bank="${i}" title="${esc(b.name)}">${esc(b.name)}</button>`).join('');
+    $('#mnav').innerHTML = `<button data-mv="cues" class="${view === 'cues' ? 'on' : ''}">Cues</button>` +
+      show.banks.map((b, i) => `<button data-bank="${i}" class="${view === 'pads' && i === bankIdx ? 'on' : ''}">${esc(b.name)}</button>`).join('');
+    renderQuickPads();
+  }
+  // small waveform for pads, cached per file
+  const waveCache = new Map();
+  const padPreload = new Set();
+  function padWave(path) {
+    if (!path) return '';
+    if (waveCache.has(path)) return waveCache.get(path);
+    const peaks = engine.peaks.get(path);
+    if (!peaks) return '';
+    const n = peaks.length / 2, bars = 44, per = Math.max(1, Math.floor(n / bars));
+    const vals = [];
+    for (let b = 0; b < bars; b++) { let m = 0; for (let i = b * per; i < Math.min(n, (b + 1) * per); i++) m = Math.max(m, Math.abs(peaks[i * 2]), Math.abs(peaks[i * 2 + 1])); vals.push(m); }
+    const top = Math.max(...vals, 1e-4);
+    const svg = `<svg viewBox="0 0 ${bars * 3} 20" preserveAspectRatio="none">${vals.map((v, i) => { const h = Math.max(1.5, (v / top) * 20); return `<rect x="${i * 3}" y="${((20 - h) / 2).toFixed(2)}" width="2" height="${h.toFixed(2)}" rx=".6"/>`; }).join('')}</svg>`;
+    waveCache.set(path, svg);
+    return svg;
+  }
+  function padLen(p) {
+    const dur = p.file && engine.durations.get(p.file.path);
+    if (!dur) return null;
+    const end = p.outPoint > 0 ? Math.min(p.outPoint, dur) : dur;
+    return Math.max(0, end - (p.inPoint || 0));
+  }
+  const MODE_TXT = { oneshot: '1-shot', toggle: 'Toggle', hold: 'Hold', overlap: 'Overlap' };
+  function fmtShort(t) { if (t === Infinity) return '∞'; t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+  function padHtml(p, i, bi, cls = 'pad') {
+    const letter = String.fromCharCode(65 + (bi % 26));
+    if (!p.file && !p.name) return `<button class="${cls} empty-pad${p.id === selPad ? ' sel' : ''}" data-id="${p.id}" data-i="${i}"><span class="ptop"><span class="pid">${letter}${i + 1}</span>${p.key ? `<span class="pkey">${esc(p.key)}</span>` : ''}</span><span class="pempty">+ Add a sound</span></button>`;
+    const col = COLORS[p.color] || '#6b6e77';
+    const miss = p.file && missing.has(p.file.path);
+    const playing = padVoices.has(p.id);
+    const len = padLen(p);
+    const modeTxt = p.loop ? 'Loop' : MODE_TXT[p.mode];
+    return `<button class="${cls}${p.id === selPad ? ' sel' : ''}${playing ? ' playing' : ''}${p.loop ? ' looping' : ''}${miss ? ' missing' : ''}" data-id="${p.id}" data-i="${i}" style="--pc:${col}">
+        <span class="pedge"></span><span class="pfill"></span>
+        <span class="ptop"><span class="pid">${letter}${i + 1}</span>${p.key ? `<span class="pkey">${esc(p.key)}</span>` : ''}<span class="led"></span></span>
+        <span class="pname">${miss ? '⚠ ' : ''}${esc(p.name || (p.file ? stripExt(p.file.name) : ''))}</span>
+        <span class="pwave">${padWave(p.file && p.file.path)}</span>
+        <span class="pmeta"><span class="pmode">${playing ? (p.loop ? 'Loop' : 'Play') : modeTxt}</span><span class="ptime">${p.loop ? '∞' : len === null ? '' : fmtShort(len)}</span></span>
+      </button>`;
+  }
+  function renderPads() {
+    const bank = show.banks[bankIdx];
+    if (!bank) return;
+    const grid = $('#padGrid');
+    grid.style.setProperty('--cols', bank.cols || 4);
+    grid.innerHTML = bank.pads.map((p, i) => padHtml(p, i, bankIdx)).join('');
+    renderQuickPads();
+    // load this bank's sounds so waveforms and lengths show (and pads fire instantly)
+    for (const p of bank.pads) if (p.file && !padPreload.has(p.file.path) && !missing.has(p.file.path)) { padPreload.add(p.file.path); loadFile(p.file).then(scheduleRender, () => {}); }
+  }
+  // quick pads under the cue list (phone): first sounds of the effects bank
+  function quickBank() {
+    let bi = show.banks.findIndex((b) => /effect/i.test(b.name));
+    if (bi < 0) bi = show.banks.findIndex((b) => b.pads.some((p) => p.file));
+    return bi;
+  }
+  function renderQuickPads() {
+    const box = $('#quickPads'); if (!box) return;
+    const bi = quickBank();
+    const bank = show.banks[bi];
+    const pads = bank ? bank.pads.map((p, i) => [p, i]).filter(([p]) => p.file).slice(0, 4) : [];
+    box.hidden = !pads.length;
+    box.innerHTML = pads.length ? `<div class="qh">Quick pads · ${esc(bank.name)}</div><div class="qgrid">${pads.map(([p, i]) => padHtml(p, i, bi, 'pad qpad')).join('')}</div>` : '';
+  }
+
+  // live progress (60 fps): active list, cue progress bars, pad fills, meters, clock
+  function frame() {
+    const now = engine.now();
+    // meters
+    const [l, r] = engine.meterLevels();
+    const toPct = (g) => Math.max(0, Math.min(100, ((20 * Math.log10(g || 1e-6)) + 60) / 60 * 100));
+    $('#mL').style.height = toPct(l) + '%'; $('#mR').style.height = toPct(r) + '%';
+    // clock
+    const d = new Date(); const clk = d.toTimeString().slice(0, 8); $('#clock').textContent = clk;
+    const sub = `${clk} · ${show.cues.length} cue${show.cues.length === 1 ? '' : 's'}`; const ms = $('#mSub'); if (ms.textContent !== sub) ms.textContent = sub;
+    // active list
+    const items = [];
+    for (const [id, run] of runs) {
+      const c = run.cue;
+      let el = 0, total = run.total, rem;
+      if (run.status === 'waiting') { total = c.preWait; el = Math.max(0, (pausedAll ? pausedAt : now) - (run.preEnd - c.preWait)); rem = total - el; }
+      else if (c.type === 'audio') { const v = [...run.voices][0]; if (v) { el = v.position(); total = v.loop ? Infinity : v.length; rem = v.remaining(); } else { rem = 0; } }
+      else { el = Math.max(0, (pausedAll ? pausedAt : now) - run.startedAt); rem = Math.max(0, total - el); }
+      items.push({ id, kind: 'cue', num: c.number || '•', name: c.name || defaultName(c), el, total, rem, status: run.status });
+    }
+    for (const [id, set] of padVoices) {
+      const p = padById(id); const v = [...set][0];
+      if (!p || !v) continue;
+      items.push({ id, kind: 'pad', num: p.key || 'Pad', name: p.name || (p.file ? stripExt(p.file.name) : 'Pad'), el: v.position(), total: v.loop ? Infinity : v.length, rem: v.remaining(), status: v.state === 'paused' ? 'paused' : 'running' });
+    }
+    renderActive(items);
+    document.body.classList.toggle('has-active', items.length > 0);
+    nativeState(items.length > 0);
+    $('#mPause').classList.toggle('on', $('#pauseBtn').classList.contains('on'));
+    lastItems = items;
+    // cue rows
+    for (const it of items) {
+      if (it.kind === 'cue') {
+        const row = $(`.cue[data-id="${it.id}"] .prog`);
+        if (row) row.style.width = (it.total === Infinity ? 100 : it.total > 0 ? Math.min(100, it.el / it.total * 100) : 0) + '%';
+      } else {
+        for (const pe of $$(`.pad[data-id="${it.id}"]`)) {
+          const pf = pe.querySelector('.pfill');
+          if (pf) pf.style.width = (it.total === Infinity ? 100 : Math.min(100, it.el / it.total * 100)) + '%';
+          const pt = pe.querySelector('.ptime');
+          if (pt) pt.textContent = it.rem === Infinity ? '∞' : '−' + fmtShort(it.rem);
+        }
+      }
+    }
+    // inspector waveform playhead
+    drawWavePlayhead();
+    requestAnimationFrame(frame);
+  }
+
+  // iPhone/iPad app: tell the native side what is playing (lock screen, Spotify ducking)
+  let lastNative = '';
+  function nativeState(playing) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.selene;
+    if (!h) return;
+    const c = cueById(playhead);
+    const st = { type: 'state', playing, standby: c ? `${c.number || ''} ${c.name || defaultName(c)}`.trim() : '', show: show.name };
+    const k = JSON.stringify(st);
+    if (k !== lastNative) { lastNative = k; try { h.postMessage(st); } catch (e) { /* ignore */ } }
+  }
+  let lastItems = [];
+  let lastActiveKey = '';
+  function renderActive(items) {
+    const box = $('#activeList');
+    const key = items.map((i) => i.kind + i.id + i.status).join('|');
+    if (key !== lastActiveKey) {
+      lastActiveKey = key;
+      $('.active-h').textContent = items.length ? `Active · ${items.length}` : 'Playing';
+      if (!items.length) { box.innerHTML = '<div class="active-none">Nothing playing</div>'; return; }
+      box.innerHTML = items.map((i) => `<div class="ac ac-${i.kind} ${i.status}" data-kind="${i.kind}" data-id="${i.id}">
+        <span class="num">${esc(i.num)}</span><span class="nm">${esc(i.name)}</span>
+        <span class="bar"><i></i></span><span class="t el"></span><span class="t rem"></span>
+        <button data-act="pause" title="Pause / resume this one"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+        <button data-act="stop" title="Stop this one"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+      </div>`).join('');
+    }
+    for (const i of items) {
+      const row = box.querySelector(`.ac[data-kind="${i.kind}"][data-id="${i.id}"]`);
+      if (!row) continue;
+      row.querySelector('.bar i').style.width = (i.total === Infinity ? 100 : i.total > 0 ? Math.min(100, i.el / i.total * 100) : 0) + '%';
+      row.querySelector('.el').textContent = fmt(i.el);
+      const rem = row.querySelector('.rem');
+      rem.textContent = i.rem === Infinity ? 'loop' : '−' + fmt(i.rem);
+      rem.classList.toggle('warn', i.rem !== Infinity && i.rem < 10 && i.rem >= 5);
+      rem.classList.toggle('end', i.rem !== Infinity && i.rem < 5);
+    }
+  }
+
+  // ---------- inspector ----------
+  function seg(name, value, opts) {
+    return `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(v) === String(value) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  }
+  function swatches(value) {
+    return `<div class="swatches" data-seg="color">${Object.entries(COLORS).map(([k, v]) => `<button data-v="${k}" class="${k === (value || '') ? 'on' : ''}${k ? '' : ' none'}" style="${v ? `background:${v}` : ''}" title="${k || 'None'}"></button>`).join('')}</div>`;
+  }
+  const num = (name, v, step = 0.1, min = 0, max = 3600, unit = 's') => `<div class="pair"><input type="number" data-k="${name}" value="${+(+v).toFixed(3)}" step="${step}" min="${min}" max="${max}"><span class="unit">${unit}</span></div>`;
+  const vol = (name, v, min = -60, max = 10) => `<div class="pair"><input type="range" data-k="${name}" data-num="1" min="${min}" max="${max}" step="0.5" value="${v}"><output>${fmtDb(v)}</output></div>`;
+  const panCtl = (v) => `<div class="pair"><input type="range" data-k="pan" data-num="1" min="-1" max="1" step="0.05" value="${v}"><output>${v == 0 ? 'C' : v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)}</output></div>`;
+  function fileBox(f) {
+    const miss = f && missing.has(f.path);
+    return `<div class="filebox${miss ? ' missing' : ''}"><span title="${esc(f ? f.path : '')}">${f ? (miss ? '⚠ Missing: ' : '') + esc(f.name) : 'No file'}</span>
+      <button data-act="pick-file" class="edit-only">${f ? (miss ? 'Find…' : 'Replace…') : 'Choose…'}</button>${f && !miss ? '<button data-act="reveal">Show</button>' : ''}</div>`;
+  }
+  function waveBlock(item) {
+    if (!item.file) return '';
+    const d = durations.get(item.file.path);
+    return `<div class="wave" id="wave"><canvas></canvas><div class="h in" data-h="in"></div><div class="h out" data-h="out"></div><div class="ph" hidden></div></div>
+      <div class="wave-times"><span>In ${fmt(item.inPoint || 0)}</span><span>${d ? 'File ' + fmt(d) : 'Loading…'}</span><span>Out ${fmt(item.outPoint > 0 ? item.outPoint : d || 0)}</span></div>`;
+  }
+
+  let inspTarget = null; // {kind:'cue'|'pad', id}
+  function renderInspector() {
+    const body = $('#inspBody');
+    let item = null, kind = null;
+    if (view === 'cues' && selCue) { item = cueById(selCue); kind = 'cue'; }
+    if (view === 'pads' && selPad) { item = padById(selPad); kind = 'pad'; }
+    $('#inspEmpty').hidden = !!item; body.hidden = !item;
+    inspTarget = item ? { kind, id: item.id } : null;
+    if (!item) { body.innerHTML = ''; return; }
+    // keep focus while typing: only rebuild if the target changed or no field is focused
+    if (body.contains(document.activeElement) && body.dataset.for === item.id && document.activeElement.matches('input[type=text],input[type=number],textarea')) { updateWaveTimes(item); return; }
+    body.dataset.for = item.id;
+    let h = '';
+    if (kind === 'cue') {
+      const c = item;
+      h += `<div class="insp-h"><i class="ty ty-${c.type}"></i>${TYPE_LABEL[c.type]} cue</div>`;
+      h += `<div class="field"><label>Number</label><input type="text" data-k="number" value="${esc(c.number)}"></div>`;
+      h += `<div class="field"><label>Name</label><input type="text" data-k="name" value="${esc(c.name)}" placeholder="${esc(defaultName(c))}"></div>`;
+      h += `<div class="field wide"><textarea data-k="notes" placeholder="Notes for the operator (shown when standing by)">${esc(c.notes)}</textarea></div>`;
+      h += `<div class="field"><label>Colour</label>${swatches(c.color)}</div>`;
+      if (c.type === 'audio') {
+        h += `<div class="field wide">${fileBox(c.file)}</div>`;
+        h += waveBlock(c);
+        h += `<div class="field"><label>Volume</label>${vol('volume', c.volume)}</div>`;
+        h += `<div class="field"><label>Pan</label>${panCtl(c.pan)}</div>`;
+        h += `<div class="field"><label>Fade in</label>${num('fadeIn', c.fadeIn)}</div>`;
+        h += `<div class="field"><label>Fade out at end</label>${num('fadeOut', c.fadeOut)}</div>`;
+        h += `<div class="field"><label>Fade shape</label>${seg('curve', c.curve, [['smooth', 'Smooth'], ['linear', 'Linear']])}</div>`;
+        h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="loop" ${c.loop ? 'checked' : ''}>Loop until stopped or faded</label></div>`;
+      }
+      if (c.type === 'fade' || c.type === 'stop') {
+        const opts = show.cues.filter((x) => x.type === 'audio').map((x) => `<option value="${x.id}" ${x.id === c.target ? 'selected' : ''}>${esc(cueLabel(x))}</option>`).join('');
+        h += `<div class="field"><label>${c.type === 'fade' ? 'Fade' : 'Stop'}</label><select data-k="target"><option value="">Pick a cue…</option><option value="*" ${c.target === '*' ? 'selected' : ''}>Everything playing</option>${opts}</select></div>`;
+      }
+      if (c.type === 'fade') {
+        h += `<div class="field"><label>To volume</label>${vol('level', c.level)}</div>`;
+        h += `<div class="field"><label>Over</label>${num('duration', c.duration)}</div>`;
+        h += `<div class="field"><label>Fade shape</label>${seg('curve', c.curve, [['smooth', 'Smooth'], ['linear', 'Linear']])}</div>`;
+        h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="stopWhenDone" ${c.stopWhenDone ? 'checked' : ''}>Stop the cue when it reaches silence</label></div>`;
+        h += `<div class="btnrow edit-only"><button class="ghost" data-act="fade-out">Fade out</button><button class="ghost" data-act="fade-dip">Dip −12 dB</button><button class="ghost" data-act="fade-up">Back to 0 dB</button></div>`;
+      }
+      if (c.type === 'stop') h += `<div class="field"><label>Fade out over</label>${num('fade', c.fade)}</div>`;
+      if (c.type === 'wait') h += `<div class="field"><label>Wait for</label>${num('duration', c.duration)}</div>`;
+      if (c.type !== 'note') h += `<div class="field"><label>Pre-wait</label>${num('preWait', c.preWait)}</div>`;
+      h += `<div class="field"><label>Then</label>${seg('cont', c.cont, [['none', 'Wait for GO'], ['continue', 'Start next too'], ['follow', 'Next when done']])}</div>`;
+      h += `<div class="btnrow">${c.type !== 'note' ? '<button class="ghost" data-act="preview">Preview</button>' : ''}<button class="ghost" data-act="playhead">Stand by here</button><span style="flex:1"></span><button class="ghost edit-only" data-act="dup">Duplicate</button><button class="ghost danger edit-only" data-act="delete">Delete</button></div>`;
+    } else {
+      const p = item; const bank = show.banks[bankIdx];
+      h += `<div class="insp-h">Sound pad</div>`;
+      h += `<div class="field"><label>Name</label><input type="text" data-k="name" value="${esc(p.name)}" placeholder="${esc(p.file ? stripExt(p.file.name) : '')}"></div>`;
+      h += `<div class="field wide">${fileBox(p.file)}</div>`;
+      h += waveBlock(p);
+      h += `<div class="field"><label>Colour</label>${swatches(p.color)}</div>`;
+      h += `<div class="field"><label>Press does</label>${seg('mode', p.mode, [['oneshot', 'Restart'], ['toggle', 'Toggle'], ['hold', 'Hold'], ['overlap', 'Overlap']])}</div>`;
+      h += `<div class="field"><label></label><label class="check"><input type="checkbox" data-k="loop" ${p.loop ? 'checked' : ''}>Loop</label></div>`;
+      h += `<div class="field"><label>Volume</label>${vol('volume', p.volume)}</div>`;
+      h += `<div class="field"><label>Pan</label>${panCtl(p.pan)}</div>`;
+      h += `<div class="field"><label>Fade in</label>${num('fadeIn', p.fadeIn)}</div>`;
+      h += `<div class="field"><label>Fade out on stop</label>${num('fadeOut', p.fadeOut)}</div>`;
+      h += `<div class="field"><label>Key</label><input type="text" data-k="key" maxlength="1" value="${esc(p.key)}" style="width:60px;text-transform:uppercase"></div>`;
+      h += `<div class="field"><label>Choke group</label><input type="text" data-k="choke" value="${esc(p.choke)}" placeholder="e.g. music (pads in a group stop each other)"></div>`;
+      h += `<div class="field"><label>MIDI</label><div class="learnbox"><span class="val">${p.midi ? midiText(p.midi) : '—'}</span><button class="learn" data-act="pad-learn">Learn</button>${p.midi ? '<button class="clear" data-act="pad-unlearn">Clear</button>' : ''}</div></div>`;
+      h += `<div class="insp-h" style="margin-top:6px">Bank</div>`;
+      h += `<div class="field"><label>Bank name</label><input type="text" data-bank-k="name" value="${esc(bank.name)}"></div>`;
+      h += `<div class="field"><label>Pads across</label>${seg('bank-cols', bank.cols || 4, [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [8, '8']])}</div>`;
+      h += `<div class="btnrow"><button class="ghost" data-act="pad-play">Play</button><button class="ghost" data-act="pad-stop">Stop</button><span style="flex:1"></span><button class="ghost edit-only" data-act="pad-clear">Clear pad</button>${show.banks.length > 1 ? '<button class="ghost danger edit-only" data-act="bank-delete">Delete bank</button>' : ''}</div>`;
+    }
+    body.innerHTML = h;
+    setupWave(item);
+  }
+
+  function inspItem() { if (!inspTarget) return null; return inspTarget.kind === 'cue' ? cueById(inspTarget.id) : padById(inspTarget.id); }
+
+  // field edits
+  $('#inspBody').addEventListener('input', (e) => {
+    const el = e.target; const item = inspItem(); if (!item) return;
+    if (el.dataset.bankK) { liveEdit('bank-' + el.dataset.bankK, () => { show.banks[bankIdx][el.dataset.bankK] = el.value; }); renderBanks(); return; }
+    const k = el.dataset.k; if (!k) return;
+    let v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.type === 'number' || el.dataset.num) v = parseFloat(el.value) || 0;
+    else v = el.value;
+    if (k === 'key') v = String(v).toUpperCase().slice(0, 1);
+    if (el.type === 'number') v = Math.max(+el.min || 0, v);
+    liveEdit(item.id + k, () => { item[k] = v; });
+    // live updates for things you can hear
+    if (k === 'volume' || k === 'pan') applyLive(item, k, v);
+    if (el.type === 'range') { const out = el.parentElement.querySelector('output'); if (out) out.textContent = k === 'pan' ? (v == 0 ? 'C' : v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)) : fmtDb(v); }
+    if (el.tagName === 'SELECT' || el.type === 'checkbox') { renderCues(); renderPads(); renderInspector(); }
+    else { renderCuesSoon(); }
+  });
+  let rcT = 0; function renderCuesSoon() { clearTimeout(rcT); rcT = setTimeout(() => { renderCues(); renderStandby(); renderPads(); }, 120); }
+  function applyLive(item, k, v) {
+    const voices = inspTarget.kind === 'cue' ? (runs.get(item.id)?.voices || []) : (padVoices.get(item.id) || []);
+    for (const voice of voices) {
+      if (k === 'volume') voice.fadeTo(dbToGain(v), 0.05, 'linear');
+      if (k === 'pan' && voice.pan) voice.pan.pan.setTargetAtTime(v, engine.now(), 0.02);
+    }
+  }
+  $('#inspBody').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const item = inspItem(); if (!item) return;
+    const segEl = b.closest('[data-seg]');
+    if (segEl) {
+      const name = segEl.dataset.seg; let v = b.dataset.v;
+      if (name === 'bank-cols') { edit(() => { show.banks[bankIdx].cols = +v; }); return; }
+      edit(() => { item[name] = v; });
+      return;
+    }
+    const act = b.dataset.act;
+    if (act === 'pick-file') {
+      if (locked) return;
+      const isMissing = item.file && missing.has(item.file.path);
+      const p = isMissing ? await window.sc.locate(item.file.name) : (await window.sc.pickAudio())[0];
+      if (!p) return;
+      edit(() => { const old = item.file; item.file = { path: p, name: baseName(p) }; if (inspTarget.kind === 'cue') { item.inPoint = 0; item.outPoint = 0; } if (isMissing && old) relinkSameFolder(old.path, p); });
+      loadFile(item.file).then(renderAll);
+    }
+    if (act === 'reveal' && item.file) window.sc.reveal(item.file.path);
+    if (act === 'preview') { engine.resume(); fireCue(item, { preview: true }); }
+    if (act === 'playhead') { playhead = item.id; renderCues(); renderStandby(); }
+    if (act === 'dup') duplicateCue();
+    if (act === 'delete') deleteCue(item.id);
+    if (act === 'fade-out') edit(() => { item.level = -60; item.stopWhenDone = true; });
+    if (act === 'fade-dip') edit(() => { item.level = -12; item.stopWhenDone = false; });
+    if (act === 'fade-up') edit(() => { item.level = 0; item.stopWhenDone = false; });
+    if (act === 'pad-play') triggerPadDown(item);
+    if (act === 'pad-stop') stopPad(item, item.fadeOut);
+    if (act === 'pad-clear') edit(() => { const key = item.key; Object.assign(item, newPad(0), { id: item.id, key }); });
+    if (act === 'bank-delete') edit(() => { show.banks.splice(bankIdx, 1); bankIdx = Math.max(0, bankIdx - 1); selPad = null; });
+    if (act === 'pad-learn') { b.classList.add('on'); midiLearn = { kind: 'pad', id: item.id, btn: b }; }
+    if (act === 'pad-unlearn') edit(() => { item.midi = null; });
+  });
+
+  // When one missing file is found, look for the other missing files in the same new folder
+  async function relinkSameFolder(oldPath, newPath) {
+    const oldDir = oldPath.replace(/[\\/][^\\/]*$/, ''), newDir = newPath.replace(/[\\/][^\\/]*$/, '');
+    const sep = newPath.includes('\\') ? '\\' : '/';
+    missing.delete(oldPath);
+    let n = 0;
+    for (const f of [...show.cues.map((c) => c.file), ...allPads().map((p) => p.file)].filter(Boolean)) {
+      if (!missing.has(f.path) || !f.path.startsWith(oldDir)) continue;
+      const cand = newDir + sep + baseName(f.path);
+      if (await window.sc.exists(cand)) { missing.delete(f.path); f.path = cand; n++; loadFile(f); }
+    }
+    if (n) toast(`Found ${n} more missing file${n > 1 ? 's' : ''} in the same folder`);
+    renderAll();
+  }
+
+  // ---------- waveform ----------
+  let wave = null; // {item, canvas, d}
+  function setupWave(item) {
+    const box = $('#wave');
+    wave = null;
+    if (!box || !item.file) return;
+    const canvas = box.querySelector('canvas');
+    wave = { item, box, canvas };
+    drawWave();
+    if (!durations.get(item.file.path)) loadFile(item.file).then(() => { if (wave && wave.item === item) { drawWave(); updateWaveTimes(item); } });
+    // handles
+    box.querySelectorAll('.h').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => {
+        if (locked) return;
+        e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
+        const which = h.dataset.h;
+        const move = (ev) => {
+          const d = durations.get(item.file.path); if (!d) return;
+          const rect = box.getBoundingClientRect();
+          let t = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)) * d;
+          liveEdit(item.id + which, () => {
+            if (which === 'in') item.inPoint = Math.min(t, (item.outPoint > 0 ? item.outPoint : d) - 0.05);
+            else item.outPoint = Math.max(t, (item.inPoint || 0) + 0.05) >= d - 0.005 ? 0 : Math.max(t, (item.inPoint || 0) + 0.05);
+          });
+          placeHandles(); updateWaveTimes(item);
+        };
+        const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); renderCues(); };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+      });
+    });
+  }
+  function placeHandles() {
+    if (!wave) return; const { item, box } = wave; const d = durations.get(item.file.path); if (!d) return;
+    box.querySelector('.h.in').style.left = ((item.inPoint || 0) / d * 100) + '%';
+    box.querySelector('.h.out').style.left = ((item.outPoint > 0 ? item.outPoint : d) / d * 100) + '%';
+    drawWave();
+  }
+  function drawWave() {
+    if (!wave) return;
+    const { item, canvas } = wave; const peaks = engine.peaks.get(item.file.path);
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth * dpr, h = canvas.clientHeight * dpr;
+    if (!w) return;
+    canvas.width = w; canvas.height = h;
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    if (!peaks) { g.fillStyle = '#6b6e77'; g.font = `${11 * dpr}px sans-serif`; g.fillText(missing.has(item.file.path) ? 'File missing' : 'Loading…', 8 * dpr, 18 * dpr); return; }
+    const d = durations.get(item.file.path) || 1;
+    const inX = (item.inPoint || 0) / d * w, outX = (item.outPoint > 0 ? item.outPoint : d) / d * w;
+    const n = peaks.length / 2, mid = h / 2;
+    for (let x = 0; x < w; x++) {
+      const i = Math.floor(x / w * n);
+      const mn = peaks[i * 2], mx = peaks[i * 2 + 1];
+      g.fillStyle = x < inX || x > outX ? '#3a3c43' : '#FFB52E';
+      g.fillRect(x, mid - mx * mid * 0.95, 1, Math.max(1, (mx - mn) * mid * 0.95));
+    }
+    const box = wave.box;
+    box.querySelector('.h.in').style.left = (inX / w * 100) + '%';
+    box.querySelector('.h.out').style.left = (outX / w * 100) + '%';
+  }
+  function updateWaveTimes(item) {
+    const t = $('.wave-times'); if (!t || !item.file) return;
+    const d = durations.get(item.file.path);
+    t.innerHTML = `<span>In ${fmt(item.inPoint || 0)}</span><span>${d ? 'File ' + fmt(d) : 'Loading…'}</span><span>Out ${fmt(item.outPoint > 0 ? item.outPoint : d || 0)}</span>`;
+  }
+  function drawWavePlayhead() {
+    if (!wave) return;
+    const ph = wave.box.querySelector('.ph'); if (!ph) return;
+    const voices = inspTarget?.kind === 'cue' ? [...(runs.get(wave.item.id)?.voices || [])] : [...(padVoices.get(wave.item.id) || [])];
+    const v = voices[0]; const d = durations.get(wave.item.file.path);
+    if (!v || !d) { ph.hidden = true; return; }
+    ph.hidden = false; ph.style.left = ((v.inPoint + v.position()) / d * 100) + '%';
+  }
+  window.addEventListener('resize', () => drawWave());
+
+  // ---------- cue list interactions ----------
+  $('#cueList').addEventListener('mousedown', (e) => {
+    const row = e.target.closest('.cue'); if (!row) return;
+    selCue = row.dataset.id; playhead = selCue;
+    renderCues(); renderStandby(); renderInspector();
+  });
+  $('#cueList').addEventListener('dblclick', (e) => {
+    const row = e.target.closest('.cue'); if (!row) return;
+    const f = $('#inspBody input[data-k="name"]'); if (f && !locked) { f.focus(); f.select(); }
+  });
+  // drag to reorder
+  let dragId = null;
+  $('#cueList').addEventListener('dragstart', (e) => {
+    const row = e.target.closest('.cue'); if (!row || locked) return;
+    dragId = row.dataset.id; row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/x-cue', dragId);
+  });
+  $('#cueList').addEventListener('dragend', () => { dragId = null; $$('.cue').forEach((r) => r.classList.remove('dragging', 'drop-before', 'drop-after')); });
+  $('#cuesView').addEventListener('dragover', (e) => {
+    const files = e.dataTransfer.types.includes('Files');
+    if (!files && !dragId) return;
+    e.preventDefault();
+    $$('.cue').forEach((r) => r.classList.remove('drop-before', 'drop-after'));
+    const row = e.target.closest('.cue');
+    if (row) { const r = row.getBoundingClientRect(); row.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after'); }
+    if (files) $('#cueList').classList.add('drop-files');
+  });
+  $('#cuesView').addEventListener('dragleave', (e) => { if (!e.currentTarget.contains(e.relatedTarget)) { $('#cueList').classList.remove('drop-files'); $$('.cue').forEach((r) => r.classList.remove('drop-before', 'drop-after')); } });
+  $('#cuesView').addEventListener('drop', (e) => {
+    e.preventDefault();
+    $('#cueList').classList.remove('drop-files');
+    const row = e.target.closest('.cue');
+    let at = show.cues.length;
+    if (row) { const r = row.getBoundingClientRect(); at = cueIndex(row.dataset.id) + (e.clientY < r.top + r.height / 2 ? 0 : 1); }
+    $$('.cue').forEach((r) => r.classList.remove('drop-before', 'drop-after'));
+    if (dragId) {
+      const from = cueIndex(dragId);
+      edit(() => { const [c] = show.cues.splice(from, 1); show.cues.splice(from < at ? at - 1 : at, 0, c); });
+      return;
+    }
+    const paths = [...e.dataTransfer.files].map((f) => window.sc.pathForFile(f)).filter(isAudio);
+    if (paths.length) addAudioCues(paths, at);
+  });
+  const isAudio = (p) => /\.(wav|aiff?|mp3|m4a|aac|flac|ogg|opus|caf|webm)$/i.test(p || '');
+
+  function insertIndex() { const i = cueIndex(selCue); return i >= 0 ? i + 1 : show.cues.length; }
+  function addAudioCues(paths, at = insertIndex()) {
+    if (locked) { toast('Show mode is on: unlock to edit'); return; }
+    let last = null;
+    edit(() => {
+      paths.forEach((p, k) => {
+        const c = newCue('audio', { number: numberAt(at + k), file: { path: p, name: baseName(p) } });
+        show.cues.splice(at + k, 0, c); last = c;
+      });
+      if (last) { selCue = last.id; if (!playhead) playhead = show.cues[0].id; }
+    });
+    for (const p of paths) loadFile({ path: p }).then(scheduleRender);
+  }
+  function addCue(type) {
+    if (type === 'audio') { window.sc.pickAudio().then((ps) => { if (ps.length) addAudioCues(ps); else edit(() => { const c = newCue('audio', { number: nextNumber() }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; }); }); return; }
+    edit(() => {
+      const prev = cueById(selCue);
+      const extra = { number: type === 'note' ? '' : numberAt(insertIndex()) };
+      // fades and stops point at the cue above by default
+      if ((type === 'fade' || type === 'stop') && prev) { const t = prev.type === 'audio' ? prev : [...show.cues].slice(0, cueIndex(prev.id) + 1).reverse().find((x) => x.type === 'audio'); if (t) extra.target = t.id; }
+      const c = newCue(type, extra);
+      show.cues.splice(insertIndex(), 0, c);
+      selCue = c.id; if (!playhead) playhead = c.id;
+    });
+  }
+  function deleteCue(id) {
+    const i = cueIndex(id); if (i < 0) return;
+    edit(() => {
+      stopCue(id, 0);
+      show.cues.splice(i, 1);
+      for (const c of show.cues) if (c.target === id) c.target = '';
+      const n = show.cues[i] || show.cues[i - 1];
+      selCue = n ? n.id : null;
+      if (playhead === id) playhead = n ? n.id : null;
+    });
+  }
+  function duplicateCue() {
+    const c = cueById(selCue); if (!c) return;
+    edit(() => { const d = clone(c); d.id = uid(); d.number = numberAt(cueIndex(c.id) + 1); show.cues.splice(cueIndex(c.id) + 1, 0, d); selCue = d.id; });
+  }
+  function renumber() { edit(() => { let n = 1; for (const c of show.cues) if (c.type !== 'note') c.number = String(n++); }); }
+  $$('[data-new]').forEach((b) => b.addEventListener('click', () => addCue(b.dataset.new)));
+  $('#emptyAdd').addEventListener('click', () => addCue('audio'));
+
+  // ---------- pads interactions ----------
+  $('#padGrid').addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.pad'); if (!el) return;
+    const pad = padById(el.dataset.id);
+    selPad = pad.id;
+    if (!pad.file) { $$('.pad.sel').forEach((p) => p.classList.remove('sel')); el.classList.add('sel'); renderInspector(); if (!locked && e.detail >= 2) pickPadFile(pad); return; }
+    if (e.altKey || e.button === 2) { $$('.pad.sel').forEach((p) => p.classList.remove('sel')); el.classList.add('sel'); renderInspector(); return; }
+    triggerPadDown(pad);
+    const up = () => { padUp(pad); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointerup', up);
+    $$('.pad.sel').forEach((p) => p.classList.remove('sel')); el.classList.add('sel');
+    renderInspector();
+  });
+  $('#padGrid').addEventListener('contextmenu', (e) => e.preventDefault());
+  async function pickPadFile(pad) { const p = (await window.sc.pickAudio())[0]; if (!p) return; edit(() => { pad.file = { path: p, name: baseName(p) }; }); loadFile(pad.file).then(renderAll); }
+  $('#padGrid').addEventListener('dragover', (e) => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); $$('.pad.drop').forEach((p) => p.classList.remove('drop')); const el = e.target.closest('.pad'); if (el) el.classList.add('drop'); });
+  $('#padGrid').addEventListener('dragleave', (e) => { const el = e.target.closest('.pad'); if (el) el.classList.remove('drop'); });
+  $('#padGrid').addEventListener('drop', (e) => {
+    e.preventDefault(); $$('.pad.drop').forEach((p) => p.classList.remove('drop'));
+    if (locked) { toast('Show mode is on: unlock to edit'); return; }
+    const paths = [...e.dataTransfer.files].map((f) => window.sc.pathForFile(f)).filter(isAudio);
+    if (!paths.length) return;
+    const bank = show.banks[bankIdx];
+    const el = e.target.closest('.pad');
+    let start = el ? +el.dataset.i : bank.pads.findIndex((p) => !p.file);
+    if (start < 0) start = 0;
+    edit(() => {
+      let i = start;
+      for (const p of paths) {
+        // from the dropped pad onward, fill this pad then the next empty ones
+        while (i < bank.pads.length && i !== start && bank.pads[i].file) i++;
+        if (i >= bank.pads.length) break;
+        Object.assign(bank.pads[i], { file: { path: p, name: baseName(p) }, name: '', inPoint: 0, outPoint: 0 });
+        i++;
+      }
+      selPad = bank.pads[start].id;
+    });
+    for (const p of paths) loadFile({ path: p }).then(scheduleRender);
+  });
+  $('#bankTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-bank]'); if (!b) return; bankIdx = +b.dataset.bank; selPad = null; renderPads(); renderBanks(); renderInspector(); });
+  $('#mnav').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mv === 'cues') { setView('cues'); return; }
+    bankIdx = +b.dataset.bank; selPad = null; setView('pads'); renderPads(); renderBanks();
+  });
+  $('#quickPads').addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.pad'); if (!el) return;
+    const pad = padById(el.dataset.id); if (!pad || !pad.file) return;
+    triggerPadDown(pad);
+    const up = () => { padUp(pad); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointerup', up);
+  });
+  $('#quickPads').addEventListener('contextmenu', (e) => e.preventDefault());
+  $$('[data-proxy]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.proxy).click()));
+  $('#mVol').addEventListener('input', (e) => { const m = $('#masterVol'); m.value = e.target.value; m.dispatchEvent(new Event('input')); });
+  $('#addBank').addEventListener('click', () => edit(() => { show.banks.push(newBank(show.banks.length + 1)); bankIdx = show.banks.length - 1; selPad = null; }));
+
+  // ---------- active list buttons ----------
+  $('#activeList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const row = b.closest('.ac'); const { kind, id } = row.dataset;
+    const voices = kind === 'cue' ? [...(runs.get(id)?.voices || [])] : [...(padVoices.get(id) || [])];
+    if (b.dataset.act === 'stop') { if (kind === 'cue') stopCue(id, 0); else { const p = padById(id); if (p) stopPad(p, 0); } }
+    if (b.dataset.act === 'pause') {
+      const anyPlaying = voices.some((v) => v.state === 'playing');
+      for (const v of voices) anyPlaying ? v.pause() : v.resumePlay();
+      if (kind === 'cue') { const r = runs.get(id); if (r) r.status = anyPlaying ? 'paused' : 'running'; }
+      lastActiveKey = ''; renderCues();
+    }
+  });
+
+  // ---------- library sheet ----------
+  function openSheet(title, html, wire) {
+    let m = $('#appSheet');
+    if (!m) { m = document.createElement('div'); m.id = 'appSheet'; m.className = 'modal'; document.body.appendChild(m); }
+    m.innerHTML = `<div class="sheet"><div class="sheet-h"><h2>${esc(title)}</h2><button class="icon-btn" data-x title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" fill="none"/></svg></button></div><div class="sheet-b">${html}</div></div>`;
+    m.hidden = false;
+    const close = () => { m.hidden = true; stopPreview(); };
+    m.onclick = (e) => { if (e.target === m || e.target.closest('[data-x]')) close(); };
+    wire(m, close);
+  }
+  let previewVoice = null;
+  function stopPreview() { if (previewVoice) { previewVoice.stop(0.1); previewVoice = null; } }
+  async function previewLib(path) {
+    stopPreview(); engine.resume();
+    try { const buf = await engine.load(path); previewVoice = engine.play(buf, { volume: 0, bus: 'pads' }, null); } catch { toast('Could not play that sound', true); }
+  }
+  function libraryList(addLabel) {
+    return Object.entries(LIB).map(([key, lib]) => `<div class="libgroup"><div class="libhead"><h3>${esc(lib.title)}</h3>${addLabel ? `<button class="ghost" data-addbank="${key}">${addLabel}</button>` : ''}</div>
+      <div class="liblist">${lib.pads.map((p) => `<div class="librow" data-path="lib:${esc(p.file)}" data-name="${esc(p.name)}" data-vol="${p.volume || 0}" data-loop="${p.loop ? 1 : 0}">
+        <button class="libplay" title="Listen">▶</button><span class="libname">${esc(p.name)}</span><span class="libsecs">${p.loop ? 'loop' : fmt(p.secs, false)}</span>${addLabel ? '' : '<button class="ghost libadd">Add</button>'}</div>`).join('')}</div></div>`).join('');
+  }
+  function openLibrary(forPads) {
+    if (!Object.keys(LIB).length) { toast('The sound library is not in this copy of the app', true); return; }
+    openSheet(forPads ? 'Sound library: add a bank of pads' : 'Sound library: add a cue', libraryList(forPads ? 'Add as a bank' : ''), (m, close) => {
+      m.addEventListener('click', (e) => {
+        const row = e.target.closest('.librow');
+        if (e.target.closest('.libplay') && row) { previewLib(row.dataset.path); return; }
+        const ab = e.target.closest('[data-addbank]');
+        if (ab) { if (locked) return toast('Show mode is on: unlock to edit'); edit(() => { const b = libBank(ab.dataset.addbank); show.banks.push(b); bankIdx = show.banks.length - 1; selPad = null; }); close(); return; }
+        if (e.target.closest('.libadd') && row) {
+          if (locked) return toast('Show mode is on: unlock to edit');
+          edit(() => { const c = newCue('audio', { number: numberAt(insertIndex()), name: row.dataset.name, file: { path: row.dataset.path, name: row.dataset.name }, volume: +row.dataset.vol, loop: row.dataset.loop === '1' }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; });
+          loadFile({ path: row.dataset.path }).then(scheduleRender);
+          toast(`Added ${row.dataset.name}`);
+        }
+      });
+    });
+  }
+  $('#libCues').addEventListener('click', () => openLibrary(false));
+  $('#libPads').addEventListener('click', () => openLibrary(true));
+
+  // ---------- web menu + small screens ----------
+  $('#webMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#webMenu').hidden = !$('#webMenu').hidden; });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#webMenu')) $('#webMenu').hidden = true; });
+  $('#webMenu').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    $('#webMenu').hidden = true;
+    if (b.dataset.m === 'connect-mac') {
+      const last = localStorage.getItem('selenecue-mac') || '';
+      const a = window.prompt('The address shown in Selene Cue on the computer (Settings, Phone & iPad remote). For example 192.168.1.20:53110', last);
+      if (!a) return;
+      localStorage.setItem('selenecue-mac', a.trim());
+      const url = /^https?:/.test(a.trim()) ? a.trim() : `http://${a.trim().includes(':') ? a.trim() : a.trim() + ':53110'}/`;
+      location.href = url;
+      return;
+    }
+    window.sc.menu(b.dataset.m);
+  });
+  $('#editBtn').addEventListener('click', () => { document.body.classList.toggle('insp-open'); renderInspector(); });
+  $('#inspClose').addEventListener('click', () => document.body.classList.remove('insp-open'));
+
+  // ---------- view / tabs ----------
+  function setView(v) {
+    view = v;
+    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.view === v));
+    $('#cuesView').hidden = v !== 'cues'; $('#padsView').hidden = v !== 'pads';
+    $('#cueTools').hidden = v !== 'cues'; $('#padTools').hidden = v !== 'pads';
+    document.body.classList.toggle('view-cues', v === 'cues'); document.body.classList.toggle('view-pads', v === 'pads');
+    renderBanks();
+    renderInspector();
+  }
+  $$('.tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.view)));
+
+  function setLocked(on) {
+    locked = on; document.body.classList.toggle('locked', on); $('#lockBtn').classList.toggle('on', on);
+    $('#showName').readOnly = on;
+    toast(on ? 'Show mode on: editing is locked' : 'Show mode off: you can edit');
+    renderAll();
+  }
+
+  // ---------- transport buttons ----------
+  function flashGo() { const b = $('#goBtn'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
+  $('#goBtn').addEventListener('click', go);
+  $('#pauseBtn').addEventListener('click', pauseAll);
+  $('#fadeAllBtn').addEventListener('click', fadeAll);
+  $('#stopAllBtn').addEventListener('click', () => stopAll());
+  $('#lockBtn').addEventListener('click', () => setLocked(!locked));
+  $('#masterVol').addEventListener('input', (e) => { const v = +e.target.value; engine.setMaster(v); $('#masterOut').textContent = fmtDb(v); $('#mVol').value = v; $('#mVolOut').textContent = fmtDb(v); show.settings.master = v; markDirty(); });
+  $('#showName').addEventListener('input', (e) => { if (locked) return; liveEdit('name', () => { show.name = e.target.value || 'Untitled show'; }); document.title = `${show.name} • · Selene Cue`; });
+  $('#showName').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+
+  // ---------- keyboard ----------
+  const typing = () => { const a = document.activeElement; return a && (a.matches('input[type=text],input[type=number],textarea,select') || a.isContentEditable); };
+  document.addEventListener('keydown', (e) => {
+    if (midiLearn && e.key === 'Escape') { cancelLearn(); return; }
+    if (!$('#settings').hidden) { if (e.key === 'Escape') closeSettings(); return; }
+    const mod = e.metaKey || e.ctrlKey;
+    if (typing()) {
+      if (e.key === 'Escape' || (e.key === 'Enter' && !e.target.matches('textarea'))) e.target.blur();
+      return;
+    }
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) go(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); stopAll(); return; }
+    if (mod) return; // menu shortcuts
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (view !== 'cues' || !show.cues.length) return;
+      e.preventDefault();
+      let i = cueIndex(playhead); if (i < 0) i = e.key === 'ArrowDown' ? -1 : show.cues.length;
+      i = Math.max(0, Math.min(show.cues.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+      playhead = selCue = show.cues[i].id; renderCues(); renderStandby(); renderInspector(); scrollToCue(playhead); return;
+    }
+    if ((e.key === 'Backspace' || e.key === 'Delete') && view === 'cues' && selCue && !locked) { e.preventDefault(); deleteCue(selCue); return; }
+    if (e.repeat) return;
+    // pad keys work from either view
+    const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+    if (k) {
+      const bank = show.banks[bankIdx];
+      const pad = bank.pads.find((p) => p.key && p.key === k && p.file);
+      if (pad) { e.preventDefault(); triggerPadDown(pad); return; }
+    }
+    if (e.key === 'p' || e.key === 'P') { pauseAll(); return; }
+    if (e.key === 'f' || e.key === 'F') { fadeAll(); return; }
+    if ((e.key === 'v' || e.key === 'V') && selCue && view === 'cues') { fireCue(cueById(selCue), { preview: true }); }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (typing()) return;
+    const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+    if (!k) return;
+    const pad = show.banks[bankIdx].pads.find((p) => p.key === k && p.file);
+    if (pad) padUp(pad);
+  });
+
+  // ---------- MIDI ----------
+  let midiAccess = null; let midiLearn = null;
+  const midiText = (m) => m ? `${m.type === 'cc' ? 'CC' : 'Note'} ${m.num} · ch ${m.ch + 1}` : '—';
+  const midiSame = (a, b) => a && b && a.type === b.type && a.num === b.num && a.ch === b.ch;
+  async function setupMidi() {
+    if (!navigator.requestMIDIAccess) { $('#midiDevs').textContent = 'Not available'; return; }
+    try {
+      midiAccess = await navigator.requestMIDIAccess();
+      const hook = () => {
+        const ins = [...midiAccess.inputs.values()];
+        ins.forEach((i) => { i.onmidimessage = onMidi; });
+        $('#midiDevs').textContent = ins.length ? ins.map((i) => i.name).join(', ') : 'None plugged in';
+      };
+      midiAccess.onstatechange = hook; hook();
+    } catch { $('#midiDevs').textContent = 'Not allowed'; }
+  }
+  function onMidi(ev) {
+    const [st, d1, d2] = ev.data; const t = st & 0xf0, ch = st & 0x0f;
+    let m = null, down = false;
+    if (t === 0x90 && d2 > 0) { m = { type: 'note', num: d1, ch }; down = true; }
+    else if (t === 0x80 || (t === 0x90 && d2 === 0)) { m = { type: 'note', num: d1, ch }; down = false; }
+    else if (t === 0xb0) { m = { type: 'cc', num: d1, ch }; down = d2 >= 64; }
+    if (!m) return;
+    if (midiLearn) { if (!down) return; finishLearn(m); return; }
+    const map = prefs.midi || {};
+    if (down) {
+      if (midiSame(map.go, m)) return go();
+      if (midiSame(map.stop, m)) return stopAll();
+      if (midiSame(map.fade, m)) return fadeAll();
+      if (midiSame(map.pause, m)) return pauseAll();
+    }
+    for (const p of allPads()) if (midiSame(p.midi, m) && p.file) { if (down) triggerPadDown(p); else padUp(p); }
+  }
+  function finishLearn(m) {
+    const L = midiLearn; midiLearn = null;
+    if (L.kind === 'pad') { const p = padById(L.id); if (p) edit(() => { p.midi = m; }); }
+    else { prefs.midi = prefs.midi || {}; prefs.midi[L.kind] = m; savePrefs(); renderMidiPrefs(); }
+    $$('.learn.on').forEach((b) => b.classList.remove('on'));
+    toast(`Learned ${midiText(m)}`);
+  }
+  function cancelLearn() { midiLearn = null; $$('.learn.on').forEach((b) => b.classList.remove('on')); }
+  function renderMidiPrefs() {
+    const m = prefs.midi || {};
+    $('#midiGo').textContent = midiText(m.go); $('#midiStop').textContent = midiText(m.stop);
+    $('#midiFade').textContent = midiText(m.fade); $('#midiPause').textContent = midiText(m.pause);
+  }
+
+  // ---------- OSC (from the main process) ----------
+  window.sc.on('osc', (addr) => {
+    const parts = String(addr).split('/').filter(Boolean).map((s) => s.toLowerCase());
+    if (parts[0] === 'go') return go();
+    if (parts[0] === 'stop') return stopAll();
+    if (parts[0] === 'fade') return fadeAll();
+    if (parts[0] === 'pause') return pausedAll ? null : pauseAll();
+    if (parts[0] === 'resume') return resumeAll();
+    if (parts[0] === 'cue' && parts[1]) { const c = show.cues.find((x) => x.number.toLowerCase() === parts[1]); if (c) { engine.resume(); if (parts[2] === 'stop') stopCue(c.id, 0); else fireCue(c); } return; }
+    if (parts[0] === 'standby' && parts[1]) { const c = show.cues.find((x) => x.number.toLowerCase() === parts[1]); if (c) { playhead = selCue = c.id; renderCues(); renderStandby(); renderInspector(); } return; }
+    if (parts[0] === 'pad' && parts[1] && parts[2]) {
+      const bank = show.banks[+parts[1] - 1]; const pad = bank && bank.pads[+parts[2] - 1];
+      if (pad && pad.file) { if (parts[3] === 'stop') stopPad(pad, pad.fadeOut); else padDown(pad); }
+    }
+  });
+
+  // ---------- phone / iPad remote (the Mac side) ----------
+  let remoteClients = 0, lastStateKey = '';
+  function remoteFullState() {
+    const c = cueById(playhead);
+    return {
+      name: show.name, ph: playhead, paused: pausedAll, locked,
+      standby: c ? { num: c.number || '', name: c.name || defaultName(c), notes: c.notes || '' } : null,
+      cues: show.cues.map((x) => ({ id: x.id, n: x.number, name: x.name || defaultName(x), type: x.type, color: COLORS[x.color] || '', cont: x.cont, len: cueLength(x) })),
+      banks: show.banks.map((b) => ({ name: b.name, cols: b.cols || 4, pads: b.pads.map((p) => ({ id: p.id, name: p.name || (p.file ? stripExt(p.file.name) : ''), color: COLORS[p.color] || '', key: p.key, has: !!p.file, mode: p.mode, loop: p.loop })) })),
+    };
+  }
+  function remoteTickState() {
+    const running = {}; for (const [id, r] of runs) running[id] = r.status;
+    return { active: lastItems.map((i) => ({ kind: i.kind, id: i.id, num: i.num, name: i.name, el: i.el, total: i.total === Infinity ? -1 : i.total, rem: i.rem === Infinity ? -1 : i.rem, status: i.status })), running, pads: [...padVoices.keys()], paused: pausedAll, clock: Date.now() };
+  }
+  if (window.sc.remoteState) {
+    setInterval(() => {
+      const st = remoteFullState(); const key = JSON.stringify(st);
+      if (key !== lastStateKey) { lastStateKey = key; window.sc.remoteState(st); }
+    }, 250);
+    setInterval(() => { if (remoteClients) window.sc.remoteTick(remoteTickState()); }, 100);
+  }
+  window.sc.on('remote:clients', (n) => { remoteClients = n; const el = $('#remoteClients'); if (el) el.textContent = n ? `${n} connected` : 'No one connected'; });
+  window.sc.on('remote:cmd', (m) => {
+    engine.resume();
+    const c = m.id && cueById(m.id), p = m.id && padById(m.id);
+    switch (m.cmd) {
+      case 'go': go(); break;
+      case 'stop': stopAll(); break;
+      case 'fade': fadeAll(); break;
+      case 'pause': pauseAll(); break;
+      case 'standby': if (c) { playhead = selCue = c.id; renderCues(); renderStandby(); renderInspector(); scrollToCue(c.id); } break;
+      case 'prev': case 'next': {
+        if (!show.cues.length) break;
+        let i = cueIndex(playhead); if (i < 0) i = m.cmd === 'next' ? -1 : show.cues.length;
+        i = Math.max(0, Math.min(show.cues.length - 1, i + (m.cmd === 'next' ? 1 : -1)));
+        playhead = selCue = show.cues[i].id; renderCues(); renderStandby(); renderInspector(); scrollToCue(playhead); break;
+      }
+      case 'fire': if (c) fireCue(c); break;
+      case 'stopcue': if (m.kind === 'pad') { if (p) stopPad(p, 0); } else if (m.id) stopCue(m.id, 0); break;
+      case 'pad-down': if (p && p.file) triggerPadDown(p); break;
+      case 'pad-up': if (p) padUp(p); break;
+    }
+  });
+  async function remoteApply() {
+    prefs.remote = { on: $('#remoteOn').checked, port: +$('#remotePort').value || 53110, pin: prefs.remote?.pin || '' };
+    const r = prefs.remote.on ? await window.sc.remoteStart(prefs.remote) : await window.sc.remoteStop();
+    if (r.pin) prefs.remote.pin = r.pin;
+    savePrefs();
+    showRemoteInfo(r);
+  }
+  async function showRemoteInfo(r) {
+    r = r || await window.sc.remoteInfo();
+    $('#remoteOn').checked = r.on || !!prefs.remote?.on && !r.error;
+    $('#remoteBox').hidden = !r.on;
+    $('#remoteErr').textContent = r.error || '';
+    if (!r.on) return;
+    const url = r.urls[0];
+    $('#remoteUrl').textContent = url ? url.replace(/\?k=.*/, '') : '';
+    $('#remotePin').textContent = r.pin;
+    $('#remoteClients').textContent = r.clients ? `${r.clients} connected` : 'No one connected';
+    $('#remoteQr').src = url ? await window.sc.remoteQr(url) : '';
+    $('#remoteOther').innerHTML = r.urls.slice(1).map((u) => `<div>${esc(u.replace(/\?k=.*/, ''))}</div>`).join('');
+  }
+  if (window.sc.remoteStart) {
+    $('#remoteOn').addEventListener('change', remoteApply);
+    $('#remotePort').addEventListener('change', remoteApply);
+    $('#remoteNewPin').addEventListener('click', () => { if (prefs.remote) prefs.remote.pin = ''; remoteApply(); });
+  }
+
+  // ---------- settings ----------
+  async function openSettings() {
+    $('#settings').hidden = false;
+    const s = show.settings;
+    $('#stopFade').value = s.stopAllFade; $('#fadeAllTime').value = s.fadeAllTime; $('#goGuard').value = s.goGuard; $('#defFade').value = s.defaultFade;
+    $('#padVol').value = s.padVolume; $('#padVolOut').textContent = fmtDb(s.padVolume);
+    $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53100;
+    renderMidiPrefs();
+    if (window.sc.remoteStart) { $('#remotePort').value = prefs.remote?.port || 53110; showRemoteInfo(); } else $('#remoteGroup').hidden = true;
+    $('#aboutVer').textContent = `Selene Cue ${info.version}`;
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {});
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput');
+      $('#outDev').innerHTML = devs.map((d) => `<option value="${esc(d.deviceId === 'default' ? '' : d.deviceId)}" ${((d.deviceId === 'default' ? '' : d.deviceId) === (prefs.outputId || '')) ? 'selected' : ''}>${esc(d.label || 'Output')}</option>`).join('');
+    } catch { $('#outDev').innerHTML = '<option value="">System output</option>'; }
+  }
+  function closeSettings() { $('#settings').hidden = true; cancelLearn(); }
+  $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings' || e.target.closest('[data-close]')) closeSettings(); });
+  $('#outDev').addEventListener('change', async (e) => { prefs.outputId = e.target.value; savePrefs(); const ok = await engine.setOutput(prefs.outputId); toast(ok ? 'Output changed' : 'Could not switch output', !ok); });
+  $('#padVol').addEventListener('input', (e) => { const v = +e.target.value; show.settings.padVolume = v; engine.setPadBus(v); $('#padVolOut').textContent = fmtDb(v); markDirty(); });
+  for (const [id, k] of [['stopFade', 'stopAllFade'], ['fadeAllTime', 'fadeAllTime'], ['goGuard', 'goGuard'], ['defFade', 'defaultFade']]) {
+    $('#' + id).addEventListener('change', (e) => { show.settings[k] = Math.max(0, parseFloat(e.target.value) || 0); markDirty(); });
+  }
+  $('#settings').addEventListener('click', (e) => {
+    const l = e.target.closest('[data-learn]'); if (l) { cancelLearn(); l.classList.add('on'); midiLearn = { kind: l.dataset.learn, btn: l }; }
+    const c = e.target.closest('[data-clear]'); if (c) { if (prefs.midi) delete prefs.midi[c.dataset.clear]; savePrefs(); renderMidiPrefs(); }
+  });
+  const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53100 }; savePrefs(); const r = await window.sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
+  $('#oscOn').addEventListener('change', oscApply); $('#oscPort').addEventListener('change', oscApply);
+  $('#settingsBtn').addEventListener('click', openSettings);
+  function savePrefs() { window.sc.setPrefs(prefs); }
+
+  // ---------- files: new / open / save ----------
+  async function confirmDiscard() {
+    if (!dirty) return true;
+    const r = await window.sc.askUnsaved();
+    if (r === 'cancel') return false;
+    if (r === 'save') return !!(await save());
+    return true;
+  }
+  function loadShow(s, p) {
+    stopAll(0);
+    show = Object.assign(newShow(), s);
+    show.settings = Object.assign(newShow().settings, s.settings || {});
+    if (!show.banks || !show.banks.length) show.banks = [newBank(1)];
+    showPath = p; dirty = false; $('#dirty').classList.remove('on');
+    undo.length = 0; redo.length = 0; missing.clear();
+    selCue = null; selPad = null; bankIdx = 0;
+    playhead = show.cues[0]?.id || null;
+    engine.setMaster(show.settings.master || 0); $('#masterVol').value = show.settings.master || 0; $('#masterOut').textContent = fmtDb(show.settings.master || 0); $('#mVol').value = show.settings.master || 0; $('#mVolOut').textContent = fmtDb(show.settings.master || 0);
+    engine.setPadBus(show.settings.padVolume || 0);
+    renderAll();
+    resolveShowFiles();
+  }
+  async function save(saveAs = false) {
+    const p = await window.sc.saveShow({ path: showPath, show, saveAs });
+    if (!p) return null;
+    showPath = p; dirty = false; $('#dirty').classList.remove('on');
+    renderAll();
+    toast('Saved');
+    return p;
+  }
+  window.sc.on('show:opened', ({ path: p, show: s }) => {
+    if (!s || s.app !== 'selene-cue') { toast('That file is not a Selene Cue show', true); return; }
+    loadShow(s, p);
+    toast(`Opened ${show.name}`);
+  });
+  window.sc.on('app:close-request', async () => { if (await confirmDiscard()) window.sc.confirmClose(); });
+  window.sc.on('menu', async (cmd, arg) => {
+    switch (cmd) {
+      case 'new': if (await confirmDiscard()) loadShow(newShow(), null); break;
+      case 'open': if (await confirmDiscard()) window.sc.openShowDialog(); break;
+      case 'open-path': if (await confirmDiscard()) window.sc.openShowPath(arg); break;
+      case 'save': save(); break;
+      case 'save-as': save(true); break;
+      case 'export': if (window.sc.exportShow) { toast('Packing the show and its sounds…'); const ok = await window.sc.exportShow(JSON.parse(JSON.stringify(show))); if (ok === false) toast('Could not export the show', true); } break;
+      case 'import': if (window.sc.importShow && await confirmDiscard()) window.sc.importShow(); break;
+      case 'collect': {
+        const r = await window.sc.collect({ show });
+        if (r) { loadShow(r.show, r.path); toast(`Copied the show and ${r.count} sound${r.count === 1 ? '' : 's'} into one folder`); }
+        break;
+      }
+      case 'add-files': { const ps = await window.sc.pickAudio(); if (!ps.length) break; if (view === 'pads') { const bank = show.banks[bankIdx]; edit(() => { let i = 0; for (const p of ps) { while (i < bank.pads.length && bank.pads[i].file) i++; if (i >= bank.pads.length) break; Object.assign(bank.pads[i], { file: { path: p, name: baseName(p) } }); } }); ps.forEach((p) => loadFile({ path: p }).then(scheduleRender)); } else addAudioCues(ps); break; }
+      case 'undo': if (!typing()) doUndo(); else document.execCommand('undo'); break;
+      case 'redo': if (!typing()) doRedo(); else document.execCommand('redo'); break;
+      case 'duplicate': duplicateCue(); break;
+      case 'renumber': renumber(); break;
+      case 'new-audio': setView('cues'); addCue('audio'); break;
+      case 'new-fade': setView('cues'); addCue('fade'); break;
+      case 'new-stop': setView('cues'); addCue('stop'); break;
+      case 'new-wait': setView('cues'); addCue('wait'); break;
+      case 'new-note': setView('cues'); addCue('note'); break;
+      case 'preview': if (selCue) fireCue(cueById(selCue), { preview: true }); break;
+      case 'go': go(); break;
+      case 'pause-all': pauseAll(); break;
+      case 'fade-all': fadeAll(); break;
+      case 'stop-all': stopAll(); break;
+      case 'toggle-lock': setLocked(!locked); break;
+      case 'view-cues': setView('cues'); break;
+      case 'view-pads': setView('pads'); break;
+      case 'settings': openSettings(); break;
+    }
+  });
+
+  // ---------- toast ----------
+  let toastT = 0;
+  function toast(msg, err = false) { const t = $('#toast'); t.textContent = msg; t.classList.toggle('err', err); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+
+  // ---------- start ----------
+  (async () => {
+    info = await window.sc.info();
+    try { LIB = (await window.sc.libraryIndex()) || {}; } catch { LIB = {}; }
+    if (!dirty && !showPath && !show.cues.length) { show = newShow(); }
+    if (info.platform === 'darwin') document.body.classList.add('mac');
+    prefs = Object.assign(prefs, await window.sc.getPrefs());
+    if (prefs.outputId) engine.setOutput(prefs.outputId);
+    if (prefs.osc?.on) window.sc.oscListen(prefs.osc).then((r) => { if (!r.listening) toast(`OSC: ${r.error}`, true); });
+    setupMidi();
+    if (prefs.remote?.on && window.sc.remoteStart) window.sc.remoteStart(prefs.remote).then((r) => { if (r.pin && r.pin !== prefs.remote.pin) { prefs.remote.pin = r.pin; savePrefs(); } if (r.error) toast(`Phone remote: ${r.error}`, true); });
+    if (info.platform === 'web') { document.body.classList.add('web'); $('#oscGroup').hidden = true; }
+    renderAll();
+    requestAnimationFrame(frame);
+    // audio starts on the first click or key (browsers keep it asleep until then)
+    const wake = () => engine.resume();
+    window.addEventListener('pointerdown', wake, { once: true }); window.addEventListener('keydown', wake, { once: true });
+    window.__sc = { get show() { return show; }, engine, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
+  })();
+})();
