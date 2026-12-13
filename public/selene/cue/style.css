@@ -734,3 +734,56 @@ body.no-bigmeter .bigmeter { display: none !important; }
   #listTabs:not([hidden]) { display: none !important; }
   #listTabs:not([hidden]):has(> button:nth-child(3)) { display: flex !important; }
 }
+
+/* ---------- sound library browser ---------- */
+.modal.libmodal { align-items: stretch; justify-content: center; padding: 24px; }
+.libsheet { width: min(760px, 100%); max-height: none; height: min(860px, 100%); align-self: center; border-radius: 16px; background: #121418; border: 1px solid #262930; overflow: hidden; display: flex; flex-direction: column; }
+.lib-top { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 18px 10px; }
+.lib-title h2 { margin: 0; font: 700 22px "SC Sora", sans-serif; color: #f1f2f5; }
+.lib-title span { display: block; margin-top: 3px; font-size: 13px; color: #7d828e; }
+.lib-x { width: 34px; height: 34px; border-radius: 50%; background: #23262d; border: 0; color: #c9ccd3; display: grid; place-items: center; }
+.lib-x svg { width: 16px; height: 16px; stroke: currentColor; }
+.lib-search { margin: 0 18px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: #1b1d22; border-radius: 10px; }
+.lib-search svg { width: 17px; height: 17px; stroke: #7d828e; fill: none; flex: none; }
+.lib-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #e6e8ec; font: 15px "SC Inter", sans-serif; }
+.lib-cats { display: flex; gap: 8px; padding: 12px 18px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.lib-cats::-webkit-scrollbar { display: none; }
+.lib-cats button { flex: none; height: 32px; padding: 0 14px; border-radius: 16px; background: #1b1d22; border: 1px solid #2a2d34; color: #a3a8b3; font: 600 13px "SC Inter", sans-serif; }
+.lib-cats button b { font-weight: 500; color: #6d7380; margin-left: 4px; }
+.lib-cats button.on { background: #e6e9f0; border-color: #e6e9f0; color: #111318; }
+.lib-cats button.on b { color: #5b6170; }
+.lib-list { flex: 1; overflow-y: auto; padding: 0 10px 12px; -webkit-overflow-scrolling: touch; }
+.lsec { position: sticky; top: 0; z-index: 1; padding: 12px 8px 6px; background: #121418; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #7d828e; }
+.lrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 26px; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
+.lrow + .lrow { box-shadow: 0 -1px 0 #1c1e23; }
+.lrow:hover { background: #17191d; }
+.lrow.picked { background: #1c2230; box-shadow: none; }
+.lplay { width: 44px; height: 44px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--pc) 22%, #1b1d22); color: #f1f2f5; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, transparent); }
+.lplay svg { width: 18px; height: 18px; fill: currentColor; }
+.lrow.playing .lplay { background: var(--pc); }
+.lname { font: 600 15px "SC Inter", sans-serif; color: #eef0f3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lmeta { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.lcat { font-size: 12px; color: #7d828e; white-space: nowrap; }
+.ltag { font: 600 9.5px var(--mono); letter-spacing: .08em; color: #c9a34a; border: 1px solid #5a4a22; border-radius: 4px; padding: 1px 4px; }
+.lwave { flex: 1; min-width: 40px; max-width: 220px; height: 16px; display: block; }
+.lwave svg { width: 100%; height: 100%; fill: color-mix(in srgb, var(--pc) 75%, #ffffff 0%); opacity: .55; display: block; }
+.lrow.playing .lwave svg { opacity: 1; }
+.lsecs { font: 13px var(--mono); color: #8a909c; }
+.lcheck { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #3a3e47; display: grid; place-items: center; }
+.lcheck svg { width: 15px; height: 15px; stroke: #111318; opacity: 0; }
+.lrow.picked .lcheck { background: #e6e9f0; border-color: #e6e9f0; }
+.lrow.picked .lcheck svg { opacity: 1; }
+.lempty { padding: 40px; text-align: center; color: #7d828e; }
+.lib-bar { display: flex; align-items: center; gap: 10px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #23262d; background: #0f1114; flex: none; }
+.lib-count { flex: 1; font-size: 13px; color: #8a909c; }
+.lib-actions { display: flex; gap: 8px; }
+.lbtn { height: 44px; padding: 0 16px; border-radius: 10px; background: #1f2228; border: 1px solid #2f333b; color: #e6e8ec; font: 600 14px "SC Inter", sans-serif; white-space: nowrap; }
+.lbtn.primary { background: #e6e9f0; border-color: #e6e9f0; color: #111318; }
+@media (max-width: 700px) {
+  .modal.libmodal { padding: 0; }
+  .libsheet { width: 100%; height: 100%; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); }
+  .lib-bar { flex-wrap: wrap; }
+  .lib-bar.on .lib-count { flex: 1 1 100%; }
+  .lib-actions { flex: 1 1 100%; } .lib-actions .lbtn { flex: 1; }
+  .lwave { max-width: 120px; }
+}

@@ -1239,6 +1239,7 @@
   function openSheet(title, html, wire) {
     let m = $('#appSheet');
     if (!m) { m = document.createElement('div'); m.id = 'appSheet'; m.className = 'modal'; document.body.appendChild(m); }
+    m.classList.remove('libmodal');
     m.innerHTML = `<div class="sheet"><div class="sheet-h"><h2>${esc(title)}</h2><button class="icon-btn" data-x title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" fill="none"/></svg></button></div><div class="sheet-b">${html}</div></div>`;
     m.hidden = false;
     const close = () => { m.hidden = true; stopPreview(); };
@@ -1259,27 +1260,102 @@
     stopPreview(); engine.resume();
     try { const buf = await engine.load(path); previewVoice = previewEngine().play(buf, { volume: 0, bus: 'pads' }, null); } catch { toast('Could not play that sound', true); }
   }
-  function libraryList(addLabel) {
-    return Object.entries(LIB).map(([key, lib]) => `<div class="libgroup"><div class="libhead"><h3>${esc(lib.title)}</h3>${addLabel ? `<button class="ghost" data-addbank="${key}">${addLabel}</button>` : ''}</div>
-      <div class="liblist">${lib.pads.map((p) => `<div class="librow" data-path="lib:${esc(p.file)}" data-name="${esc(p.name)}" data-vol="${p.volume || 0}" data-loop="${p.loop ? 1 : 0}">
-        <button class="libplay" title="Listen">▶</button><span class="libname">${esc(p.name)}</span><span class="libsecs">${p.loop ? 'loop' : fmt(p.secs, false)}</span>${addLabel ? '' : '<button class="ghost libadd">Add</button>'}</div>`).join('')}</div></div>`).join('');
-  }
+  // ---------- sound library browser (Matt 2026-12-13: "needs to be better") ----------
+  // full-height sheet: category chips + search, round play buttons with waveforms, tick sounds, sticky add bar
   function openLibrary(forPads) {
     if (!Object.keys(LIB).length) { toast('The sound library is not in this copy of the app', true); return; }
-    openSheet(forPads ? 'Sound library: add a bank of pads' : 'Sound library: add a cue', libraryList(forPads ? 'Add as a bank' : ''), (m, close) => {
-      m.addEventListener('click', (e) => {
-        const row = e.target.closest('.librow');
-        if (e.target.closest('.libplay') && row) { previewLib(row.dataset.path); return; }
-        const ab = e.target.closest('[data-addbank]');
-        if (ab) { if (locked) return toast('Show mode is on: unlock to edit'); edit(() => { const b = libBank(ab.dataset.addbank); show.banks.push(b); bankIdx = show.banks.length - 1; selPad = null; }); close(); return; }
-        if (e.target.closest('.libadd') && row) {
-          if (locked) return toast('Show mode is on: unlock to edit');
-          edit(() => { const c = newCue('audio', { number: numberAt(insertIndex()), name: row.dataset.name, file: { path: row.dataset.path, name: row.dataset.name }, volume: +row.dataset.vol, loop: row.dataset.loop === '1' }); show.cues.splice(insertIndex(), 0, c); selCue = c.id; if (!playhead) playhead = c.id; });
-          loadFile({ path: row.dataset.path }).then(scheduleRender);
-          toast(`Added ${row.dataset.name}`);
+    const items = [];
+    for (const [key, lib] of Object.entries(LIB)) lib.pads.forEach((p, i) => items.push({ key, cat: lib.title, i, name: p.name, path: 'lib:' + p.file, secs: p.secs, loop: !!p.loop, color: p.color || '', volume: p.volume || 0, mode: p.mode }));
+    const picked = new Set();
+    let cat = '', q = '', playing = null;
+    let m = $('#appSheet');
+    if (!m) { m = document.createElement('div'); m.id = 'appSheet'; m.className = 'modal'; document.body.appendChild(m); }
+    const close = () => { m.hidden = true; stopPreview(); playing = null; m.classList.remove('libmodal'); };
+    const cats = Object.entries(LIB).map(([k, l]) => [k, l.title, l.pads.length]);
+    m.classList.add('libmodal');
+    m.innerHTML = `<div class="sheet libsheet">
+      <div class="lib-top">
+        <div class="lib-title"><h2>Sound library</h2><span>${forPads ? 'Pick sounds for your pads' : 'Pick sounds to add as cues'}</span></div>
+        <button class="lib-x" data-x title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="lib-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="Search sounds" autocomplete="off"></div>
+      <div class="lib-cats"><button data-cat="" class="on">All <b>${items.length}</b></button>${cats.map(([k, t, n]) => `<button data-cat="${esc(k)}">${esc(t)} <b>${n}</b></button>`).join('')}</div>
+      <div class="lib-list"></div>
+      <div class="lib-bar"><span class="lib-count">Tap sounds to pick them</span><div class="lib-actions"></div></div>
+    </div>`;
+    m.hidden = false;
+    const list = m.querySelector('.lib-list');
+    const vis = () => items.filter((it) => (!cat || it.key === cat) && (!q || (it.name + ' ' + it.cat).toLowerCase().includes(q)));
+    const rowHtml = (it, idx) => `<div class="lrow${picked.has(idx) ? ' picked' : ''}${playing === idx ? ' playing' : ''}" data-idx="${idx}" style="--pc:${COLORS[it.color] || '#7a7f89'}">
+        <button class="lplay" title="Listen">${playing === idx ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8.5 6.5v11l9-5.5z"/></svg>'}</button>
+        <div class="lmid"><div class="lname">${esc(it.name)}</div><div class="lmeta"><span class="lcat">${esc(it.cat)}</span>${it.loop ? '<span class="ltag">LOOP</span>' : ''}<span class="lwave">${padWave(it.path)}</span></div></div>
+        <span class="lsecs">${it.loop ? '∞' : fmt(it.secs, false)}</span>
+        <span class="lcheck"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>`;
+    const render = () => {
+      const v = vis();
+      list.innerHTML = v.length ? (cat || q ? v.map((it) => rowHtml(it, items.indexOf(it))).join('')
+        : cats.map(([k, t]) => `<div class="lsec">${esc(t)}</div>` + v.filter((it) => it.key === k).map((it) => rowHtml(it, items.indexOf(it))).join('')).join(''))
+        : '<div class="lempty">No sounds match</div>';
+      renderBar();
+    };
+    const renderBar = () => {
+      const n = picked.size;
+      m.querySelector('.lib-count').textContent = n ? `${n} sound${n === 1 ? '' : 's'} picked` : 'Tap sounds to pick them';
+      const bank = show.banks[bankIdx];
+      const free = bank ? bank.pads.filter((p) => !p.file).length : 0;
+      const catName = cat ? LIB[cat].title : '';
+      let h = '';
+      if (forPads) {
+        if (n) h = `${bank && free ? `<button class="lbtn" data-act="tobank">Add to ${esc(bank.name)}</button>` : ''}<button class="lbtn primary" data-act="newbank">New bank with ${n}</button>`;
+        else if (cat) h = `<button class="lbtn primary" data-act="catbank">Add ${esc(catName)} as a bank</button>`;
+      } else if (n) h = `<button class="lbtn primary" data-act="cues">Add ${n} cue${n === 1 ? '' : 's'}</button>`;
+      m.querySelector('.lib-actions').innerHTML = h;
+      m.querySelector('.lib-bar').classList.toggle('on', !!h);
+    };
+    // waveforms: decode the library a few at a time, then fill them in
+    (async () => {
+      for (const it of items) {
+        if (m.hidden || !m.classList.contains('libmodal')) return;
+        if (waveCache.has(it.path)) continue;
+        try { await engine.load(it.path); } catch { continue; }
+        const svg = padWave(it.path);
+        const el = list.querySelector(`.lrow[data-idx="${items.indexOf(it)}"] .lwave`); if (el) el.innerHTML = svg;
+      }
+    })();
+    const addPads = (bank, its) => { let j = 0; for (const it of its) { while (j < bank.pads.length && bank.pads[j].file) j++; if (j >= bank.pads.length) bank.pads.push(newPad(bank.pads.length)); Object.assign(bank.pads[j], { name: it.name, file: { path: it.path, name: it.name }, mode: it.mode || 'oneshot', loop: it.loop, color: it.color, volume: it.volume, fadeOut: it.loop ? 1 : 0.3 }); j++; } };
+    m.onclick = (e) => {
+      if (e.target === m || e.target.closest('[data-x]')) return close();
+      const c = e.target.closest('[data-cat]'); if (c) { cat = c.dataset.cat; m.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('on', x === c)); list.scrollTop = 0; return render(); }
+      const act = e.target.closest('[data-act]');
+      if (act) {
+        if (locked) return toast('Show mode is on: unlock to edit');
+        const its = [...picked].sort((x, y) => x - y).map((i) => items[i]);
+        const a = act.dataset.act;
+        if (a === 'catbank') { edit(() => { show.banks.push(libBank(cat)); bankIdx = show.banks.length - 1; selPad = null; }); toast(`Added the ${LIB[cat].title} bank`); }
+        else if (a === 'newbank') { edit(() => { const pads = Array.from({ length: Math.max(16, its.length) }, (_, i) => newPad(i)); const b = { id: uid(), name: cat ? LIB[cat].title : 'New bank', cols: 4, pads }; addPads(b, its); show.banks.push(b); bankIdx = show.banks.length - 1; selPad = null; }); toast(`New bank with ${its.length} sound${its.length === 1 ? '' : 's'}`); }
+        else if (a === 'tobank') { edit(() => addPads(show.banks[bankIdx], its)); toast(`Added to ${show.banks[bankIdx].name}`); }
+        else if (a === 'cues') {
+          edit(() => { let at = insertIndex(); for (const it of its) { const cue = newCue('audio', { number: numberAt(at), name: it.name, file: { path: it.path, name: it.name }, volume: it.volume, loop: it.loop }); show.cues.splice(at, 0, cue); at++; selCue = cue.id; if (!playhead) playhead = cue.id; } });
+          its.forEach((it) => loadFile({ path: it.path }).then(scheduleRender));
+          toast(`Added ${its.length} cue${its.length === 1 ? '' : 's'}`);
         }
-      });
-    });
+        if (forPads) setView('pads');
+        return close();
+      }
+      const row = e.target.closest('.lrow'); if (!row) return;
+      const idx = +row.dataset.idx;
+      if (e.target.closest('.lplay')) {
+        if (playing === idx) { stopPreview(); playing = null; render(); return; }
+        playing = idx; render();
+        previewLib(items[idx].path);
+        return;
+      }
+      if (picked.has(idx)) picked.delete(idx); else picked.add(idx);
+      row.classList.toggle('picked', picked.has(idx)); renderBar();
+    };
+    m.querySelector('.lib-search input').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
+    render();
   }
   $('#libCues').addEventListener('click', () => openLibrary(false));
   $('#pagebar').addEventListener('click', (e) => {
