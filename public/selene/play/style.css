@@ -432,3 +432,18 @@ body.no-bigmeter .bigmeter { display: none !important; }
   .bm-row output { font-size: 14px; }
   .bm-scale { display: none; }
 }
+
+/* iPad: schedule rows on two lines so "Start at" / "Fade out at" are never cut */
+@media (pointer: coarse) and (min-width: 761px) {
+  .srow { grid-template-columns: 22px minmax(0, 1fr); row-gap: 6px; }
+  .srow input[type=time] { grid-column: 2; width: 100%; max-width: 160px; }
+}
+/* iPad 11" landscape (narrow right column): label and value on one line, the slider full width below */
+@media (pointer: coarse) and (min-width: 1101px) and (max-width: 1280px) {
+  :root { --side: 200px; --mixw: 290px; }
+  .mix .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; min-height: 0; padding: 4px 0; }
+  .mix .row > span { grid-row: 1; grid-column: 1; }
+  .mix .row > output { grid-row: 1; grid-column: 2; }
+  .mix .row > input[type=range], .mix .row > select { grid-row: 2; grid-column: 1 / -1; width: 100%; }
+  .mix .card { padding: 10px 12px 12px; }
+}
