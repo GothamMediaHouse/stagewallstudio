@@ -742,7 +742,7 @@
       }
       case 'remove-played': { const l = selList(); const ks = l.items.filter((i) => i.played && !(pb.listId === l.id && i.k === pb.k)).map((i) => i.k); if (ks.length) removeItems(l, ks); return; }
       case 'connect-mac': {
-        const a = window.prompt('Address shown in Selene Play on the Mac or PC (Settings › Phone & iPad remote), for example 192.168.1.20:53120', localStorage.getItem('seleneplay-mac') || '');
+        const a = window.prompt('Address shown in Selene Play on the Mac or PC (Settings › Phone & iPad remote), for example 192.168.1.20:53410', localStorage.getItem('seleneplay-mac') || '');
         if (!a) return; localStorage.setItem('seleneplay-mac', a);
         let u = a.trim(); if (!/^https?:\/\//.test(u)) u = 'http://' + u; if (!/remote\.html/.test(u)) u = u.replace(/\/?$/, '/remote.html');
         window.location.href = u; return;
@@ -840,7 +840,7 @@
   async function refreshRemote() {
     if (!sc.remoteInfo) { $('#remoteGroup').hidden = true; $('#oscGroup').hidden = true; return; }
     const info = await sc.remoteInfo();
-    $('#remoteOn').checked = info.on; $('#remotePort').value = prefs.remotePort || 53120;
+    $('#remoteOn').checked = info.on; $('#remotePort').value = prefs.remotePort || 53410;
     $('#remoteErr').textContent = info.error || '';
     $('#remoteBox').hidden = !info.on;
     if (info.on && info.urls.length) {
@@ -850,19 +850,19 @@
       $('#remoteQr').src = await sc.remoteQr(info.urls[0]);
       $('#remoteClients').textContent = info.clients ? `${info.clients} connected` : '';
     }
-    $('#oscOn').checked = !!prefs.oscOn; $('#oscPort').value = prefs.oscPort || 53101;
+    $('#oscOn').checked = !!prefs.oscOn; $('#oscPort').value = prefs.oscPort || 53400;
   }
   async function startRemote() {
     if (!sc.remoteStart) return;
-    if (prefs.remoteOn) { const i = await sc.remoteStart({ port: prefs.remotePort || 53120, pin: prefs.remotePin }); if (i.pin) { prefs.remotePin = i.pin; savePrefs(); } sendState(); } else await sc.remoteStop();
+    if (prefs.remoteOn) { const i = await sc.remoteStart({ port: prefs.remotePort || 53410, pin: prefs.remotePin }); if (i.pin) { prefs.remotePin = i.pin; savePrefs(); } sendState(); } else await sc.remoteStop();
     refreshRemote();
   }
   $('#remoteOn').onchange = (e) => { prefs.remoteOn = e.target.checked; savePrefs(); startRemote(); };
-  $('#remotePort').onchange = (e) => { prefs.remotePort = clamp(+e.target.value || 53120, 1024, 65535); savePrefs(); if (prefs.remoteOn) startRemote(); };
+  $('#remotePort').onchange = (e) => { prefs.remotePort = clamp(+e.target.value || 53410, 1024, 65535); savePrefs(); if (prefs.remoteOn) startRemote(); };
   $('#remoteNewPin').onclick = () => { prefs.remotePin = String(1000 + Math.floor(Math.random() * 9000)); savePrefs(); startRemote(); };
-  async function startOsc() { if (!sc.oscListen) return; const r = await sc.oscListen({ on: !!prefs.oscOn, port: prefs.oscPort || 53101 }); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || ''; $('#oscState').classList.toggle('bad', !!r.error); }
+  async function startOsc() { if (!sc.oscListen) return; const r = await sc.oscListen({ on: !!prefs.oscOn, port: prefs.oscPort || 53400 }); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || ''; $('#oscState').classList.toggle('bad', !!r.error); }
   $('#oscOn').onchange = (e) => { prefs.oscOn = e.target.checked; savePrefs(); startOsc(); };
-  $('#oscPort').onchange = (e) => { prefs.oscPort = clamp(+e.target.value || 53101, 1024, 65535); savePrefs(); startOsc(); };
+  $('#oscPort').onchange = (e) => { prefs.oscPort = clamp(+e.target.value || 53400, 1024, 65535); savePrefs(); startOsc(); };
 
   // ---------- start ----------
   (async function init() {
