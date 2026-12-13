@@ -23,6 +23,7 @@
 
   const engine = new Engine();
   let info = { version: '', platform: '' };
+  let lastVoiceDuck = 0;
   let prefs = { outputId: '', midi: {}, osc: { on: false, port: 53100 } };
 
   // ---------- show model ----------
@@ -696,6 +697,10 @@
       const mm = $('#micMeter'); if (mm && !$('#settings').hidden) mm.style.width = Math.max(0, Math.min(100, (lv + 60) / 60 * 100)) + '%';
     }
     if (duck !== lastDuck) { lastDuck = duck; engine.setDuck(duck); }
+    // Selene Voice: duck everything while any source is on; let go by itself after 3 s without a heartbeat
+    let vd = 0; const tnow = performance.now();
+    for (const [k, v] of voiceDucks) { if (tnow - v.at > 3000) voiceDucks.delete(k); else vd = Math.min(vd, -v.depth); }
+    if (vd !== lastVoiceDuck) { lastVoiceDuck = vd; engine.setVoiceDuck(vd); }
     document.body.classList.toggle('has-active', items.length > 0);
     nativeState(items.length > 0);
     $('#mPause').classList.toggle('on', $('#pauseBtn').classList.contains('on'));
@@ -1576,7 +1581,15 @@
   }
 
   // ---------- OSC (from the main process) ----------
-  window.sc.on('osc', (addr) => {
+  const voiceDucks = new Map(); // source -> { depth, at }
+  window.sc.on('osc', (addr, args) => onOsc(addr, args));
+  function onOsc(addr, args) {
+    if (String(addr).toLowerCase() === '/selene/duck') {
+      if (!prefs.voiceDuck) return;
+      const a = args || []; const src = String(a[2] || 'voice');
+      if (+a[0]) voiceDucks.set(src, { depth: Math.abs(+a[1] || 14), at: performance.now() }); else voiceDucks.delete(src);
+      return;
+    }
     const parts = String(addr).split('/').filter(Boolean).map((s) => s.toLowerCase());
     if (parts[0] === 'go') return go();
     if (parts[0] === 'stop') return stopAll();
@@ -1589,7 +1602,7 @@
       const bank = show.banks[+parts[1] - 1]; const pad = bank && bank.pads[+parts[2] - 1];
       if (pad && pad.file) { if (parts[3] === 'stop') stopPad(pad, pad.fadeOut); else padDown(pad); }
     }
-  });
+  }
 
   // ---------- phone / iPad remote (the Mac side) ----------
   let remoteClients = 0, lastStateKey = '';
@@ -1667,7 +1680,7 @@
     const s = show.settings;
     $('#stopFade').value = s.stopAllFade; $('#fadeAllTime').value = s.fadeAllTime; $('#goGuard').value = s.goGuard; $('#defFade').value = s.defaultFade;
     $('#padVol').value = s.padVolume; $('#padVolOut').textContent = fmtDb(s.padVolume);
-    $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53100;
+    $('#oscOn').checked = !!prefs.osc?.on; $('#voiceDuck').checked = !!prefs.voiceDuck; $('#oscPort').value = prefs.osc?.port || 53100;
     renderMidiPrefs();
     if (window.sc.remoteStart) { $('#remotePort').value = prefs.remote?.port || 53110; showRemoteInfo(); } else $('#remoteGroup').hidden = true;
     $('#aboutVer').textContent = `Selene Cue ${info.version}`;
@@ -1713,6 +1726,7 @@
     const l = e.target.closest('[data-learn]'); if (l) { cancelLearn(); l.classList.add('on'); midiLearn = { kind: l.dataset.learn, btn: l }; }
     const c = e.target.closest('[data-clear]'); if (c) { if (prefs.midi) delete prefs.midi[c.dataset.clear]; savePrefs(); renderMidiPrefs(); }
   });
+  $('#voiceDuck').addEventListener('change', (e) => { prefs.voiceDuck = e.target.checked; if (prefs.voiceDuck && !$('#oscOn').checked) { $('#oscOn').checked = true; oscApply(); } savePrefs(); });
   const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53100 }; savePrefs(); const r = await window.sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
   $('#oscOn').addEventListener('change', oscApply); $('#oscPort').addEventListener('change', oscApply);
   $('#settingsBtn').addEventListener('click', openSettings);
@@ -1823,6 +1837,6 @@
     // audio starts on the first click or key (browsers keep it asleep until then)
     const wake = () => engine.resume();
     window.addEventListener('pointerdown', wake, { once: true }); window.addEventListener('keydown', wake, { once: true });
-    window.__sc = { onMtcTime, sendControl, setArmed, get show() { return show; }, get prefs() { return prefs; }, setMic, get micOn() { return micOn; }, renderInspector, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
+    window.__sc = { onOsc, get lastVoiceDuck() { return lastVoiceDuck; }, onMtcTime, sendControl, setArmed, get show() { return show; }, get prefs() { return prefs; }, setMic, get micOn() { return micOn; }, renderInspector, engine, setList, pasteCues, copyCue, skipSong, get lastDuck() { return lastDuck; }, select(id) { selCue = id; renderAll(); }, go, stopAll, fadeAll, pauseAll, addAudioCues, runs, padVoices, triggerPadDown, padUp, setView, loadShow, get playhead() { return playhead; } }; // for tests
   })();
 })();

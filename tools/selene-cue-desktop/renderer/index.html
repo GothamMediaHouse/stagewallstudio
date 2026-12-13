@@ -221,8 +221,10 @@
       <div class="group rose" id="oscGroup">
         <h3>Remote control (OSC)</h3>
         <div class="row"><label for="oscOn">Listen for OSC</label><input id="oscOn" type="checkbox"></div>
+        <div class="row"><label for="voiceDuck">Dip under Selene Voice</label><input id="voiceDuck" type="checkbox"></div>
         <div class="row"><label for="oscPort">Port</label><input id="oscPort" type="number" min="1024" max="65535"><span id="oscState" class="val"></span></div>
         <p class="hint">For Bitfocus Companion or a Stream Deck: send <code>/go</code>, <code>/stop</code>, <code>/fade</code>, <code>/pause</code>, <code>/cue/3</code> (start cue 3), <code>/pad/1/5</code> (bank 1, pad 5) over UDP.</p>
+        <p class="hint">Dip under Selene Voice: cues and pads go down while Selene Voice on this computer makes an announcement or the God mic is open, and come back up after. Turning it on also turns on OSC listening.</p>
       </div>
       <div class="about"><span id="aboutVer"></span> · Gotham Media House</div>
     </div>

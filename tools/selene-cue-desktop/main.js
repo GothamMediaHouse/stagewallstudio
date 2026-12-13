@@ -260,6 +260,23 @@ function oscAddress(buf) {
   const a = buf.toString('utf8', 0, end < 0 ? buf.length : end);
   return a.startsWith('/') ? a : null;
 }
+// arguments of an OSC message (i, f, s), for /selene/duck from Selene Voice
+function oscArgsOf(buf) {
+  try {
+    const at = (n) => (n + 4) & ~3;
+    let i = at(buf.indexOf(0)); if (buf[i] !== 44) return [];
+    const tEnd = buf.indexOf(0, i); const tags = buf.toString('utf8', i + 1, tEnd); i = at(tEnd);
+    const out = [];
+    for (const t of tags) {
+      if (t === 'i') { out.push(buf.readInt32BE(i)); i += 4; }
+      else if (t === 'f') { out.push(buf.readFloatBE(i)); i += 4; }
+      else if (t === 's') { const e = buf.indexOf(0, i); out.push(buf.toString('utf8', i, e)); i = at(e); }
+      else if (t === 'T') out.push(1); else if (t === 'F') out.push(0);
+      else break;
+    }
+    return out;
+  } catch { return []; }
+}
 // ---------- sending: OSC over UDP, HTTP requests (control cues) ----------
 const pad4 = (b) => Buffer.concat([b, Buffer.alloc(4 - (b.length % 4))]);
 const oscStr = (s) => pad4(Buffer.from(String(s), 'utf8'));
@@ -295,10 +312,10 @@ ipcMain.handle('osc:listen', (_e, { on, port }) => new Promise((resolve) => {
     if (msg.toString('utf8', 0, 7) === '#bundle') {
       // walk the bundle's elements: 8-byte tag + 8-byte time, then size-prefixed messages
       let i = 16;
-      while (i + 4 <= msg.length) { const n = msg.readInt32BE(i); const a = oscAddress(msg.subarray(i + 4, i + 4 + n)); if (a) send('osc', a); i += 4 + n; }
+      while (i + 4 <= msg.length) { const n = msg.readInt32BE(i); const m = msg.subarray(i + 4, i + 4 + n); const a = oscAddress(m); if (a) send('osc', a, oscArgsOf(m)); i += 4 + n; }
       return;
     }
-    const a = oscAddress(msg); if (a) send('osc', a);
+    const a = oscAddress(msg); if (a) send('osc', a, oscArgsOf(msg));
   });
   sock.on('error', (err) => { resolve({ listening: false, error: err.code === 'EADDRINUSE' ? `Port ${port} is in use` : err.message }); try { sock.close(); } catch {} if (oscSock === sock) oscSock = null; });
   sock.bind(port, () => { oscSock = sock; resolve({ listening: true, port }); });

@@ -110,6 +110,8 @@
     }
     // dip the music (cue bus) while an announcement or pad that ducks is playing
     setDuck(db) { const g = dbToGain(db || 0); this.cueBus.gain.setTargetAtTime(g, this.now(), db < 0 ? 0.08 : 0.35); }
+    // Selene Voice ducking: the whole main mix (cues + pads) goes down while an announcement or the God mic is on
+    setVoiceDuck(db) { this.master.gain.setTargetAtTime(dbToGain(db || 0), this.now(), db < 0 ? 0.1 : 0.33); }
     setPadBus(db) { this.padBus.gain.setTargetAtTime(dbToGain(db), this.now(), 0.02); }
 
     load(path) {
