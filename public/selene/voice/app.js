@@ -31,7 +31,7 @@
   let prefs = {
     micId: '', outputId: '', micGain: 0, hpf: true, presence: true, comp: true, talkChime: 'none', duckDb: 14,
     master: 0, annLevel: 0, chimeLevel: -6, talkMode: 'hold', interrupt: 'cut', sayVoice: '', sayChime: 'two', chimeFile: '',
-    osc: { on: true, port: 53200 }, oscOut: [], remote: { on: false, port: 53210, pin: '' },
+    osc: { on: true, port: 53300 }, oscOut: [], remote: { on: false, port: 53310, pin: '' },
   };
   let voices = []; // [{id, name, lang}]
   const durations = new Map(); // ann.id -> seconds
@@ -861,7 +861,7 @@
     try { engine.chimeFile = await engine.decode('chime:' + prefs.chimeFile, () => sc.readFile(prefs.chimeFile)); } catch { engine.chimeFile = null; }
   }
   // OSC in
-  const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53200 }; savePrefs(); const r = await sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
+  const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53300 }; savePrefs(); const r = await sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
   $('#oscOn').addEventListener('change', oscApply); $('#oscPort').addEventListener('change', oscApply);
   // OSC out
   const WHEN = [['talk-on', 'Mic opens'], ['talk-off', 'Mic closes'], ['announce-start', 'Announcement starts'], ['announce-end', 'Announcement ends']];
@@ -884,7 +884,7 @@
     if (info.on) { $('#remotePin').textContent = info.pin; $('#remoteUrls').innerHTML = info.urls.map((u) => `<div>${esc(u)}</div>`).join(''); $('#remoteQr').src = await sc.remoteQr(info.urls[0] || ''); }
   }
   async function remoteApply() {
-    prefs.remote = { on: $('#remoteOn').checked, port: +$('#remotePort').value || 53210, pin: prefs.remote?.pin || String(1000 + Math.floor(Math.random() * 9000)) };
+    prefs.remote = { on: $('#remoteOn').checked, port: +$('#remotePort').value || 53310, pin: prefs.remote?.pin || String(1000 + Math.floor(Math.random() * 9000)) };
     savePrefs();
     const info = prefs.remote.on ? await sc.remoteStart(prefs.remote) : await sc.remoteStop();
     refreshRemote(info); sendRemote();
@@ -915,8 +915,8 @@
     $('#chimeLevel').value = prefs.chimeLevel; $('#chimeLevelOut').textContent = dbTxt(prefs.chimeLevel);
     $('#talkMode').value = prefs.talkMode; $('#interrupt').value = prefs.interrupt;
     $('#chimeFileName').textContent = prefs.chimeFile ? baseName(prefs.chimeFile) : 'None (built-in chimes)';
-    $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53200;
-    $('#remoteOn').checked = !!prefs.remote?.on; $('#remotePort').value = prefs.remote?.port || 53210;
+    $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53300;
+    $('#remoteOn').checked = !!prefs.remote?.on; $('#remotePort').value = prefs.remote?.port || 53310;
   }
 
   // ---------- toast ----------

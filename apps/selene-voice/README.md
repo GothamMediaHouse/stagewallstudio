@@ -12,8 +12,8 @@ Announcer for shows, part of the Selene audio family (Gotham Media House). Not o
 - **Show calls**: one dialog makes the usual audience calls (house open, 15, 5, take your seats, phones) or company calls
   (half hour, quarter, five, beginners) from the start time, and schedules them by time of day.
 - **Schedule** (per day of week, hold switch) and **as-run log** (what went out, when, triggered by what; CSV export).
-- **Control**: OSC in on UDP 53200 (`/voice/play/3`, `/voice/stop`, `/voice/talk/on|off|toggle`, `/voice/say "text"`, `/voice/chime`,
-  `/voice/schedule/on|off`). HTTP for Companion: `GET http://host:53210/api/play/3?k=PIN`. Phone remote at `http://host:53210/?k=PIN` (QR in Settings).
+- **Control**: OSC in on UDP 53300 (`/voice/play/3`, `/voice/stop`, `/voice/talk/on|off|toggle`, `/voice/say "text"`, `/voice/chime`,
+  `/voice/schedule/on|off`). HTTP for Companion: `GET http://host:53310/api/play/3?k=PIN`. Phone remote at `http://host:53310/?k=PIN` (QR in Settings).
   OSC out on mic open/close and announcement start/end (duck music in Selene Cue, mute a stage mic on a desk).
 - Show files `.selenevoice`; web/iPad export `.selenevoicepack` (show + sounds).
 

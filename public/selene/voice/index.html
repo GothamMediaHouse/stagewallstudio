@@ -165,8 +165,8 @@
         </div>
         <div class="sg desk-only">
           <h3>Control</h3>
-          <div class="field"><label>OSC in</label><label class="switch"><input type="checkbox" id="oscOn"><i></i><span>Listen</span></label><input type="number" id="oscPort" min="1024" max="65535" value="53200" class="num"><span class="hint" id="oscState">Off</span></div>
-          <div class="field"><label>Phone remote + HTTP</label><label class="switch"><input type="checkbox" id="remoteOn"><i></i><span>On</span></label><input type="number" id="remotePort" min="1024" max="65535" value="53210" class="num"><span class="hint" id="remoteState">Off</span></div>
+          <div class="field"><label>OSC in</label><label class="switch"><input type="checkbox" id="oscOn"><i></i><span>Listen</span></label><input type="number" id="oscPort" min="1024" max="65535" value="53300" class="num"><span class="hint" id="oscState">Off</span></div>
+          <div class="field"><label>Phone remote + HTTP</label><label class="switch"><input type="checkbox" id="remoteOn"><i></i><span>On</span></label><input type="number" id="remotePort" min="1024" max="65535" value="53310" class="num"><span class="hint" id="remoteState">Off</span></div>
           <div class="remote-box" id="remoteBox" hidden><img id="remoteQr" alt=""><div><div class="hint">Scan with a phone or iPad on the same network. PIN <b id="remotePin"></b></div><div class="urls" id="remoteUrls"></div></div></div>
           <details class="addr"><summary>OSC and HTTP commands (Companion, Selene Cue, QLab)</summary>
             <table>
@@ -176,7 +176,7 @@
               <tr><td><code>/voice/say</code> "text"</td><td>Speak the text now</td></tr>
               <tr><td><code>/voice/chime</code></td><td>Play the chime</td></tr>
               <tr><td><code>/voice/schedule/on</code> · <code>/off</code></td><td>Hold or release the timed calls</td></tr>
-              <tr><td>HTTP</td><td><code>GET http://this-computer:53210/api/play/3?k=PIN</code> (also <code>/api/stop</code>, <code>/api/talk/on</code>, <code>/api/say?text=Hello</code>)</td></tr>
+              <tr><td>HTTP</td><td><code>GET http://this-computer:53310/api/play/3?k=PIN</code> (also <code>/api/stop</code>, <code>/api/talk/on</code>, <code>/api/say?text=Hello</code>)</td></tr>
             </table>
           </details>
           <h3>OSC out <span class="hint">sent when the mic or an announcement starts and ends (duck music in Selene Cue, mute a stage mic)</span></h3>
