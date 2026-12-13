@@ -279,7 +279,8 @@ function buildOsc(address, args = []) {
   const parts = [oscPad(address)]; let tags = ',';
   const data = [];
   for (const a of args) {
-    if (typeof a === 'number' && Number.isInteger(a)) { tags += 'i'; const b = Buffer.alloc(4); b.writeInt32BE(a); data.push(b); }
+    if (a && typeof a === 'object' && 'f' in a) { tags += 'f'; const b = Buffer.alloc(4); b.writeFloatBE(+a.f || 0); data.push(b); } // force a float
+    else if (typeof a === 'number' && Number.isInteger(a)) { tags += 'i'; const b = Buffer.alloc(4); b.writeInt32BE(a); data.push(b); }
     else if (typeof a === 'number') { tags += 'f'; const b = Buffer.alloc(4); b.writeFloatBE(a); data.push(b); }
     else { tags += 's'; data.push(oscPad(String(a))); }
   }

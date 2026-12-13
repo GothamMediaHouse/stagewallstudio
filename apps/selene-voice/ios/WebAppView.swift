@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import AVFoundation
 
 struct WebAppView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -39,6 +40,7 @@ struct WebAppView: UIViewRepresentable {
         func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
             guard let body = message.body as? [String: Any], let kind = body["kind"] as? String else { return }
             if kind == "haptic" { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            if kind == "duck" { Ducking.set((body["on"] as? Bool) ?? false) }
             if kind == "export", let name = body["name"] as? String, let data = body["data"] as? String {
                 // share a .selenevoicepack (AirDrop to another iPad, Files, Mail)
                 let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
@@ -102,5 +104,29 @@ struct WebAppView: UIViewRepresentable {
             })
             _ = present(a)
         }
+    }
+}
+
+/// Ducks other apps (Selene Play, Spotify, ...) while the mic is open or an announcement plays, using iOS's own ducking.
+/// Other apps must use .mixWithOthers (Selene Play does) to keep playing quietly underneath.
+enum Ducking {
+    private static var on = false
+    static func set(_ want: Bool) {
+        guard want != on else { return }
+        on = want
+        let s = AVAudioSession.sharedInstance()
+        var opts: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetoothA2DP, .allowAirPlay, .mixWithOthers]
+        if want { opts.insert(.duckOthers) }
+        do {
+            if want {
+                try s.setCategory(.playAndRecord, mode: .default, options: opts)
+                try s.setActive(true)
+            } else {
+                // deactivating tells the other apps to come back up; then carry on playing ourselves
+                try s.setActive(false, options: .notifyOthersOnDeactivation)
+                try s.setCategory(.playAndRecord, mode: .default, options: opts)
+                try s.setActive(true)
+            }
+        } catch { print("duck:", error) }
     }
 }

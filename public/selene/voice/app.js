@@ -33,7 +33,7 @@
   let prefs = {
     micId: '', outputId: '', micGain: 0, hpf: true, presence: true, comp: true, talkChime: 'none', duckDb: 14,
     master: 0, annLevel: 0, chimeLevel: -6, talkMode: 'hold', interrupt: 'cut', sayVoice: '', sayChime: 'two', chimeFile: '',
-    osc: { on: true, port: 53300 }, oscOut: [], remote: { on: false, port: 53310, pin: '' },
+    osc: { on: true, port: 53300 }, oscOut: [], duckPlay: true, duckPlayHost: '127.0.0.1', remote: { on: false, port: 53310, pin: '' },
   };
   let voices = []; // [{id, name, lang}]
   const durations = new Map(); // ann.id -> seconds
@@ -285,6 +285,25 @@
     }
   }
 
+  // ---------- duck Selene Play and Selene Cue (and other music) automatically ----------
+  // Mac/PC: OSC /selene/duck 1|0 to Selene Play (53400) and Selene Cue (53100), repeated every second while ducked, so Play
+  // lets the music back up by itself if Voice ever stops. iPhone/iPad: the app asks iOS to duck other apps.
+  let duckState = false;
+  function wantDuck() { return !!(talking || chimingTalk || current); }
+  function sendDuck(on) {
+    if (!prefs.duckPlay) return;
+    // every Selene music app listens on its own OSC port: Selene Play 53400, Selene Cue 53100
+    if (!isWeb && sc.oscSend) for (const port of [53400, 53100]) sc.oscSend({ host: prefs.duckPlayHost || '127.0.0.1', port, address: '/selene/duck', args: [on ? 1 : 0, { f: prefs.duckDb || 14 }, 'voice'] });
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.selene;
+    if (h) h.postMessage({ kind: 'duck', on });
+  }
+  function updateDuck() {
+    const w = wantDuck();
+    if (w === duckState) return;
+    duckState = w; sendDuck(w);
+  }
+  setInterval(() => { updateDuck(); if (duckState && !isWeb) sendDuck(true); }, 1000);
+
   // ---------- commands from OSC, HTTP, the phone remote ----------
   function findAnn(x) {
     const s = String(x ?? '').trim(); if (!s) return null;
@@ -382,6 +401,7 @@
     el.outerHTML = cardHtml(a);
   }
   function renderNow() {
+    updateDuck();
     const tally = $('#tally'); const now = $('#oaNow');
     if (talking) { tally.className = 'tally live'; tally.textContent = 'ON AIR'; }
     else if (chimingTalk || current?.phase === 'chime') { tally.className = 'tally chime'; tally.textContent = 'CHIME'; }
@@ -819,7 +839,7 @@
     }
   });
   sc.on('show:opened', ({ path, show: s }) => { loadShow(s, path); prefs.lastShow = path; savePrefs(); });
-  sc.on('app:close-request', async () => { if (talking) talkOff(); if (await confirmLoseChanges()) sc.confirmClose(); });
+  sc.on('app:close-request', async () => { if (talking) talkOff(); if (duckState) sendDuck(false); if (await confirmLoseChanges()) sc.confirmClose(); });
   $('#menuBtn').addEventListener('click', (e) => {
     const items = [['New spoken announcement', 'new-tts'], ['Record an announcement', 'record'], ['Import audio files…', 'add-files'], ['Make show calls…', 'calls'], ['Microphone…', 'mic'], null, ['New show', 'new'], ['Open show…', 'open'], ['Save as…', 'save-as'], ['Export show (with sounds)…', 'export'], ['Import show…', 'import'], null, ['Show mode (lock)', 'toggle-lock'], ['Settings', 'settings']];
     let m = $('#menuPop'); if (m) { m.remove(); return; }
@@ -864,6 +884,8 @@
   }
   // OSC in
   const oscApply = async () => { prefs.osc = { on: $('#oscOn').checked, port: +$('#oscPort').value || 53300 }; savePrefs(); const r = await sc.oscListen(prefs.osc); $('#oscState').textContent = r.listening ? `Listening on ${r.port}` : r.error || 'Off'; };
+  $('#duckPlay').addEventListener('change', (e) => { if (!e.target.checked && duckState) sendDuck(false); prefs.duckPlay = e.target.checked; savePrefs(); if (prefs.duckPlay && duckState) sendDuck(true); });
+  $('#duckPlayHost').addEventListener('change', (e) => { if (duckState) sendDuck(false); prefs.duckPlayHost = e.target.value.trim() || '127.0.0.1'; savePrefs(); if (duckState) sendDuck(true); });
   $('#oscOn').addEventListener('change', oscApply); $('#oscPort').addEventListener('change', oscApply);
   // OSC out
   const WHEN = [['talk-on', 'Mic opens'], ['talk-off', 'Mic closes'], ['announce-start', 'Announcement starts'], ['announce-end', 'Announcement ends']];
@@ -917,6 +939,7 @@
     $('#chimeLevel').value = prefs.chimeLevel; $('#chimeLevelOut').textContent = dbTxt(prefs.chimeLevel);
     $('#talkMode').value = prefs.talkMode; $('#interrupt').value = prefs.interrupt;
     $('#chimeFileName').textContent = prefs.chimeFile ? baseName(prefs.chimeFile) : 'None (built-in chimes)';
+    $('#duckPlay').checked = prefs.duckPlay !== false; $('#duckPlayHost').value = prefs.duckPlayHost || '127.0.0.1';
     $('#oscOn').checked = !!prefs.osc?.on; $('#oscPort').value = prefs.osc?.port || 53300;
     $('#remoteOn').checked = !!prefs.remote?.on; $('#remotePort').value = prefs.remote?.port || 53310;
   }
