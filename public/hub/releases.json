@@ -1,105 +1,290 @@
 {
- "written": "2026-12-08T14:02:08.487Z",
+ "written": "2026-12-19T13:44:19.488Z",
  "apps": {
   "timer": {
-   "version": "1.7.15",
+   "version": "1.7.16",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.15/Showcaller-Timer-1.7.15-mac-arm64.zip",
-     "sha256": "164dd07fb47e1c7b5cba53b8a917ec60195e0c3ae951c00922e60baa2023d8cb",
-     "size": 134948600,
-     "version": "1.7.15"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.16/Showcaller-Timer-1.7.16-mac-arm64.zip",
+     "sha256": "92e90b02f0f29d1da9f62e2db8aa592a1476b9c0f91b2f6fab34224fdbb580d9",
+     "size": 134079925,
+     "version": "1.7.16"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.15/Showcaller-Timer-1.7.15-win-x64.exe",
-     "sha256": "a6178732932a1e53dcb762cb2652631ccf02ed64178a4ad832a0d99161b4cfaf",
-     "size": 112951918,
-     "version": "1.7.15"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/timer-1.7.16/Showcaller-Timer-1.7.16-win-x64.exe",
+     "sha256": "dabd25d1ae93111ebffb51dc2c06fb1f7596125dddd4f8362ce9305b4dfea1b8",
+     "size": 112690378,
+     "version": "1.7.16"
     }
    }
   },
-  "multiview": {
-   "version": "2.13.2",
+  "testkit": {
+   "version": "1.5.1",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.2/Showcaller-Multiview-2.13.2-mac-arm64.zip",
-     "sha256": "b5106efb02cbf58da8ce6a4265e8c3a0e5597e8d67e3ea80c0ab8c7a05e7a7da",
-     "size": 164625945,
-     "version": "2.13.2"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/testkit-1.5.1/Showcaller-Test-Kit-1.5.1-mac-arm64.zip",
+     "sha256": "20a05fe8202a3a434b45dc6c72a48578eb0d2f5d74f185fafb99b7d3ad5593fd",
+     "size": 128890593,
+     "version": "1.5.1"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.13.2/Showcaller-Multiview-2.13.2-win-x64.exe",
-     "sha256": "e52a14a4f95c4cf2833a1e703a6a58f12bd84695a9cdfe32ae3dcab69371ff95",
-     "size": 151605296,
-     "version": "2.13.2"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/testkit-1.5.1/Showcaller-Test-Kit-1.5.1-win-x64.exe",
+     "sha256": "0777d7e70a64a72c6c4efc7f1d58b9def671bbd906940474de0d13642e85eef4",
+     "size": 112282294,
+     "version": "1.5.1"
     }
    }
   },
   "studio": {
-   "version": "7.10.2",
+   "version": "7.10.3",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.2/Showcaller-Screens-7.10.2-mac-arm64.zip",
-     "sha256": "584cd740bfbe84d4193a72914aa42656ab95d003d1c72b3a70fd84e4f6809828",
-     "size": 135784207,
-     "version": "7.10.2"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.3/Showcaller-Screens-7.10.3-mac-arm64.zip",
+     "sha256": "7a77bcba8772c5227450c83ed7cfc5b754a1578e571bd2809b0bcde7b11fdd12",
+     "size": 133428034,
+     "version": "7.10.3"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.2/Showcaller-Screens-7.10.2-win-x64.exe",
-     "sha256": "3e0b1b96e3457342e2d880e5bdfb7f3cbab7d8147d0e267fde855a798bf50dd0",
-     "size": 117763007,
-     "version": "7.10.2"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/studio-7.10.3/Showcaller-Screens-7.10.3-win-x64.exe",
+     "sha256": "1278ea05fe6335530f9b36605e1e4bf8b1a5da3eec1349b4244db68a8555eccb",
+     "size": 116186354,
+     "version": "7.10.3"
     }
    }
   },
-  "hub": {
-   "version": "1.16.0",
+  "stream": {
+   "version": "0.1.8",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.0/Showcaller-Hub-1.16.0-mac-arm64.zip",
-     "sha256": "231ed02c53a1e1ceff23c269693b63a02783a1a590e5efec1bf53373617cf0ff",
-     "size": 157960526,
-     "version": "1.16.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/stream-0.1.8/Showcaller-Stream-0.1.8-mac-arm64.zip",
+     "sha256": "058e26b2e9326bc7545408ae1d7dcc7a0f05d5353ae991545c58121e39b9ecf6",
+     "size": 158736863,
+     "version": "0.1.8"
+    }
+   }
+  },
+  "sessions": {
+   "version": "2.6.5",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/sessions-2.6.5/Showcaller-Sessions-2.6.5-mac-arm64.zip",
+     "sha256": "6bc62c4d320d0c106a28f6574015875fea818c49d0e9d288dea2c85da38a9815",
+     "size": 164408444,
+     "version": "2.6.5"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.0/Showcaller-Hub-1.16.0-win-x64.exe",
-     "sha256": "c19284d55f68f0af49dcf093eb5c2485e99f3ec0c7ec21025b1afe8d44e9518f",
-     "size": 146566007,
-     "version": "1.16.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/sessions-2.6.5/Showcaller-Sessions-2.6.5-win-x64.exe",
+     "sha256": "a70e5eb090245a6ed025f2b0170bb69a375c8381be1e6524a5780eceae5fa0a6",
+     "size": 162909399,
+     "version": "2.6.5"
+    }
+   }
+  },
+  "replay": {
+   "version": "2.4.3",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/replay-2.4.3/Showcaller-Replay-2.4.3-mac-arm64.zip",
+     "sha256": "158edf25fd54f6e100fbff6650d928a073e8d796e8ddeb625515860a16db210d",
+     "size": 156712491,
+     "version": "2.4.3"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/replay-2.4.3/Showcaller-Replay-2.4.3-win-x64.exe",
+     "sha256": "2e3b8589324fe122bca0a4eac16a92cc81e39e7e1efd8d5ed78b4b37fefb9c0e",
+     "size": 146063991,
+     "version": "2.4.3"
+    }
+   }
+  },
+  "playback": {
+   "version": "0.3.4",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/playback-0.3.4/Showcaller-Playback-0.3.4-mac-arm64.zip",
+     "sha256": "3c47b4d2bcdab8f986d40ec14a2025bad73c92775f012dc431f99c34372ee7b2",
+     "size": 156698038,
+     "version": "0.3.4"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/playback-0.3.4/Showcaller-Playback-0.3.4-win-x64.exe",
+     "sha256": "4daa1bcfe5f2b4206115990af97e17e2ee2d870325fae74ed27bb5eb5670914b",
+     "size": 146053624,
+     "version": "0.3.4"
     }
    }
   },
   "paint": {
-   "version": "1.3.0",
+   "version": "1.3.1",
    "builds": {
     "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/paint-1.3.0/Showcaller-Paint-1.3.0-mac-arm64.zip",
-     "sha256": "b2ae5b77888a68861e7f648a9e9c39a331b1cdaa3022c9db04132a13b622323a",
-     "size": 137075487,
-     "version": "1.3.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/paint-1.3.1/Showcaller-Paint-1.3.1-mac-arm64.zip",
+     "sha256": "091955334d40325bcaad02e336ef397e269614f6d500aeaf04b3cfe693a4b610",
+     "size": 136146572,
+     "version": "1.3.1"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/paint-1.3.0/Showcaller-Paint-1.3.0-win-x64.exe",
-     "sha256": "06df0f7f0522358cb12a58e0816dc1fec6aa90238938b0c9c901ca810a0e30ba",
-     "size": 122127395,
-     "version": "1.3.0"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/paint-1.3.1/Showcaller-Paint-1.3.1-win-x64.exe",
+     "sha256": "4dd14eb8dae8efbe651d11c56573cac27157f646fe87fb960af3830fddaffffb",
+     "size": 121583285,
+     "version": "1.3.1"
+    }
+   }
+  },
+  "ndiwebcam": {
+   "version": "1.4.3",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/ndiwebcam-1.4.3/Showcaller-Webcam-1.4.3-mac-arm64.zip",
+     "sha256": "2794db249d8ccb67a2a2118fa076af3cfdf2718ff7f247629abbf9cf60dfcc0c",
+     "size": 133701885,
+     "version": "1.4.3"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/ndiwebcam-1.4.3/Showcaller-Webcam-1.4.3-win-x64.exe",
+     "sha256": "955d59bc7c24336d0eceeafd67f1d5162b40eb4e5a2c5bbb388688f74fb03c2f",
+     "size": 112271753,
+     "version": "1.4.3"
+    }
+   }
+  },
+  "multiview": {
+   "version": "2.14.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.14.1/Showcaller-Multiview-2.14.1-mac-arm64.zip",
+     "sha256": "9acea5602863ea1c12fb4b0c6967746ca63a7e088c4d3188f3194f6ddc1fb4c5",
+     "size": 163409195,
+     "version": "2.14.1"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/multiview-2.14.1/Showcaller-Multiview-2.14.1-win-x64.exe",
+     "sha256": "f96447e7c2ca74dba36bc4991e693d03dcbcfa60d8cf695a6398bc62f1d582f5",
+     "size": 151325969,
+     "version": "2.14.1"
     }
    }
   },
   "meters": {
-   "version": "1.6.2",
+   "version": "1.6.3",
    "builds": {
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/meters-1.6.3/Showcaller-Meters-1.6.3-win-x64.exe",
+     "sha256": "ade426f2a448858374f9911a6ac2163830089fea4b0b0457d088e5a896d3a145",
+     "size": 161796449,
+     "version": "1.6.3"
+    },
     "mac-arm64": {
      "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/meters-1.6.2/Showcaller-Meters-1.6.2-mac-arm64.zip",
      "sha256": "30c57b8953fa55c61191a010c64abcc31d03c8d79b8816934042be38418a819c",
      "size": 166605946,
      "version": "1.6.2"
+    }
+   }
+  },
+  "link": {
+   "version": "1.2.10",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/link-1.2.10/Showcaller-Link-1.2.10-mac-arm64.zip",
+     "sha256": "11e9441fdc5929792c67af9af168982df74eb1482cfcc3c4d5d1a5229d8e5d84",
+     "size": 158668116,
+     "version": "1.2.10"
     },
     "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/meters-1.6.2/Showcaller-Meters-1.6.2-win-x64.exe",
-     "sha256": "1ca1852bc7311a834d232acb7f9337fab0a810e7d997a915ab44953163c01551",
-     "size": 162088143,
-     "version": "1.6.2"
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/link-1.2.10/Showcaller-Link-1.2.10-win-x64.exe",
+     "sha256": "dc44c131f105c327b2449ff12a2feb411e6f6aaa2ada6f54476edd990bce8dca",
+     "size": 156583153,
+     "version": "1.2.10"
+    }
+   }
+  },
+  "iso": {
+   "version": "2.4.3",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/iso-2.4.3/Showcaller-ISO-2.4.3-mac-arm64.zip",
+     "sha256": "2a2c014886532ae77839ebf6ad81959c18f00df0fe9bdb62a5a6e7748f524eca",
+     "size": 156577447,
+     "version": "2.4.3"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/iso-2.4.3/Showcaller-ISO-2.4.3-win-x64.exe",
+     "sha256": "da1ff9a390d8bdb43486c865065611f3d715697ccdded0c3badc64b68494c7aa",
+     "size": 145994148,
+     "version": "2.4.3"
+    }
+   }
+  },
+  "intercom-panel": {
+   "version": "3.19.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-panel-3.19.1/Showcaller-Helios-Panel-3.19.1-mac-arm64.zip",
+     "sha256": "d10b183d51f71f44968acaae6eb279c112b34939c8afbbd425892485257bbe9a",
+     "size": 129355805,
+     "version": "3.19.1"
+    }
+   }
+  },
+  "intercom-frame": {
+   "version": "3.19.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-frame-3.19.1/Showcaller-Helios-Frame-3.19.1-mac-arm64.zip",
+     "sha256": "0b3e29e8e487147fd2f3dde0275138cccd145174ff096aa207db5de41ba598c2",
+     "size": 130400817,
+     "version": "3.19.1"
+    }
+   }
+  },
+  "intercom-comms": {
+   "version": "3.19.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-comms-3.19.1/Showcaller-Helios-Comms-Control-3.19.1-mac-arm64.zip",
+     "sha256": "1cc4004cc670b1866817f477579aff55676a08eee0354430aef55ad6be3a05a5",
+     "size": 129392097,
+     "version": "3.19.1"
+    }
+   }
+  },
+  "intercom": {
+   "version": "3.19.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-3.19.1/Showcaller-Helios-Remote-3.19.1-mac-arm64.zip",
+     "sha256": "e5b002f687d7e38235d3a3a689b4de1622d5b3e91a1bab20cfedd50ba0eb4d89",
+     "size": 130400463,
+     "version": "3.19.1"
+    }
+   }
+  },
+  "hub": {
+   "version": "1.16.1",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.1/Showcaller-Hub-1.16.1-mac-arm64.zip",
+     "sha256": "1e93df66cc066b340b42c2401dec187cc27be2c4768eb475297006d2c526c806",
+     "size": 156863352,
+     "version": "1.16.1"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/hub-1.16.1/Showcaller-Hub-1.16.1-win-x64.exe",
+     "sha256": "e76d5f69499170e66a0578ab4280d4b43a67cffa15c233277195e4cc2f1b97c7",
+     "size": 146240936,
+     "version": "1.16.1"
+    }
+   }
+  },
+  "graphics": {
+   "version": "0.4.3",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/graphics-0.4.3/Showcaller-Graphics-0.4.3-mac-arm64.zip",
+     "sha256": "cfc6db692e6fc6828f1754c9cd6009f5f4327e2a5a98c209e8213bcf5ff88076",
+     "size": 156592135,
+     "version": "0.4.3"
     }
    }
   },
@@ -117,191 +302,6 @@
      "sha256": "c8744e405417db06633913b901fde1a5dee89e6a62f25908868724b3698b9eba",
      "size": 146797731,
      "version": "3.0.2"
-    }
-   }
-  },
-  "intercom-panel": {
-   "version": "3.19.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-panel-3.19.0/Showcaller-Helios-Panel-3.19.0-mac-arm64.zip",
-     "sha256": "77389517f3f9f514d2aaae9b1f0769d44406865a65d8c83135940501262788b5",
-     "size": 129179161,
-     "version": "3.19.0"
-    }
-   }
-  },
-  "intercom-frame": {
-   "version": "3.19.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-frame-3.19.0/Showcaller-Helios-Frame-3.19.0-mac-arm64.zip",
-     "sha256": "1c5e1842505a4aca6ba8f8ea880e4da27732e92f4986c128ff97107c120b5795",
-     "size": 130224483,
-     "version": "3.19.0"
-    }
-   }
-  },
-  "intercom-comms": {
-   "version": "3.19.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-comms-3.19.0/Showcaller-Helios-Comms-Control-3.19.0-mac-arm64.zip",
-     "sha256": "196f989c19090dd4d0c9ee9f0e2065306cba9d7b26cd1d177dc8e57c6bda977c",
-     "size": 129208104,
-     "version": "3.19.0"
-    }
-   }
-  },
-  "intercom": {
-   "version": "3.19.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/intercom-3.19.0/Showcaller-Helios-Remote-3.19.0-mac-arm64.zip",
-     "sha256": "b4a22f935658219b789828f4b223b80963fec583eb986948a1bb8f8ba9d32a23",
-     "size": 130223125,
-     "version": "3.19.0"
-    }
-   }
-  },
-  "testkit": {
-   "version": "1.5.0",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/testkit-1.5.0/Showcaller-Test-Kit-1.5.0-mac-arm64.zip",
-     "sha256": "676c94bbb0ecfa74940a305b05418235866cdd66cd1d66b700d63cf709c9f3ff",
-     "size": 129622014,
-     "version": "1.5.0"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/testkit-1.5.0/Showcaller-Test-Kit-1.5.0-win-x64.exe",
-     "sha256": "13fc58d702e0f637122c7651d2fcde3ca8f9bf6b4178f6c1f11c6e29ea94b03f",
-     "size": 112517477,
-     "version": "1.5.0"
-    }
-   }
-  },
-  "sessions": {
-   "version": "2.6.4",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/sessions-2.6.4/Showcaller-Sessions-2.6.4-mac-arm64.zip",
-     "sha256": "da8a57f73e8076bbde57142818cccd4b7d87289732785a7aaa05dba62be5b063",
-     "size": 164977511,
-     "version": "2.6.4"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/sessions-2.6.4/Showcaller-Sessions-2.6.4-win-x64.exe",
-     "sha256": "46754a03f6ad3f41fe53a54cd8751b3c34dc7056f275e08e4fa600e68e6d1de7",
-     "size": 163117425,
-     "version": "2.6.4"
-    }
-   }
-  },
-  "ndiwebcam": {
-   "version": "1.4.2",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/ndiwebcam-1.4.2/Showcaller-Webcam-1.4.2-mac-arm64.zip",
-     "sha256": "11217a96a64fc7cf74d142f449d2988b8b00a5a9110f2fdb73909b7397c8e613",
-     "size": 134235527,
-     "version": "1.4.2"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/ndiwebcam-1.4.2/Showcaller-Webcam-1.4.2-win-x64.exe",
-     "sha256": "964d1eba48fef04a0a34961df55581fd3e6b060e7bcc76c0df37f1242e1df989",
-     "size": 112402215,
-     "version": "1.4.2"
-    }
-   }
-  },
-  "stream": {
-   "version": "0.1.7",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/stream-0.1.7/Showcaller-Stream-0.1.7-mac-arm64.zip",
-     "sha256": "6583461679ce58bc5d3f20674a71898874cc36179d71a4b48c12ec07d8ba02ea",
-     "size": 159300998,
-     "version": "0.1.7"
-    }
-   }
-  },
-  "replay": {
-   "version": "2.4.2",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/replay-2.4.2/Showcaller-Replay-2.4.2-mac-arm64.zip",
-     "sha256": "c482baf53fc4cd2d4f5609a944575141cc030153fa71498633a493f4f85299ab",
-     "size": 157319862,
-     "version": "2.4.2"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/replay-2.4.2/Showcaller-Replay-2.4.2-win-x64.exe",
-     "sha256": "43508621f46f1530f0b825c9470f27ad5bcf9038cfbf68cf446a32e528bea390",
-     "size": 146237508,
-     "version": "2.4.2"
-    }
-   }
-  },
-  "playback": {
-   "version": "0.3.3",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/playback-0.3.3/Showcaller-Playback-0.3.3-mac-arm64.zip",
-     "sha256": "cea7f23d76e9933588c1c084b265a56b98835c3f597e90223a0719ab770cdd50",
-     "size": 157568254,
-     "version": "0.3.3"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/playback-0.3.3/Showcaller-Playback-0.3.3-win-x64.exe",
-     "sha256": "0c1bd990077f67e71bc4448f5def5c989098af22ce4f068f59f265d106a9739a",
-     "size": 146293250,
-     "version": "0.3.3"
-    }
-   }
-  },
-  "link": {
-   "version": "1.2.9",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/link-1.2.9/Showcaller-Link-1.2.9-mac-arm64.zip",
-     "sha256": "bd2d8905dbc0305365fc8edb692f7e95eee4955c9867bbd016c2814a6b13a107",
-     "size": 158817712,
-     "version": "1.2.9"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/link-1.2.9/Showcaller-Link-1.2.9-win-x64.exe",
-     "sha256": "6a51bc10f501750357c893fd97028fee0e9d3ea8ee97bf2affa3897730698af3",
-     "size": 156568285,
-     "version": "1.2.9"
-    }
-   }
-  },
-  "iso": {
-   "version": "2.4.2",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/iso-2.4.2/Showcaller-ISO-2.4.2-mac-arm64.zip",
-     "sha256": "b81f230b9c3e6a0a9964c5a983cdb12b73935819d3b2fc6bf45d330f5461552c",
-     "size": 157506529,
-     "version": "2.4.2"
-    },
-    "win-x64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/iso-2.4.2/Showcaller-ISO-2.4.2-win-x64.exe",
-     "sha256": "0844b7062f8931bad41070e8c48f66ba62861d616414bf673933c88739326aff",
-     "size": 146296401,
-     "version": "2.4.2"
-    }
-   }
-  },
-  "graphics": {
-   "version": "0.4.2",
-   "builds": {
-    "mac-arm64": {
-     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/graphics-0.4.2/Showcaller-Graphics-0.4.2-mac-arm64.zip",
-     "sha256": "371a504f6461cb44b72986dc5d41659d0473578cbf93833b44e0511c48240ba0",
-     "size": 157607239,
-     "version": "0.4.2"
     }
    }
   }
