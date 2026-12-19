@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Selene Cue">
+<meta name="theme-color" content="#15161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: file:; connect-src 'self' http: https: ws: wss:">
+<title>Selene Cue</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="view-cues">
+<header class="topbar">
+  <div class="brand">
+    <button id="webMenuBtn" class="icon-btn web-only-flex" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-width="2" fill="none"/></svg></button>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.6" y="10.6" width="1.6" height="2.8" rx=".8"/><rect x="7.4" y="9" width="1.6" height="6" rx=".8"/><rect x="10.2" y="6.4" width="1.6" height="11.2" rx=".8"/><rect x="13" y="8.6" width="1.6" height="6.8" rx=".8"/><rect x="15.8" y="7.6" width="1.6" height="8.8" rx=".8"/><rect x="18.6" y="10.2" width="1.6" height="3.6" rx=".8"/></svg></div>
+    <div class="title">
+      <input id="showName" spellcheck="false" value="Untitled show" aria-label="Show name">
+      <span id="dirty" class="dirty" title="Not saved"></span>
+      <span id="mSub" class="msub"></span>
+    </div>
+  </div>
+
+  <div class="transport">
+    <button id="goBtn" class="go" title="GO (Space)">
+      <span class="go-word">GO</span>
+    </button>
+    <div class="standby">
+      <div class="sb-label">Standing by</div>
+      <div class="sb-cue"><span id="sbNum">—</span><span id="sbName">Add cues to start</span></div>
+      <div id="sbNotes" class="sb-notes"></div>
+      <button id="trigPill" class="trigpill" hidden title="Time and timecode triggers are armed. Click to disarm.">Triggers armed</button>
+    </div>
+    <div class="tbtns">
+      <button id="prevBtn" class="tbtn nav" title="Standby the previous cue (Up arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg><span>Prev</span></button>
+      <button id="nextBtn" class="tbtn nav" title="Standby the next cue (Down arrow)"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg><span>Next</span></button>
+      <button id="pauseBtn" class="tbtn" title="Pause or resume everything (P)"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><span>Pause</span></button>
+      <button id="fadeAllBtn" class="tbtn" title="Fade out everything (F)"><svg viewBox="0 0 24 24"><path d="M3 6l18 12H3z" opacity=".9"/></svg><span>Fade all</span></button>
+      <button id="stopAllBtn" class="tbtn stop" title="Stop everything (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><span>Stop all</span></button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="meter" title="Output level"><div class="mbar"><i id="mL"></i></div><div class="mbar"><i id="mR"></i></div></div>
+    <label class="master" title="Master volume">
+      <span>Master</span>
+      <input id="masterVol" type="range" min="-60" max="10" step="0.5" value="0">
+      <output id="masterOut">0 dB</output>
+    </label>
+    <div id="clock" class="clock">00:00:00</div>
+    <button id="micBtn" class="icon-btn desk-only" title="Live mic on/off (M)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke-width="1.8"/></svg></button>
+    <button id="lockBtn" class="icon-btn" title="Show mode: locks editing (Cmd/Ctrl+L)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="2"/></svg></button>
+    <button id="settingsBtn" class="icon-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </div>
+  <div id="bigMeter" class="bigmeter" title="Output level. Tap the small meter or Settings to hide.">
+    <div class="bm-row"><b>L</b><div class="bm-bar"><i id="bmL"></i><s id="bmPL"></s></div><output id="bmLv">-inf</output></div>
+    <div class="bm-row"><b>R</b><div class="bm-bar"><i id="bmR"></i><s id="bmPR"></s></div><output id="bmRv">-inf</output></div>
+    <div class="bm-scale"><b></b><div><span style="left:0.00%">-60</span><span style="left:20.00%">-48</span><span style="left:40.00%">-36</span><span style="left:60.00%">-24</span><span style="left:70.00%">-18</span><span style="left:80.00%">-12</span><span style="left:90.00%">-6</span><span style="left:95.00%">-3</span><span style="left:100.00%">0</span></div><output></output></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-view="cues">Cue list</button>
+  <button class="tab" data-view="pads">Sound pads</button>
+  <div id="listTabs" class="banks listtabs"></div>
+  <div class="spacer"></div>
+  <div id="cueTools" class="tools">
+    <button data-new="audio" title="New audio cue (Cmd/Ctrl+1)"><i class="ty ty-audio"></i>Audio</button>
+    <button data-new="fade" title="New fade cue (Cmd/Ctrl+2)"><i class="ty ty-fade"></i>Fade</button>
+    <button data-new="stop" title="New stop cue (Cmd/Ctrl+3)"><i class="ty ty-stop"></i>Stop</button>
+    <button data-new="wait" title="New wait cue (Cmd/Ctrl+4)"><i class="ty ty-wait"></i>Wait</button>
+    <button data-new="note" title="New note (Cmd/Ctrl+5)"><i class="ty ty-note"></i>Note</button>
+    <button data-new="group" title="New group: starts several cues together (Cmd/Ctrl+6)"><i class="ty ty-group"></i>Group</button>
+    <button data-new="control" title="New control cue: press a Companion button, fire a lighting cue, send OSC, HTTP or MIDI (Cmd/Ctrl+8)"><i class="ty ty-control"></i>Control</button>
+    <button data-new="playlist" title="New playlist: plays songs one after another (Cmd/Ctrl+7)"><i class="ty ty-playlist"></i>Playlist</button>
+    <button id="libCues" title="Add a sound from the built-in library"><i class="ty ty-lib"></i>Library</button>
+  </div>
+  <button id="editBtn" class="edit-toggle" title="Edit the selected cue or pad">Edit</button>
+  <div id="padTools" class="tools" hidden>
+    <div id="bankTabs" class="banks"></div>
+    <button id="addBank" title="Add an empty bank of pads">+ Bank</button>
+    <button id="libPads" title="Add a ready-made bank from the sound library"><i class="ty ty-lib"></i>Library</button>
+  </div>
+</nav>
+
+<main class="main">
+  <section id="cuesView" class="view">
+    <div class="cuehead">
+      <span class="c-ph"></span><span class="c-num">#</span><span class="c-type"></span><span class="c-name">Cue</span>
+      <span class="c-target">File / target</span><span class="c-pre">Pre-wait</span><span class="c-dur">Length</span><span class="c-cont">Then</span>
+    </div>
+    <div id="cueList" class="cuelist" tabindex="0"></div>
+    <div id="quickPads" class="quickpads"></div>
+    <div id="cueEmpty" class="empty">
+      <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke-width="1.6"/><circle cx="6" cy="18" r="3" fill="none" stroke-width="1.6"/><circle cx="18" cy="16" r="3" fill="none" stroke-width="1.6"/></svg></div>
+      <h2>Drop audio files here</h2>
+      <p>Each file becomes a cue. Press <kbd>Space</kbd> to GO, <kbd>Esc</kbd> to stop everything.</p>
+      <button id="emptyAdd" class="primary">Add audio files…</button>
+    </div>
+  </section>
+
+  <section id="padsView" class="view" hidden>
+    <div id="padGrid" class="padgrid"></div>
+  </section>
+
+  <aside id="inspector" class="inspector">
+    <button id="inspClose" class="insp-close" title="Close">Done</button>
+    <div id="inspEmpty" class="insp-empty">Select a cue or a pad to edit it.</div>
+    <div id="inspBody" hidden></div>
+  </aside>
+</main>
+
+<footer class="active">
+  <div class="active-h">Playing</div>
+  <div id="activeList" class="active-list"><div class="active-none">Nothing playing</div></div>
+  <div id="hotPads" class="hotpads" hidden></div>
+</footer>
+
+<div id="mtrans" class="mtrans">
+  <div class="mvol"><span>VOL</span><input id="mVol" type="range" min="-60" max="10" step="0.5" value="0"><output id="mVolOut">0 dB</output></div>
+  <div class="mbtns"><button data-proxy="pauseBtn" id="mPause">Pause</button><button data-proxy="fadeAllBtn">Fade all</button><button data-proxy="stopAllBtn" class="mstop">Stop all</button></div>
+</div>
+
+<nav id="pagebar" class="pagebar">
+  <div id="mnav" class="mnav"></div>
+  <label class="pb-vol" title="Master volume"><span>VOL</span><input id="pbVol" type="range" min="-60" max="10" step="0.5" value="0"><output id="pbVolOut">0 dB</output></label>
+  <button data-page="cues" class="on"><svg viewBox="0 0 24 24"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" fill="none" stroke-width="2" stroke-linecap="round"/></svg><span>Cues</span></button>
+  <button data-page="pads"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Pads</span></button>
+  <button data-page="lib"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13.5 4.5l4.5 15" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg><span>Library</span></button>
+  <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Settings</span></button>
+</nav>
+
+<div id="webMenu" class="webmenu" hidden>
+  <button data-m="new">New show</button>
+  <button data-m="open">Open show…</button>
+  <button data-m="save">Save</button>
+  <button data-m="save-as">Save as…</button>
+  <button data-m="export">Export show (backup / AirDrop)…</button>
+  <button data-m="import">Import show…</button>
+  <hr>
+  <button data-m="copy-cue">Copy cue</button>
+  <button data-m="paste-cue">Paste cue</button>
+  <button data-m="new-list">New cue list</button>
+  <hr>
+  <button data-m="add-files">Add sounds…</button>
+  <button data-m="toggle-lock">Show mode (lock editing)</button>
+  <hr>
+  <button data-m="connect-mac">Control a Mac or PC…</button>
+  <button data-m="settings">Settings</button>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<div id="settings" class="modal" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><h2>Settings</h2><button class="icon-btn set-x" data-close title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" fill="none"/></svg></button></div>
+    <div class="sheet-b">
+      <div class="group amber">
+        <h3>Sound output</h3>
+        <div class="row"><label for="outDev">Output</label><select id="outDev"></select></div>
+        <div class="row"><label>Channels</label><span id="outChans" class="val"></span></div>
+        <div class="row" id="prevRow"><label for="prevDev">Preview / headphones</label><select id="prevDev"></select></div>
+        <div class="row web-only-row"><label for="mixOthers">Play over Spotify and other apps</label><input id="mixOthers" type="checkbox"></div>
+        <p class="hint web-only">On: Spotify keeps playing under Cue, but the Silent switch must be off and Cue stops if you leave the app. Off: Cue plays with Silent on and in the background, but stops Spotify.</p>
+        <div class="row"><label for="bigMeterOn">Big level meters</label><input id="bigMeterOn" type="checkbox"></div>
+        <div class="row"><label for="padVol">Pads volume</label><input id="padVol" type="range" min="-40" max="6" step="0.5"><output id="padVolOut"></output></div>
+        <p class="hint desk-only">Pick the audio interface, sound card or Bluetooth speaker the show plays through. Cues and pads both go to it. Pair Bluetooth speakers in the computer's own settings first; they then show up here. Bluetooth runs about 0.2 s late, so use a cable for anything timed to a cue light or video.</p>
+        <p class="hint web-only">On iPhone and iPad the sound goes wherever the device sends it: pick a Bluetooth speaker or AirPlay in Control Center.</p>
+      </div>
+      <div class="group blue">
+        <h3>Show</h3>
+        <div class="row"><label for="stopFade">Stop all fades out over</label><input id="stopFade" type="number" min="0" max="10" step="0.1"><span class="unit">s</span></div>
+        <div class="row"><label for="fadeAllTime">Fade all takes</label><input id="fadeAllTime" type="number" min="0.1" max="30" step="0.1"><span class="unit">s</span></div>
+        <div class="row"><label for="goGuard">Ignore a second GO within</label><input id="goGuard" type="number" min="0" max="3" step="0.05"><span class="unit">s</span></div>
+        <div class="row"><label for="defFade">New fade cues take</label><input id="defFade" type="number" min="0" max="60" step="0.1"><span class="unit">s</span></div>
+        <p class="hint">These are saved with the show.</p>
+      </div>
+      <div class="group violet">
+        <h3>Triggers</h3>
+        <div class="row"><label for="trigArm">Arm time and timecode triggers</label><input id="trigArm" type="checkbox"></div>
+        <div class="row"><label>Incoming MIDI timecode</label><span id="tcIn" class="val">None coming in</span></div>
+        <p class="hint">Cues set to start at a time of day or at a timecode only fire while this is on. Timecode comes in as MTC from any MIDI input. Saved with the show.</p>
+      </div>
+      <div class="group violet">
+        <h3>MIDI</h3>
+        <div class="row"><label>Controllers</label><span id="midiDevs" class="val">Looking…</span></div>
+        <div class="row"><label>GO</label><span class="val" id="midiGo">—</span><button class="learn" data-learn="go">Learn</button><button class="clear" data-clear="go">Clear</button></div>
+        <div class="row"><label>Stop all</label><span class="val" id="midiStop">—</span><button class="learn" data-learn="stop">Learn</button><button class="clear" data-clear="stop">Clear</button></div>
+        <div class="row"><label>Fade all</label><span class="val" id="midiFade">—</span><button class="learn" data-learn="fade">Learn</button><button class="clear" data-clear="fade">Clear</button></div>
+        <div class="row"><label>Pause</label><span class="val" id="midiPause">—</span><button class="learn" data-learn="pause">Learn</button><button class="clear" data-clear="pause">Clear</button></div>
+        <p class="hint">Press Learn, then the key or button on your controller. Pads learn their own note in the pad's settings. These stay on this computer.</p>
+      </div>
+      <div class="group teal desk-only" id="micGroup">
+        <h3>Live mic</h3>
+        <div class="row"><label for="micOn">Mic on (M)</label><input id="micOn" type="checkbox"><div class="micmeter"><i id="micMeter"></i></div></div>
+        <div class="row"><label for="micDev">Microphone</label><select id="micDev"></select></div>
+        <div class="row"><label for="micVol">Mic volume</label><input id="micVol" type="range" min="-40" max="12" step="0.5"><output id="micVolOut"></output></div>
+        <div class="row"><label for="micDuck">While someone talks</label><select id="micDuck"><option value="0">Leave the music alone</option><option value="-6">Dip the music −6 dB</option><option value="-12">Dip the music −12 dB</option><option value="-18">Dip the music −18 dB</option><option value="-30">Dip the music −30 dB</option></select></div>
+        <div class="row"><label for="micThr">Counts as talking above</label><input id="micThr" type="range" min="-70" max="-10" step="1"><output id="micThrOut"></output></div>
+        <div class="row" id="micOutRow"><label for="micOut">Output</label><select id="micOut"></select></div>
+        <p class="hint">For announcements: plug a mic into the computer or interface and it goes out through the show output. Use headphones or keep the mic away from the speakers to avoid feedback.</p>
+      </div>
+      <div class="group teal" id="remoteGroup">
+        <h3>Phone &amp; iPad remote</h3>
+        <div class="row"><label for="remoteOn">Let phones control this show</label><input id="remoteOn" type="checkbox"></div>
+        <div class="row"><label for="remotePort">Port</label><input id="remotePort" type="number" min="1024" max="65535"><span id="remoteErr" class="val" style="color:#ff8a8d"></span></div>
+        <div id="remoteBox" class="remotebox" hidden>
+          <img id="remoteQr" alt="QR code for the remote">
+          <div class="remote-txt">
+            <div>Scan with the phone's camera, or open:</div>
+            <div id="remoteUrl" class="rurl"></div>
+            <div id="remoteOther" class="rother"></div>
+            <div>PIN <b id="remotePin"></b> <button id="remoteNewPin" class="clear">New PIN</button></div>
+            <div id="remoteClients" class="rclients"></div>
+          </div>
+        </div>
+        <p class="hint">The phone or iPad must be on the same network as this computer. It gets GO, the cue list and the sound pads; the sound plays from this computer.</p>
+      </div>
+      <div class="group rose" id="oscGroup">
+        <h3>Remote control (OSC)</h3>
+        <div class="row"><label for="oscOn">Listen for OSC</label><input id="oscOn" type="checkbox"></div>
+        <div class="row"><label for="voiceDuck">Dip under Selene Voice</label><input id="voiceDuck" type="checkbox"></div>
+        <div class="row"><label for="oscPort">Port</label><input id="oscPort" type="number" min="1024" max="65535"><span id="oscState" class="val"></span></div>
+        <p class="hint">For Bitfocus Companion or a Stream Deck: send <code>/go</code>, <code>/stop</code>, <code>/fade</code>, <code>/pause</code>, <code>/cue/3</code> (start cue 3), <code>/pad/1/5</code> (bank 1, pad 5) over UDP.</p>
+        <p class="hint">Dip under Selene Voice: cues and pads go down while Selene Voice on this computer makes an announcement or the God mic is open, and come back up after. Turning it on also turns on OSC listening.</p>
+      </div>
+      <div class="about"><span id="aboutVer"></span> · Gotham Media House</div>
+    </div>
+  </div>
+</div>
+
+<script src="web-shim.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
