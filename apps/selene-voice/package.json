@@ -1,0 +1,43 @@
+{
+  "name": "selene-voice",
+  "private": true,
+  "productName": "Selene Voice",
+  "version": "0.1.1",
+  "description": "Announcer for shows: a God mic, recorded and spoken announcements, timed calls.",
+  "main": "main.js",
+  "author": "Gotham Media House",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "44.4.5",
+    "electron-builder": "^26.0.0"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.2"
+  },
+  "build": {
+    "appId": "com.gothammediahouse.selenevoice",
+    "productName": "Selene Voice",
+    "files": ["main.js", "preload.js", "renderer/**/*", "build/icon.png", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "fileAssociations": [{ "ext": "selenevoice", "name": "Selene Voice show", "role": "Editor", "icon": "build/icon.png" }],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": ["dmg", "zip"],
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Selene Voice uses the microphone for the live announcement (God mic) and to record announcements.",
+        "NSLocalNetworkUsageDescription": "Selene Voice listens for OSC and its phone remote on your local network."
+      }
+    },
+    "win": { "icon": "build/icon.png", "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },
+    "npmRebuild": false
+  }
+}
