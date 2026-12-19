@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Selene Play">
+<meta name="theme-color" content="#121418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: selene:; connect-src 'self' blob: selene:">
+<title>Selene Play</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="view-list">
+<header class="topbar">
+  <div class="brand">
+    <button id="menuBtn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-width="2" fill="none"/></svg></button>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5.38" y="4.25" width="1.15" height="15.50" rx=".58"/><rect x="7.28" y="5.23" width="1.15" height="13.54" rx=".58"/><rect x="9.18" y="6.21" width="1.15" height="11.59" rx=".58"/><rect x="11.07" y="7.19" width="1.15" height="9.63" rx=".58"/><rect x="12.97" y="8.16" width="1.15" height="7.67" rx=".58"/><rect x="14.88" y="9.14" width="1.15" height="5.71" rx=".58"/><rect x="16.77" y="10.12" width="1.15" height="3.76" rx=".58"/><rect x="18.67" y="11.10" width="1.15" height="1.80" rx=".58"/></svg></div>
+    <div class="appname">Selene Play</div>
+  </div>
+
+  <div class="transport">
+    <button id="playBtn" class="playbtn" title="Play / pause (Space)">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5c.6-.4.6-1.2 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></svg>
+    </button>
+    <div class="now">
+      <div class="now-top">
+        <span id="nowState" class="now-state">Stopped</span>
+        <span id="nowTitle" class="now-title">Nothing playing</span>
+        <span id="nowArtist" class="now-artist"></span>
+      </div>
+      <div class="now-wave"><canvas id="nowWave"></canvas><div id="nowHead" class="now-head"></div></div>
+      <div class="now-times"><span id="nowPos">0:00</span><span id="nowNext" class="now-next"></span><span id="nowRem">-0:00</span></div>
+    </div>
+    <div class="tbtns">
+      <button id="nextBtn" class="tbtn" title="Crossfade to the next song now (Right arrow)"><svg viewBox="0 0 24 24"><path d="M5 5.5v13l9-6.5zM14 5.5v13l7-6.5z"/></svg><span>Next</span></button>
+      <button id="fadeBtn" class="tbtn" title="Fade out and stop (F)"><svg viewBox="0 0 24 24"><path d="M3 6c8 0 10 12 18 12v2H3z"/></svg><span>Fade out</span></button>
+      <button id="stopBtn" class="tbtn stop" title="Stop now (Esc)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span>Stop</span></button>
+    </div>
+  </div>
+
+  <div class="right">
+    <button id="talkBtn" class="talk" title="Hold to talk over the music (T). Double-click to latch."><span class="talk-dot"></span><span id="talkWord">Talk</span></button>
+    <div class="meter" title="Output level"><div class="mbar"><i id="mL"></i></div><div class="mbar"><i id="mR"></i></div></div>
+    <label class="master" title="Master volume">
+      <span>Master</span>
+      <input id="masterVol" type="range" min="-60" max="6" step="0.5" value="0">
+      <output id="masterOut">0 dB</output>
+    </label>
+    <div class="clockbox"><div id="clock" class="clock">00:00:00</div><div id="schedLine" class="schedline"></div></div>
+    <button id="settingsBtn" class="icon-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </div>
+  <div id="bigMeter" class="bigmeter" title="Output level, with the peak held for 2 seconds. Hide it in Settings.">
+    <div class="bm-row"><b>L</b><div class="bm-bar"><i id="bmL"></i><s id="bmPL"></s></div><output id="bmLv">-inf</output></div>
+    <div class="bm-row"><b>R</b><div class="bm-bar"><i id="bmR"></i><s id="bmPR"></s></div><output id="bmRv">-inf</output></div>
+    <div class="bm-scale"><b></b><div><span style="left:0%">-60</span><span style="left:20%">-48</span><span style="left:40%">-36</span><span style="left:60%">-24</span><span style="left:70%">-18</span><span style="left:80%">-12</span><span style="left:90%">-6</span><span style="left:95%">-3</span><span style="left:100%">0</span></div><output></output></div>
+  </div>
+</header>
+
+<nav class="ptabs">
+  <button class="ptab on" data-view="list">Songs</button>
+  <button class="ptab" data-view="lists">Playlists</button>
+  <button class="ptab" data-view="mix">Mix &amp; ducking</button>
+</nav>
+
+<aside class="side">
+  <div class="side-h"><span>Playlists</span><button id="newList" class="mini" title="New playlist">+ New</button></div>
+  <div id="lists" class="lists"></div>
+  <div class="sched">
+    <div class="side-h"><span>Schedule</span></div>
+    <label class="srow"><input id="schStartOn" type="checkbox"><span>Start at</span><input id="schStart" type="time" value="18:30"></label>
+    <label class="srow"><input id="schFadeOn" type="checkbox"><span>Fade out at</span><input id="schFade" type="time" value="19:30"></label>
+    <div class="shint">Fade takes <input id="schFadeLen" type="number" min="1" max="60" step="1" value="10"> s. Runs every day while the app is open.</div>
+  </div>
+</aside>
+
+<section class="list">
+  <div class="list-h">
+    <input id="listName" class="list-name" spellcheck="false" aria-label="Playlist name">
+    <span id="listInfo" class="list-info"></span>
+    <div class="spacer"></div>
+    <button id="shuffleBtn" class="tog" title="Play in random order"><svg viewBox="0 0 24 24"><path d="M16 4h4v4l-1.4-1.4L14 11.2 12.8 10l4.6-4.6zM4 6.5h3.6l9.7 10.4L16 18.3 6.8 8.5H4zM12.8 14l1.2-1.2 4.6 4.6L20 16v4h-4l1.4-1.4z"/><path d="M4 16h3l2.2-2.4 1.3 1.3L7.8 18H4z"/></svg>Shuffle</button>
+    <button id="repeatBtn" class="tog" title="Start the playlist again after the last song"><svg viewBox="0 0 24 24"><path d="M7 7h10V4l4 4-4 4V9H7v4H5V9a2 2 0 0 1 2-2zM17 17H7v3l-4-4 4-4v3h10v-4h2v4a2 2 0 0 1-2 2z"/></svg>Repeat</button>
+    <button id="addBtn" class="addbtn" title="Add music files (Cmd/Ctrl+I)"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Add music</button>
+  </div>
+  <div class="thead"><span class="t-n">#</span><span class="t-st"></span><span class="t-title">Title</span><span class="t-artist">Artist</span><span class="t-gain" title="Volume change from Even out volume">Level</span><span class="t-len">Length</span><span class="t-x"></span></div>
+  <div id="tracks" class="tracks" tabindex="0"></div>
+  <div id="empty" class="empty">
+    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke-width="1.5"/><circle cx="6" cy="18" r="3" fill="none" stroke-width="1.5"/><circle cx="18" cy="16" r="3" fill="none" stroke-width="1.5"/></svg></div>
+    <h2>Drop music here</h2>
+    <p>Songs or whole folders. They play in order, crossfading into each other.</p>
+    <button id="emptyAdd" class="primary">Add music…</button>
+  </div>
+</section>
+
+<aside class="mix">
+  <div class="card upnext">
+    <div class="card-h"><span class="lbl-standby">Up next</span><button id="skipNext" class="mini" title="Skip the song that is up next">Skip</button></div>
+    <div id="upTitle" class="up-title">—</div>
+    <div id="upArtist" class="up-artist"></div>
+    <label class="chk"><input id="stopAfter" type="checkbox"><span>Stop after this song</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span>Mix</span></div>
+    <div class="row"><span>Crossfade</span><input id="xfade" type="range" min="0" max="12" step="0.5"><output id="xfadeOut"></output></div>
+    <div class="row"><span>Fade out takes</span><input id="fadeLen" type="range" min="1" max="20" step="0.5"><output id="fadeLenOut"></output></div>
+    <label class="chk"><input id="trimSil" type="checkbox"><span>Skip silence at the start and end of songs</span></label>
+    <label class="chk"><input id="evenOut" type="checkbox"><span>Even out volume between songs</span></label>
+  </div>
+
+  <div class="card duckcard">
+    <div class="card-h"><span>Mic ducking</span><label class="switch"><input id="duckOn" type="checkbox"><i></i></label></div>
+    <div class="row"><span>Mic</span><select id="micDev"></select></div>
+    <div class="micmeter" title="Mic level. The marker is the level that ducks the music; drag the slider below to move it.">
+      <div id="micFill" class="mic-fill"></div><div id="micMark" class="mic-mark"></div>
+    </div>
+    <div class="row"><span>Ducks above</span><input id="duckTh" type="range" min="-70" max="-10" step="1"><output id="duckThOut"></output></div>
+    <div class="row"><span>Turn down by</span><input id="duckDepth" type="range" min="-40" max="-3" step="1"><output id="duckDepthOut"></output></div>
+    <div class="row"><span>Back up after</span><input id="duckRel" type="range" min="0.5" max="8" step="0.5"><output id="duckRelOut"></output></div>
+    <div id="duckState" class="duckstate">Off</div>
+  </div>
+</aside>
+
+<div id="menu" class="menu" hidden>
+  <button data-m="add-files">Add music…</button>
+  <button data-m="add-folder" class="desk-only">Add a folder…</button>
+  <button data-m="new-list">New playlist</button>
+  <hr>
+  <button data-m="export">Export playlists…</button>
+  <button data-m="import">Import playlists…</button>
+  <button data-m="remove-played">Remove played songs from this playlist</button>
+  <hr>
+  <button data-m="connect-mac" class="web-only">Control a Mac or PC…</button>
+  <button data-m="settings">Settings</button>
+</div>
+
+<div id="ctx" class="menu ctx" hidden>
+  <button data-c="play">Play now</button>
+  <button data-c="next">Play next</button>
+  <button data-c="reset">Mark as not played</button>
+  <hr>
+  <button data-c="copy">Copy to playlist…</button>
+  <button data-c="reveal" class="desk-only">Show in Finder</button>
+  <button data-c="remove" class="danger">Remove from playlist</button>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<div id="settings" class="modal" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><h2>Settings</h2><button class="icon-btn" data-close title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2" fill="none"/></svg></button></div>
+    <div class="sheet-b">
+      <div class="group">
+        <h3>Sound output</h3>
+        <div class="row"><label for="outDev">Output</label><select id="outDev"></select></div>
+        <p class="hint desk-only">The sound card, interface or speaker the music plays through. Pair Bluetooth speakers in the computer's settings first; they then show up here.</p>
+        <p class="hint web-only">On iPhone and iPad the music goes wherever the device sends it: pick a Bluetooth speaker or AirPlay in Control Center.</p>
+      </div>
+      <div class="group">
+        <h3>Volume</h3>
+        <div class="row"><label for="evenTarget">Even out volume to</label><select id="evenTarget"><option value="-20">Quiet background (−20)</option><option value="-16">Normal (−16)</option><option value="-13">Loud (−13)</option></select></div>
+        <div class="row"><label for="bigMeterOn">Big level meters</label><input id="bigMeterOn" type="checkbox"></div>
+        <div class="row"><label for="talkMode">Talk button</label><select id="talkMode"><option value="hold">Hold to talk</option><option value="latch">Press on, press off</option></select></div>
+      </div>
+      <div class="group" id="remoteGroup">
+        <h3>Phone &amp; iPad remote</h3>
+        <div class="row"><label for="remoteOn">Let phones control the music</label><input id="remoteOn" type="checkbox"></div>
+        <div class="row"><label for="remotePort">Port</label><input id="remotePort" type="number" min="1024" max="65535"><span id="remoteErr" class="val bad"></span></div>
+        <div id="remoteBox" class="remotebox" hidden>
+          <img id="remoteQr" alt="QR code for the remote">
+          <div class="remote-txt">
+            <div>Scan with the phone's camera, or open:</div>
+            <div id="remoteUrl" class="rurl"></div>
+            <div id="remoteOther" class="rother"></div>
+            <div>PIN <b id="remotePin"></b> <button id="remoteNewPin" class="mini">New PIN</button></div>
+            <div id="remoteClients" class="rclients"></div>
+          </div>
+        </div>
+        <p class="hint">House staff can play, pause, skip, change the volume and talk over the music from a phone on the same network. The music plays from this computer.</p>
+      </div>
+      <div class="group" id="oscGroup">
+        <h3>Selene Voice, Companion &amp; Stream Deck (OSC)</h3>
+        <div class="row"><label for="oscOn">Listen for OSC</label><input id="oscOn" type="checkbox"></div>
+        <div class="row"><label for="oscPort">Port</label><input id="oscPort" type="number" min="1024" max="65535"><span id="oscState" class="val"></span></div>
+        <p class="hint">Send over UDP: <code>/play</code> <code>/pause</code> <code>/toggle</code> <code>/next</code> <code>/fade</code> <code>/stop</code> <code>/duck</code> <code>/unduck</code> <code>/volume/up</code> <code>/volume/down</code> <code>/playlist/2</code> (start playlist 2). Selene Voice ducks the music through this port by itself (<code>/selene/duck</code>), so leave it on when you use Voice.</p>
+      </div>
+      <div class="about"><span id="aboutVer"></span> · Gotham Media House</div>
+    </div>
+  </div>
+</div>
+
+<script src="web-shim.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

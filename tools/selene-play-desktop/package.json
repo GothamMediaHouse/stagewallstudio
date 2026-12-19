@@ -1,0 +1,57 @@
+{
+  "name": "selene-play",
+  "private": true,
+  "productName": "Selene Play",
+  "version": "0.1.0",
+  "description": "Walk-in and background music: playlists, automatic crossfades and ducking under a mic.",
+  "main": "main.js",
+  "author": "Gotham Media House",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "44.4.5",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.gothammediahouse.seleneplay",
+    "productName": "Selene Play",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "fileAssociations": [
+      { "ext": "seleneplay", "name": "Selene Play playlists", "role": "Viewer", "icon": "build/icon.png" }
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": ["dmg"],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Selene Play listens to a microphone to turn the music down while someone talks (mic ducking). The mic is never recorded or played out."
+      }
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.2"
+  }
+}
