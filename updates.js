@@ -10,6 +10,7 @@ const HELIOS = 'https://showcallerstudio.com/intercom/';
 export const APPS = {
   multiview: null, timer: null, testkit: null, // answered by multiview.js / tools.js first
   replay: TOOLS, iso: TOOLS, switcher: TOOLS, playback: TOOLS, intercom: 'https://showcallerstudio.com/intercom/', ndiwebcam: TOOLS, hub: TOOLS, graphics: TOOLS, stream: TOOLS, link: TOOLS,
+  prompter: 'https://showcallerstudio.com/apps/#prompter', // Showcaller Prompter (voice-follow teleprompter)
   meters: 'https://showcallerstudio.com/apps/#meters', // Showcaller Meters (free RØDECaster / multichannel meters)
   paint: 'https://showcallerstudio.com/apps/#paint', // Showcaller Paint (frame sync / colour for set screens)
   sessions: 'https://showcallerstudio.com/sessions/account/', // Showcaller Sessions (beta)
