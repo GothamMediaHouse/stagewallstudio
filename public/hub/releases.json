@@ -1,6 +1,23 @@
 {
- "written": "2026-12-19T13:44:19.488Z",
+ "written": "2026-12-20T17:35:50.243Z",
  "apps": {
+  "prompter": {
+   "version": "0.1.2",
+   "builds": {
+    "mac-arm64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/prompter-0.1.2/Showcaller-Prompter-0.1.2-mac-arm64.zip",
+     "sha256": "385a5bba0af86066ade3c5486fc16d7bbcfb060387898af6fb57dbfaa34397a7",
+     "size": 149722365,
+     "version": "0.1.2"
+    },
+    "win-x64": {
+     "url": "https://github.com/GothamMediaHouse/stagewallstudio/releases/download/prompter-0.1.2/Showcaller-Prompter-0.1.2-win-x64.exe",
+     "sha256": "3b0ed1e1a5b1428e3e7759c7bfbe1b1c4c8192ef83094eea86992e5ed9bb056e",
+     "size": 132470753,
+     "version": "0.1.2"
+    }
+   }
+  },
   "timer": {
    "version": "1.7.16",
    "builds": {
