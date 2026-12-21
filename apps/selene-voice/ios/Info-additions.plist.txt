@@ -1,0 +1,11 @@
+Keys to add to the app target's Info (Xcode > target > Info):
+- NSMicrophoneUsageDescription: "Selene Voice uses the microphone for live announcements and to record announcements."
+- UIBackgroundModes: [audio]                         (keeps the mic and announcements going with the screen locked)
+- NSLocalNetworkUsageDescription: "Selene Voice connects to Selene Voice on your Mac or PC so this device can run its announcements."
+- NSAppTransportSecurity: { NSAllowsLocalNetworking: YES }
+- UISupportedInterfaceOrientations (iPhone + iPad): portrait, landscape left, landscape right; iPad also upside down
+- UIRequiresFullScreen: NO
+- CFBundleDisplayName: Selene Voice
+- UIStatusBarStyle: UIStatusBarStyleLightContent
+Bundle id: com.gothammediahouse.selenevoice, team C8KXPB4QNA (same as Selene Cue).
+Copy ../app/renderer into SeleneVoice/web (index.html, style.css, app.js, engine.js, web-shim.js, fonts/, icons, manifest).
