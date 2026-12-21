@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Selene Remote">
+<meta name="theme-color" content="#0d0e10">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Selene Cue remote</title>
+<link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<header>
+  <div class="conn" id="conn"><i></i><span>Connecting…</span></div>
+  <div class="show" id="showName">Selene Cue</div>
+  <div class="clock" id="clock"></div>
+</header>
+<section class="standby">
+  <div class="sb-l">Standing by</div>
+  <div class="sb-c"><span id="sbNum">—</span><span id="sbName">…</span></div>
+  <div class="sb-n" id="sbNotes"></div>
+</section>
+<section class="transport">
+  <button id="prev" class="nav" aria-label="Previous cue">▲</button>
+  <button id="go" class="go">GO</button>
+  <button id="next" class="nav" aria-label="Next cue">▼</button>
+</section>
+<section class="tb">
+  <button id="pause">Pause</button>
+  <button id="fade">Fade all</button>
+  <button id="stop" class="stop">Stop all</button>
+</section>
+<nav class="tabs"><button class="on" data-v="cues">Cues</button><button data-v="pads">Pads</button><button data-v="playing">Playing <b id="playCount"></b></button></nav>
+<main>
+  <div id="cues" class="list"></div>
+  <div id="pads" class="padwrap" hidden><div id="bankBar" class="banks"></div><div id="padGrid" class="pads"></div></div>
+  <div id="playing" class="list" hidden></div>
+</main>
+<div id="pin" class="pin" hidden>
+  <div class="pin-card"><h2>Enter the PIN</h2><p>It's in Selene Cue on the computer: Settings → Phone &amp; iPad remote.</p><input id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><button id="pinGo">Connect</button></div>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>

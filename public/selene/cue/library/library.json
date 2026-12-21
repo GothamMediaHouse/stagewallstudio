@@ -1,0 +1,302 @@
+{
+ "christmas": {
+  "title": "Christmas",
+  "cols": 4,
+  "pads": [
+   {
+    "name": "Jingle Bells",
+    "file": "christmas/jingle-bells.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "red",
+    "secs": 26.3,
+    "volume": 0.0
+   },
+   {
+    "name": "We Wish You a Merry Christmas",
+    "file": "christmas/we-wish-you-a-merry-christmas.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "green",
+    "secs": 15.0,
+    "volume": -1.5
+   },
+   {
+    "name": "Deck the Halls",
+    "file": "christmas/deck-the-halls.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "red",
+    "secs": 29.1,
+    "volume": -2.0
+   },
+   {
+    "name": "Silent Night",
+    "file": "christmas/silent-night.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "blue",
+    "secs": 34.3,
+    "volume": 0.0
+   },
+   {
+    "name": "Joy to the World",
+    "file": "christmas/joy-to-the-world.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "amber",
+    "secs": 14.2,
+    "volume": -2.5
+   },
+   {
+    "name": "Sleigh bells (loop)",
+    "file": "christmas/sleigh-bells-loop.m4a",
+    "mode": "toggle",
+    "loop": true,
+    "color": "amber",
+    "secs": 8.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Sleigh bell shake",
+    "file": "christmas/sleigh-bell-shake.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "amber",
+    "secs": 1.6,
+    "volume": -3.0
+   },
+   {
+    "name": "Church bell",
+    "file": "christmas/church-bell.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "violet",
+    "secs": 12.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Magic sparkle",
+    "file": "christmas/magic-sparkle.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "teal",
+    "secs": 3.7,
+    "volume": -4.5
+   },
+   {
+    "name": "Ta-da chimes",
+    "file": "christmas/ta-da-chimes.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "teal",
+    "secs": 6.0,
+    "volume": -1.0
+   },
+   {
+    "name": "Santa arrives",
+    "file": "christmas/santa-arrives.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "red",
+    "secs": 7.0,
+    "volume": -1.5
+   },
+   {
+    "name": "Twinkle",
+    "file": "christmas/twinkle.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "teal",
+    "secs": 4.6,
+    "volume": -4.5
+   },
+   {
+    "name": "Hand bell",
+    "file": "christmas/hand-bell.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "violet",
+    "secs": 4.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Winter wind (loop)",
+    "file": "christmas/winter-wind-loop.m4a",
+    "mode": "toggle",
+    "loop": true,
+    "color": "blue",
+    "secs": 9.5,
+    "volume": -0.5
+   },
+   {
+    "name": "Fireplace (loop)",
+    "file": "christmas/fireplace-loop.m4a",
+    "mode": "toggle",
+    "loop": true,
+    "color": "rose",
+    "secs": 12.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Drum roll + crash",
+    "file": "christmas/drum-roll--crash.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "grey",
+    "secs": 6.5,
+    "volume": 0.0
+   }
+  ]
+ },
+ "effects": {
+  "title": "Sound effects",
+  "cols": 4,
+  "pads": [
+   {
+    "name": "Air horn",
+    "file": "effects/air-horn.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "red",
+    "secs": 2.6,
+    "volume": -7.0
+   },
+   {
+    "name": "Applause",
+    "file": "effects/applause.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "green",
+    "secs": 6.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Drum roll + crash",
+    "file": "effects/drum-roll--crash.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "amber",
+    "secs": 6.5,
+    "volume": 0.0
+   },
+   {
+    "name": "Ba-dum-tss",
+    "file": "effects/ba-dum-tss.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "amber",
+    "secs": 2.5,
+    "volume": -1.5
+   },
+   {
+    "name": "Fanfare",
+    "file": "effects/fanfare.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "amber",
+    "secs": 5.6,
+    "volume": -4.0
+   },
+   {
+    "name": "Sad trombone",
+    "file": "effects/sad-trombone.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "violet",
+    "secs": 5.2,
+    "volume": -7.0
+   },
+   {
+    "name": "Correct ding",
+    "file": "effects/correct-ding.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "green",
+    "secs": 3.2,
+    "volume": -3.0
+   },
+   {
+    "name": "Wrong buzzer",
+    "file": "effects/wrong-buzzer.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "red",
+    "secs": 1.0,
+    "volume": -11.0
+   },
+   {
+    "name": "Countdown 3-2-1",
+    "file": "effects/countdown-3-2-1.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "blue",
+    "secs": 4.2,
+    "volume": -11.5
+   },
+   {
+    "name": "Whoosh",
+    "file": "effects/whoosh.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "teal",
+    "secs": 1.3,
+    "volume": 0.0
+   },
+   {
+    "name": "Riser",
+    "file": "effects/riser.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "teal",
+    "secs": 4.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Boom",
+    "file": "effects/boom.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "grey",
+    "secs": 5.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Siren",
+    "file": "effects/siren.m4a",
+    "mode": "toggle",
+    "loop": false,
+    "color": "red",
+    "secs": 6.0,
+    "volume": -12.0
+   },
+   {
+    "name": "Whistle",
+    "file": "effects/whistle.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "blue",
+    "secs": 1.4,
+    "volume": -14.0
+   },
+   {
+    "name": "Gong",
+    "file": "effects/gong.m4a",
+    "mode": "oneshot",
+    "loop": false,
+    "color": "violet",
+    "secs": 10.0,
+    "volume": 0.0
+   },
+   {
+    "name": "Car horn",
+    "file": "effects/car-horn.m4a",
+    "mode": "overlap",
+    "loop": false,
+    "color": "grey",
+    "secs": 1.6,
+    "volume": -10.5
+   }
+  ]
+ }
+}
