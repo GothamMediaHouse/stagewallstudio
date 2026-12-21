@@ -15,8 +15,8 @@ const STORE = (env) => env.HUB_INSTALLS.get(env.HUB_INSTALLS.idFromName('all'));
 const ADMIN_PUB = 'MCowBQYDK2VwAyEAvpyichJqpB8vsa2+8x/TeadG602NYx/7RV4XjNVv5hA=';
 // What a key can unlock (sc-license.js product names) and its add-ons
 export const PRODUCTS = {
-  studio: 'Screens (also Paint, Timer Pro, Multiview Pro)', switcher: 'Switcher', 'switcher-compact': 'Switcher Compact', replay: 'Replay', iso: 'ISO',
-  playback: 'Playback', graphics: 'Graphics', stream: 'Stream', 'timer-pro': 'Timer Pro', 'multiview-pro': 'Multiview Pro', intercom: 'Helios intercom',
+  studio: 'Screens (also Paint, Timer Pro, Multiview Pro, Prompter)', switcher: 'Switcher', 'switcher-compact': 'Switcher Compact', replay: 'Replay', iso: 'ISO',
+  playback: 'Playback', graphics: 'Graphics', stream: 'Stream', 'timer-pro': 'Timer Pro', 'multiview-pro': 'Multiview Pro', prompter: 'Prompter (voice follow only)', intercom: 'Helios intercom',
   sessions: 'Sessions', beta: 'Beta apps',
 };
 export const ADDONS = { led: 'LED (Screens)', projection: 'Projection (Screens)' };
