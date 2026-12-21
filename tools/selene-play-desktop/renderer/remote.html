@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Selene Play">
+<meta name="theme-color" content="#121418">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Selene Play remote</title>
+<link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<header>
+  <div class="mark"><svg viewBox="0 0 24 24"><rect x="5.38" y="4.25" width="1.15" height="15.50" rx=".58"/><rect x="7.28" y="5.23" width="1.15" height="13.54" rx=".58"/><rect x="9.18" y="6.21" width="1.15" height="11.59" rx=".58"/><rect x="11.07" y="7.19" width="1.15" height="9.63" rx=".58"/><rect x="12.97" y="8.16" width="1.15" height="7.67" rx=".58"/><rect x="14.88" y="9.14" width="1.15" height="5.71" rx=".58"/><rect x="16.77" y="10.12" width="1.15" height="3.76" rx=".58"/><rect x="18.67" y="11.10" width="1.15" height="1.80" rx=".58"/></svg></div>
+  <div class="hname">Selene Play</div>
+  <div id="conn" class="conn">Connecting…</div>
+</header>
+<section class="now">
+  <div class="nstate" id="nState">Stopped</div>
+  <div class="ntitle" id="nTitle">—</div>
+  <div class="nartist" id="nArtist"></div>
+  <div class="bar"><i id="nBar"></i></div>
+  <div class="times"><span id="nPos">0:00</span><span id="nSched" class="sched"></span><span id="nRem">-0:00</span></div>
+  <div class="next"><span>Up next</span><b id="nNext">—</b></div>
+</section>
+<section class="ctl">
+  <button id="bPlay" class="play">Play</button>
+  <button id="bNext">Next</button>
+  <button id="bFade">Fade out</button>
+  <button id="bStop" class="stop">Stop</button>
+</section>
+<section class="ctl2">
+  <button id="bTalk" class="talk">Hold to talk</button>
+  <label class="vol"><span>Volume</span><input id="vol" type="range" min="-40" max="6" step="1"><output id="volOut">0 dB</output></label>
+</section>
+<section class="lists">
+  <select id="list"></select>
+</section>
+<div id="items" class="items"></div>
+<script src="remote.js"></script>
+</body>
+</html>
